@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MARDIAN CENTER - Rạp chiếu phim{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/theme-dark.css' %}">
+
+    <style>
+        /* CHỈ GIỮ LẠI CÁC STYLE ĐẶC BIỆT KHÔNG CÓ TRONG theme-dark.css */
+
+        /* Top Promotion Bar Styles */
+        .top-promotion-bar {
+            background: linear-gradient(45deg, #ff6b35, #f7931e) !important;
+            border-bottom: 2px solid #dc3545;
+        }
+
+        .top-promotion-bar .badge {
+            font-size: 0.8rem;
+            padding: 0.4em 0.6em;
+        }
+
+        /* Christmas Navigation Styles */
+       .christmas-nav {
+    position: relative;
+}
+
+/* Santa hat for each menu item */
+.nav-item {
+    position: relative;
+    margin: 0 5px;
+}
+
+.nav-item::before {
+    content: "🎅";
+    position: absolute;
+    top: -25px; /* Cao hơn để rõ ràng */
+    left: 50%;
+    transform: translateX(-50%) rotate(-15deg);
+    font-size: 22px; /* Lớn hơn chút */
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); /* Hiệu ứng nảy */
+    z-index: 100;
+    text-shadow: 0 3px 6px rgba(0,0,0,0.4);
+    pointer-events: none;
+}
+
+.nav-item:hover::before {
+    opacity: 1;
+    top: -18px; /* Rơi xuống thấp hơn */
+}
+
+/* Active menu item has permanent hat */
+.nav-item.active::before {
+    content: "🎄";
+    opacity: 1;
+    top: -18px;
+    animation: wobble 3s infinite ease-in-out;
+}
+
+/* Christmas-themed nav links - HIỆU ỨNG CHỮ NỔI LÊN */
+.nav-link {
+    position: relative;
+    transition: all 0.3s ease;
+    border-radius: 6px;
+    padding: 8px 15px !important;
+    z-index: 1;
+    color: white !important;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    font-weight: 500;
+}
+
+.nav-link:hover {
+    background: rgba(231, 76, 60, 0.15) !important; /* Màu nhẹ hơn */
+    transform: translateY(-3px); /* Nổi lên cao hơn */
+    box-shadow: 0 4px 12px rgba(231, 76, 60, 0.2); /* Shadow nhẹ hơn */
+    color: #ffeb3b !important; /* Chữ vàng khi hover */
+    letter-spacing: 0.5px; /* Chữ giãn ra chút */
+}
+
+/* Biểu tượng cũng đổi màu khi hover */
+.nav-link:hover i,
+.nav-link:hover .christmas-snowflake {
+    color: #ffeb3b !important;
+    transform: scale(1.1);
+    transition: all 0.3s ease;
+}
+
+/* Active item có màu đậm hơn chút */
+.nav-item.active .nav-link {
+    background: rgba(231, 76, 60, 0.25) !important;
+    color: #ffeb3b !important;
+}
+
+/* Christmas lights decoration */
+.navbar::before {
+    content: "";
+    position: absolute;
+    top: -1px; /* Sát trên cùng */
+    left: 0;
+    width: 100%;
+    height: 2px; /* Mỏng hơn */
+    background: linear-gradient(90deg,
+        #ff0000, #ff7f00, #ffff00, #00ff00,
+        #0000ff, #4b0082, #8b00ff, #ff0000
+    );
+    background-size: 800% 100%;
+    animation: christmasLights 8s linear infinite; /* Nhanh hơn chút */
+    z-index: 1000;
+}
+
+@keyframes christmasLights {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 800% 0%; }
+}
+
+@keyframes wobble {
+    0%, 100% {
+        transform: translateX(-50%) rotate(-15deg) scale(1);
+    }
+    33% {
+        transform: translateX(-50%) rotate(10deg) scale(1.05);
+    }
+    66% {
+        transform: translateX(-50%) rotate(-5deg) scale(1.02);
+    }
+}
+
+/* Christmas brand styling */
+.navbar-brand {
+    position: relative;
+    color: #ffd700 !important;
+    text-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
+    font-weight: bold;
+    padding-right: 35px; /* Thêm padding cho icon quà */
+}
+
+.navbar-brand::after {
+    content: "🎁";
+    position: absolute;
+    right: 10px; /* Gần hơn */
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    animation: giftBounce 1.5s infinite alternate;
+}
+
+@keyframes giftBounce {
+    from {
+        transform: translateY(-50%) scale(1) rotate(0deg);
+    }
+    to {
+        transform: translateY(-50%) scale(1.15) rotate(5deg);
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .nav-item {
+        margin: 0 3px;
+    }
+
+    .nav-item::before {
+        font-size: 18px;
+        top: -22px;
+    }
+
+    .nav-item:hover::before {
+        top: -16px;
+    }
+
+    .nav-item.active::before {
+        top: -16px;
+    }
+
+    .nav-link:hover {
+        transform: translateY(-2px);
+    }
+
+    .navbar-brand::after {
+        right: 8px;
+        font-size: 16px;
+    }
+}
+/* Hiệu ứng xoay vòng cho cây thông Noel trong dropdown user */
+.nav-item.dropdown .dropdown-toggle::after {
+    content: "🎄";
+    border: none !important;
+    vertical-align: middle;
+    margin-left: 5px;
+    animation: spinTree 4s linear infinite;
+}
+
+@keyframes spinTree {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Thêm hiệu ứng phát sáng cho cây thông */
+.nav-item.dropdown .dropdown-toggle:hover::after {
+    animation: spinTree 2s linear infinite, glowTree 1.5s infinite alternate;
+}
+
+@keyframes glowTree {
+    from {
+        filter: drop-shadow(0 0 5px rgba(46, 204, 113, 0.5));
+        text-shadow: 0 0 5px rgba(46, 204, 113, 0.5);
+    }
+    to {
+        filter: drop-shadow(0 0 10px rgba(46, 204, 113, 0.8));
+        text-shadow: 0 0 10px rgba(46, 204, 113, 0.8);
+    }
+}
+
+/* Tùy chọn thêm: Hiệu ứng cây thông lắc lư thay vì xoay */
+/*
+.nav-item.dropdown .dropdown-toggle::after {
+    content: "🎄";
+    border: none !important;
+    vertical-align: middle;
+    margin-left: 5px;
+    animation: swingTree 3s infinite ease-in-out;
+}
+
+@keyframes swingTree {
+    0%, 100% { transform: rotate(-10deg); }
+    50% { transform: rotate(10deg); }
+}
+*/
+
+/* Tùy chọn thêm: Cây thông nhấp nháy */
+/*
+.nav-item.dropdown .dropdown-toggle::after {
+    content: "🎄";
+    border: none !important;
+    vertical-align: middle;
+    margin-left: 5px;
+    animation: twinkleTree 2s infinite alternate;
+}
+
+@keyframes twinkleTree {
+    from {
+        opacity: 0.7;
+        transform: scale(1);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+}
+*/
+
+        /* Snowflake on dropdown */
+        .dropdown-menu {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%) !important;
+            border: 1px solid #e74c3c !important;
+            border-radius: 10px !important;
+            box-shadow: 0 10px 30px rgba(231, 76, 60, 0.2) !important;
+        }
+
+        .dropdown-item {
+            color: #ecf0f1 !important;
+            transition: all 0.3s ease;
+            position: relative;
+            padding-left: 40px !important;
+        }
+
+        .dropdown-item::before {
+            content: "❄️";
+            position: absolute;
+            left: 10px;
+            opacity: 0.7;
+        }
+
+        .dropdown-item:hover {
+            background: linear-gradient(45deg, #e74c3c, #c0392b) !important;
+            padding-left: 50px !important;
+        }
+
+        /* Christmas decoration for user dropdown */
+        .nav-item.dropdown .dropdown-toggle::after {
+            content: "🎄";
+            border: none !important;
+            vertical-align: middle;
+            margin-left: 5px;
+        }
+
+        /* Music Control Styles - Christmas theme */
+        .music-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .music-btn {
+            width: 60px;
+            height: 60px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0px 5px 15px rgba(231, 76, 60, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .music-btn::before {
+            content: "🎶";
+            position: absolute;
+            font-size: 16px;
+            top: 5px;
+            right: 5px;
+        }
+
+        .music-btn:hover {
+            transform: scale(1.1) rotate(10deg);
+            background: linear-gradient(45deg, #c0392b, #a93226);
+            box-shadow: 0px 8px 20px rgba(231, 76, 60, 0.6);
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(26, 26, 46, 0.95);
+            padding: 10px 15px;
+            border-radius: 25px;
+            box-shadow: 0px 5px 15px rgba(0,0,0,0.3);
+            backdrop-filter: blur(5px);
+            border: 1px solid #e74c3c;
+        }
+
+        .volume-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: #ffd700;
+            padding: 5px;
+            transition: transform 0.2s ease;
+        }
+
+        .volume-btn:hover {
+            transform: scale(1.3);
+        }
+
+        .volume-slider {
+            width: 80px;
+            cursor: pointer;
+            accent-color: #e74c3c;
+        }
+
+        /* Ẩn audio element */
+        #bg-music {
+            position: fixed;
+            top: -1000px;
+            left: -1000px;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Christmas footer */
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%) !important;
+            border-top: 3px solid #e74c3c;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .footer::before {
+            content: "🎄🎅🎁";
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 20px;
+            opacity: 0.3;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-item::before {
+                font-size: 16px;
+                top: -15px;
+            }
+
+            .nav-item.active::before {
+                top: -12px;
+            }
+
+            .navbar-brand::after {
+                right: -20px;
+                font-size: 16px;
+            }
+
+            .music-controls {
+                bottom: 10px;
+                right: 10px;
+            }
+
+            .music-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+        }
+
+        /* Special snow for Christmas */
+        .christmas-snowflake {
+            color: #ffd700;
+            text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+        }
+#floating-play-btn {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+        /* Cập nhật Music Control Styles */
+.music-controls {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    background: rgba(26, 26, 46, 0.9);
+    padding: 15px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(10px);
+    border: 2px solid #e74c3c;
+}
+
+.volume-control {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+}
+
+.volume-slider-container {
+    position: relative;
+    flex: 1;
+}
+
+.volume-slider {
+    width: 100%;
+    height: 8px;
+    cursor: pointer;
+    background: linear-gradient(90deg, #e74c3c, #ffd700);
+    border-radius: 4px;
+    outline: none;
+    -webkit-appearance: none;
+}
+
+.volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffd700;
+    border: 2px solid #e74c3c;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.volume-slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffd700;
+    border: 2px solid #e74c3c;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.volume-percentage {
+    position: absolute;
+    top: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(231, 76, 60, 0.9);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: bold;
+    min-width: 40px;
+    text-align: center;
+    display: none;
+}
+
+.volume-slider-container:hover .volume-percentage {
+    display: block;
+}
+
+.volume-btn {
+    background: linear-gradient(45deg, #e74c3c, #c0392b);
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: #ffd700;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+}
+
+.volume-btn:hover {
+    transform: scale(1.1);
+    background: linear-gradient(45deg, #c0392b, #a93226);
+    box-shadow: 0 8px 20px rgba(231, 76, 60, 0.5);
+}
+
+.music-btn {
+    width: 60px;
+    height: 60px;
+    border: none;
+    border-radius: 50%;
+    background: linear-gradient(45deg, #e74c3c, #c0392b);
+    color: #ffd700;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 5px 20px rgba(231, 76, 60, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.music-btn:hover {
+    transform: scale(1.1) rotate(10deg);
+    background: linear-gradient(45deg, #c0392b, #a93226);
+    box-shadow: 0 8px 25px rgba(231, 76, 60, 0.6);
+}
+
+.music-btn::before {
+    content: "🎵";
+    position: absolute;
+    font-size: 14px;
+    top: 5px;
+    right: 5px;
+    opacity: 0.8;
+}
+
+/* Thêm hiệu ứng pulsing khi đang phát nhạc */
+.music-btn.playing {
+    animation: musicPulse 2s infinite;
+}
+
+@keyframes musicPulse {
+    0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(231, 76, 60, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .music-controls {
+        bottom: 15px;
+        right: 15px;
+        padding: 12px;
+    }
+
+    .music-btn {
+        width: 50px;
+        height: 50px;
+        font-size: 20px;
+    }
+
+    .volume-btn {
+        width: 35px;
+        height: 35px;
+        font-size: 16px;
+    }
+
+    .volume-slider {
+        height: 6px;
+    }
+}
+        /* ========== MINI MUSIC PLAYER - iPhone Home Button Style ========== */
+.mini-music-player {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    z-index: 10000;
+}
+
+/* Nút Home */
+.music-home-btn {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    border: 3px solid #ffd700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+    transition: all 0.3s ease;
+    position: relative;
+    padding: 0;
+}
+
+.music-home-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 8px 25px rgba(231, 76, 60, 0.6);
+    border-color: #fff;
+}
+
+.home-icon {
+    font-size: 24px;
+    animation: musicNote 3s infinite ease-in-out;
+}
+
+@keyframes musicNote {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    25% { transform: scale(1.1) rotate(-10deg); }
+    50% { transform: scale(1.05) rotate(10deg); }
+    75% { transform: scale(1.1) rotate(-5deg); }
+}
+
+/* Animation khi đang phát nhạc */
+.music-home-btn.playing::after {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    right: -5px;
+    bottom: -5px;
+    border-radius: 50%;
+    border: 2px solid #ffd700;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* Control Panel */
+.music-control-panel {
+    position: absolute;
+    bottom: 75px;
+    right: 0;
+    width: 320px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border-radius: 20px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+    border: 2px solid #e74c3c;
+    display: none;
+    z-index: 10001;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+}
+
+.panel-header {
+    background: linear-gradient(90deg, #e74c3c, #c0392b);
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.panel-title {
+    color: #ffd700;
+    margin: 0;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.panel-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s;
+}
+
+.panel-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.panel-body {
+    padding: 20px;
+}
+
+/* Player controls */
+.player-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    margin-bottom: 25px;
+}
+
+.control-btn {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid #e74c3c;
+    color: #ffd700;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+.control-btn:hover {
+    background: rgba(231, 76, 60, 0.3);
+    transform: scale(1.1);
+}
+
+.play-btn {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    border: 3px solid #ffd700;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+.play-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 20px rgba(231, 76, 60, 0.5);
+}
+
+.play-btn.playing {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+}
+
+/* Volume section */
+.volume-section {
+    margin-bottom: 20px;
+}
+
+.volume-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    color: #ffd700;
+    font-weight: bold;
+}
+
+.volume-label i {
+    font-size: 20px;
+}
+
+.volume-controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.volume-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid #e74c3c;
+    color: #ffd700;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+.volume-btn:hover {
+    background: rgba(231, 76, 60, 0.3);
+    transform: scale(1.1);
+}
+
+.volume-slider-container {
+    flex: 1;
+    position: relative;
+}
+
+.volume-slider {
+    width: 100%;
+    height: 8px;
+    -webkit-appearance: none;
+    background: linear-gradient(90deg, #e74c3c, #ffd700);
+    border-radius: 4px;
+    outline: none;
+    cursor: pointer;
+}
+
+.volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffd700;
+    border: 2px solid #e74c3c;
+    cursor: pointer;
+}
+
+.volume-percentage {
+    position: absolute;
+    top: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #e74c3c;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: bold;
+    min-width: 40px;
+    text-align: center;
+    display: none;
+}
+
+.volume-slider-container:hover .volume-percentage {
+    display: block;
+}
+
+/* Quick volume buttons */
+.quick-volume {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.quick-btn {
+    padding: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid #e74c3c;
+    border-radius: 8px;
+    color: #ffd700;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.quick-btn:hover {
+    background: rgba(231, 76, 60, 0.3);
+    transform: translateY(-2px);
+}
+
+/* Progress section */
+.progress-section {
+    margin-top: 15px;
+}
+
+.time-display {
+    display: flex;
+    justify-content: space-between;
+    color: #ccc;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 6px;
+    -webkit-appearance: none;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    outline: none;
+    cursor: pointer;
+}
+
+.progress-bar::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ffd700;
+    border: 2px solid #e74c3c;
+    cursor: pointer;
+}
+
+.panel-footer {
+    padding: 10px 20px;
+    background: rgba(0, 0, 0, 0.2);
+    text-align: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .mini-music-player {
+        bottom: 20px;
+        right: 20px;
+    }
+
+    .music-home-btn {
+        width: 55px;
+        height: 55px;
+    }
+
+    .music-control-panel {
+        width: 280px;
+        bottom: 70px;
+        right: -20px;
+    }
+
+    .player-controls {
+        gap: 20px;
+    }
+
+    .play-btn {
+        width: 60px;
+        height: 60px;
+        font-size: 24px;
+    }
+
+    .control-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+    }
+
+    .quick-volume {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+        /* Thêm vào CSS hiện có */
+.music-home-btn {
+    transition: transform 0.2s ease;
+}
+
+.music-home-btn:active {
+    transform: scale(0.9);
+}
+
+.music-control-panel {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Loading indicator for audio */
+.audio-loading {
+    position: relative;
+}
+
+.audio-loading::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid #ffd700;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+    </style>
+    {% block extra_css %}{% endblock %}
+
+</head>
+<body>
+
+<div id="snowContainer" class="christmas-snow-container"></div>
+
+    <!-- Main Navigation with Christmas Theme -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark christmas-nav">
+        <div class="container">
+            <a class="navbar-brand" href="/">MARDIAN CENTER</a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'ticketing:home' %}">
+                            <i class="bi bi-house me-1"></i>Trang chủ
+                            <span class="christmas-snowflake">❄️</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'ticketing:showtime_list' %}">
+                            <i class="bi bi-calendar-event me-1"></i>Lịch chiếu
+                            <span class="christmas-snowflake">🎬</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'ticketing:news_list' %}">
+                            <i class="bi bi-newspaper me-1"></i>Tin tức
+                            <span class="christmas-snowflake">📰</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'ticketing:promotion_list' %}">
+                            <i class="bi bi-percent me-1"></i>Khuyến mãi
+                            <span class="christmas-snowflake">🎁</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle me-1"></i> {{ user.username }}
+                                <span class="christmas-snowflake">🎅</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{% url 'ticketing:profile' %}">
+                                    <i class="bi bi-person me-1"></i>Hồ sơ
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% url 'ticketing:user_bookings' %}">
+                                    <i class="bi bi-ticket-perforated me-1"></i>Vé của tôi
+                                </a></li>
+                                {% if user.is_staff %}
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="{% url 'ticketing:dashboard' %}">
+                                        <i class="bi bi-speedometer2 me-1"></i>Bảng điều khiển
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{% url 'ticketing:dashboard_statistics' %}">
+                                        <i class="bi bi-graph-up me-1"></i>Thống kê
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{% url 'ticketing:dashboard_movies' %}">
+                                        <i class="bi bi-film me-1"></i>Quản lý phim
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{% url 'ticketing:dashboard_showtimes' %}">
+                                        <i class="bi bi-clock me-1"></i>Suất chiếu
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{% url 'ticketing:dashboard_bookings' %}">
+                                        <i class="bi bi-ticket-perforated me-1"></i>Đơn đặt
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{% url 'ticketing:dashboard_cinemas' %}">
+                                        <i class="bi bi-buildings me-1"></i>Rạp chiếu
+                                    </a></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'ticketing:logout' %}">
+                                    <i class="bi bi-box-arrow-right me-1"></i>Đăng xuất
+                                </a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'ticketing:login' %}">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập
+                                <span class="christmas-snowflake">🔑</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'ticketing:register' %}">
+                                <i class="bi bi-person-plus me-1"></i>Đăng ký
+                                <span class="christmas-snowflake">📝</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5 style="color: #ffd700;">🎄 MARDIAN CENTER 🎄</h5>
+                    <p>Hệ thống rạp chiếu phim hiện đại hàng đầu Việt Nam</p>
+                    <p><i class="bi bi-star-fill" style="color: #ffd700;"></i> Chúc mọi người Giáng Sinh an lành!</p>
+                </div>
+                <div class="col-md-4">
+                    <h5 style="color: #ffd700;">Liên kết</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white">🎁 Về chúng tôi</a></li>
+                        <li><a href="#" class="text-white">📜 Điều khoản sử dụng</a></li>
+                        <li><a href="#" class="text-white">🔒 Chính sách bảo mật</a></li>
+                        <li><a href="#" class="text-white">📞 Liên hệ</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5 style="color: #ffd700;">Kết nối với chúng tôi</h5>
+                    <div class="d-flex gap-3 fs-4">
+                        <a href="#" class="text-white"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="text-white"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="text-white"><i class="bi bi-twitter"></i></a>
+                        <a href="#" class="text-white"><i class="bi bi-youtube"></i></a>
+                    </div>
+                    <div class="mt-3">
+                        <p style="color: #ffd700;">🎅 Merry Christmas & Happy New Year! 🎄</p>
+                    </div>
+                </div>
+            </div>
+            <hr class="mt-4" style="background: linear-gradient(90deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8b00ff); height: 2px;">
+            <div class="text-center">
+                <p style="color: #ffd700;">&copy; 2023 MARDIAN CENTER. Chúc bạn một mùa Giáng Sinh ấm áp!</p>
+            </div>
+        </div>
+    </footer>
+
+   <!-- Mini Music Player - Fixed Version -->
+<div class="mini-music-player">
+    <!-- Nút Home -->
+    <button id="music-home-btn" class="music-home-btn" title="Bảng điều khiển nhạc">
+        <div class="home-icon">🔇</div>
+    </button>
+
+    <!-- Control Panel -->
+    <div id="music-control-panel" class="music-control-panel">
+        <div class="panel-header">
+            <h6 class="panel-title">🎄 Nhạc Giáng Sinh</h6>
+            <button class="panel-close" onclick="MusicPanel.hide()">&times;</button>
+        </div>
+
+        <div class="panel-body">
+            <div class="player-controls">
+                <button class="control-btn prev-btn" onclick="MusicManager.seek(-10)">
+                    <i class="bi bi-skip-backward-fill"></i>
+                </button>
+
+                <button id="music-play-btn" class="play-btn" onclick="MusicManager.toggle()">
+                    <i class="bi bi-play-fill"></i>
+                </button>
+
+                <button class="control-btn next-btn" onclick="MusicManager.seek(10)">
+                    <i class="bi bi-skip-forward-fill"></i>
+                </button>
+            </div>
+
+            <div class="volume-section">
+                <div class="volume-label">
+                    <i class="bi bi-volume-up"></i>
+                    <span>Âm lượng</span>
+                </div>
+
+                <div class="volume-controls">
+                    <button class="volume-btn" onclick="MusicManager.changeVolume(-10)">
+                        <i class="bi bi-volume-down"></i>
+                    </button>
+
+                    <div class="volume-slider-container">
+                        <input type="range" id="volume-slider" class="volume-slider" min="0" max="100" value="50"
+                               oninput="MusicManager.setVolume(this.value)">
+                        <div class="volume-percentage">50%</div>
+                    </div>
+
+                    <button class="volume-btn" onclick="MusicManager.changeVolume(10)">
+                        <i class="bi bi-volume-up"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Audio Element (KHÔNG dùng iframe) -->
+<audio id="bg-music" loop preload="auto">
+    <source src="{% static 'music/background.mp3' %}" type="audio/mpeg">
+</audio>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // FIXED MUSIC MANAGER - WITH PROPER PLAY/PAUSE
+    const MusicManager = {
+        audio: null,
+        isPlaying: false,
+        volume: 50,
+        currentTime: 0,
+
+        init() {
+            console.log('🎵 Initializing Music Manager...');
+
+            // Get audio element
+            this.audio = document.getElementById('bg-music');
+            if (!this.audio) {
+                console.error('Audio element not found');
+                return;
+            }
+
+            // Set initial volume to prevent loud sounds
+            this.audio.volume = 0.5;
+
+            // Setup audio events
+            this.setupAudioEvents();
+
+            // Restore state
+            this.restoreState();
+
+            // Setup panel
+            this.setupPanel();
+
+            // Update UI
+            this.updateUI();
+
+            console.log('Music Manager initialized:', {
+                playing: this.isPlaying,
+                volume: this.volume
+            });
+        },
+
+        setupAudioEvents() {
+            // Update state when audio plays
+            this.audio.addEventListener('play', () => {
+                console.log('▶️ Audio play event fired');
+                this.isPlaying = true;
+                this.updateUI();
+                this.saveState();
+            });
+
+            // Update state when audio pauses
+            this.audio.addEventListener('pause', () => {
+                console.log('⏸️ Audio pause event fired');
+                this.isPlaying = false;
+                this.updateUI();
+                this.saveState();
+            });
+
+            // Save current time
+            this.audio.addEventListener('timeupdate', () => {
+                if (this.isPlaying) {
+                    this.currentTime = this.audio.currentTime;
+                    sessionStorage.setItem('musicCurrentTime', this.currentTime);
+                }
+            });
+        },
+
+        restoreState() {
+            // Restore volume
+            const savedVolume = localStorage.getItem('musicVolume');
+            if (savedVolume) {
+                this.volume = parseInt(savedVolume);
+                this.audio.volume = this.volume / 100;
+            }
+
+            // Restore play state - ĐỌC TRẠNG THÁI ĐÚNG CÁCH
+            const savedPlaying = localStorage.getItem('musicPlaying');
+            console.log('Saved playing state from localStorage:', savedPlaying);
+
+            // Đảm bảo giá trị là 'true' (string) chứ không phải boolean
+            this.isPlaying = (savedPlaying === 'true');
+
+            // Nếu đang phát, khôi phục thời gian
+            if (this.isPlaying) {
+                const savedTime = sessionStorage.getItem('musicCurrentTime');
+                if (savedTime) {
+                    this.audio.currentTime = parseFloat(savedTime);
+                    console.log('Restored time:', savedTime);
+                }
+            }
+        },
+
+        toggle() {
+            console.log('Toggle called, current state:', this.audio.paused ? 'paused' : 'playing');
+
+            if (this.audio.paused) {
+                this.play();
+            } else {
+                this.pause();
+            }
+        },
+
+        play() {
+            console.log('Attempting to play...');
+            const playPromise = this.audio.play();
+
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    console.log('✅ Play successful');
+                    // Cập nhật state thủ công để đảm bảo
+                    this.isPlaying = true;
+                    this.updateUI();
+                    this.saveState();
+                }).catch(error => {
+                    console.log('❌ Play failed:', error);
+                    // Vẫn cập nhật UI cho đúng
+                    this.isPlaying = false;
+                    this.updateUI();
+                });
+            }
+        },
+
+        pause() {
+            console.log('Pausing audio...');
+            this.audio.pause();
+            // Cập nhật state ngay lập tức
+            this.isPlaying = false;
+            this.updateUI();
+            this.saveState();
+        },
+
+        setVolume(value) {
+            const volume = Math.max(0, Math.min(100, parseInt(value)));
+            this.volume = volume;
+            this.audio.volume = volume / 100;
+            this.updateVolumeUI();
+            localStorage.setItem('musicVolume', volume.toString());
+        },
+
+        changeVolume(delta) {
+            const newVolume = this.volume + delta;
+            this.setVolume(newVolume);
+        },
+
+        seek(seconds) {
+            this.audio.currentTime += seconds;
+            this.audio.currentTime = Math.max(0, this.audio.currentTime);
+        },
+
+        updateUI() {
+            console.log('Updating UI, isPlaying:', this.isPlaying);
+
+            // Update play button
+            const playBtn = document.getElementById('music-play-btn');
+            if (playBtn) {
+                const icon = playBtn.querySelector('i');
+                if (icon) {
+                    if (this.isPlaying) {
+                        icon.className = 'bi bi-pause-fill';
+                        playBtn.classList.add('playing');
+                        playBtn.title = 'Dừng nhạc';
+                    } else {
+                        icon.className = 'bi bi-play-fill';
+                        playBtn.classList.remove('playing');
+                        playBtn.title = 'Phát nhạc';
+                    }
+                }
+            }
+
+            // Update home button
+            this.updateHomeButton();
+
+            // Update volume
+            this.updateVolumeUI();
+        },
+
+        updateVolumeUI() {
+            const slider = document.getElementById('volume-slider');
+            const percentage = document.querySelector('.volume-percentage');
+
+            if (slider) {
+                slider.value = this.volume;
+                slider.oninput = (e) => this.setVolume(e.target.value);
+            }
+            if (percentage) {
+                percentage.textContent = this.volume + '%';
+            }
+        },
+
+        updateHomeButton() {
+            const homeBtn = document.getElementById('music-home-btn');
+            if (!homeBtn) return;
+
+            const icon = homeBtn.querySelector('.home-icon');
+            if (icon) {
+                icon.textContent = this.isPlaying ? '🎵' : '🔇';
+            }
+
+            if (this.isPlaying) {
+                homeBtn.classList.add('playing');
+                homeBtn.title = 'Nhạc đang phát - Click để mở bảng điều khiển';
+            } else {
+                homeBtn.classList.remove('playing');
+                homeBtn.title = 'Nhạc đang tắt - Click để mở bảng điều khiển';
+            }
+        },
+
+        saveState() {
+            // Lưu với giá trị string đúng
+            localStorage.setItem('musicPlaying', this.isPlaying.toString());
+            localStorage.setItem('musicVolume', this.volume.toString());
+
+            console.log('💾 State saved:', {
+                playing: this.isPlaying,
+                volume: this.volume
+            });
+        },
+
+        setupPanel() {
+            const homeBtn = document.getElementById('music-home-btn');
+            const panel = document.getElementById('music-control-panel');
+
+            if (!homeBtn || !panel) return;
+
+            // Toggle panel
+            homeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+            });
+
+            // Close panel when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!panel.contains(e.target) && !homeBtn.contains(e.target)) {
+                    panel.style.display = 'none';
+                }
+            });
+
+            // Close button
+            const closeBtn = panel.querySelector('.panel-close');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    panel.style.display = 'none';
+                });
+            }
+
+            // Prevent panel clicks from closing
+            panel.addEventListener('click', (e) => {
+                e.stopPropagation();
+            });
+        }
+    };
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+        MusicManager.init();
+
+        // Try to auto-play if music was playing
+        setTimeout(() => {
+            if (MusicManager.isPlaying && MusicManager.audio.paused) {
+                console.log('Attempting auto-play...');
+                MusicManager.play();
+            }
+        }, 1000);
+    });
+
+    // Save state before page unload
+    window.addEventListener('beforeunload', () => {
+        if (MusicManager.audio && !MusicManager.audio.paused) {
+            sessionStorage.setItem('musicCurrentTime', MusicManager.audio.currentTime);
+        }
+    });
+
+    // Global functions for direct HTML calls (backup)
+    window.toggleMusic = () => MusicManager.toggle();
+    window.setVolume = (value) => MusicManager.setVolume(value);
+    window.changeVolume = (delta) => MusicManager.changeVolume(delta);
+</script>
+    <!-- SIMPLE SNOW EFFECT FOR ALL PAGES -->
+    <div id="snowContainer" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9998;"></div>
+
+    <script>
+        // Enhanced Christmas snow effect
+        (function() {
+            console.log('🎄 Loading Christmas snow effect...');
+
+            const container = document.getElementById('snowContainer');
+            if (!container) return;
+
+            // Create snowflakes with different shapes
+            function makeSnow() {
+                const flake = document.createElement('div');
+                const types = ['❄️', '❅', '❆', '⛄', '🎄'];
+                const emoji = types[Math.floor(Math.random() * types.length)];
+
+                flake.innerHTML = emoji;
+                flake.style.cssText = `
+                    position: absolute;
+                    left: ${Math.random() * 100}vw;
+                    top: -30px;
+                    font-size: ${Math.random() * 20 + 15}px;
+                    opacity: ${Math.random() * 0.7 + 0.3};
+                    animation: fall ${Math.random() * 8 + 5}s linear infinite;
+                    pointer-events: none;
+                    z-index: 9998;
+                    transform: rotate(${Math.random() * 360}deg);
+                    animation-delay: ${Math.random() * 2}s;
+                `;
+
+                container.appendChild(flake);
+
+                // Remove after falling
+                setTimeout(() => flake.remove(), 15000);
+            }
+
+            // Add animation CSS
+            if (!document.querySelector('#snow-anim')) {
+                const style = document.createElement('style');
+                style.id = 'snow-anim';
+                style.textContent = `
+                    @keyframes fall {
+                        0% { transform: translateY(-30px) translateX(0) rotate(0deg); opacity: 0; }
+                        10% { opacity: 1; }
+                        90% { opacity: 0.7; }
+                        100% { transform: translateY(100vh) translateX(${Math.random() * 50 - 25}px) rotate(360deg); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+
+            // Create initial snow
+            for (let i = 0; i < 30; i++) {
+                setTimeout(makeSnow, i * 200);
+            }
+
+            // Keep making snow
+            setInterval(makeSnow, 400);
+
+            console.log('✅ Christmas snow effect loaded');
+        })();
+    </script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

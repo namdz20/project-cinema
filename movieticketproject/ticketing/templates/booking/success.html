@@ -1,0 +1,724 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Đặt vé thành công - Chúc mừng Giáng Sinh! - MovieTicket{% endblock %}
+
+{% block content %}
+<!-- Background animation -->
+<div class="christmas-bg"></div>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <!-- Main Card -->
+            <div class="card shadow-lg border-0 rounded-lg christmas-card animate__animated animate__fadeIn">
+                <!-- Snowy header -->
+                <div class="snow-header"></div>
+
+                <div class="card-header text-center py-4 christmas-gradient">
+                    <div class="christmas-icons">
+                        <i class="bi bi-star-fill star-icon star-1"></i>
+                        <i class="bi bi-star-fill star-icon star-2"></i>
+                        <i class="bi bi-star-fill star-icon star-3"></i>
+                    </div>
+
+                    <div class="santa-hat">
+                        <div class="hat-top"></div>
+                        <div class="hat-brim"></div>
+                        <div class="pom-pom"></div>
+                    </div>
+
+                    <i class="bi bi-check-circle-fill success-icon"></i>
+                    <h2 class="mt-3 mb-0 text-white christmas-title">
+                        Đặt vé thành công! 🎅
+                    </h2>
+                    <p class="text-white mt-2 mb-0 fs-5">
+                        <i class="bi bi-gift-fill me-2"></i>Chúc bạn Giáng Sinh an lành!
+                    </p>
+                </div>
+
+                <div class="card-body p-5 text-center christmas-body">
+                    <!-- Animated Christmas tree -->
+                    <div class="christmas-tree">
+                        <div class="tree-top"></div>
+                        <div class="tree-middle"></div>
+                        <div class="tree-bottom"></div>
+                        <div class="trunk"></div>
+                        <div class="ornament ornament-1"></div>
+                        <div class="ornament ornament-2"></div>
+                        <div class="ornament ornament-3"></div>
+                        <div class="ornament ornament-4"></div>
+                        <div class="star-top"></div>
+                    </div>
+
+                    <div class="confetti"></div>
+                    <div class="confetti"></div>
+                    <div class="confetti"></div>
+
+                    <p class="lead text-dark christmas-message">
+                        <i class="bi bi-tree-fill me-2 text-success"></i>
+                        Cảm ơn bạn đã tin tưởng đặt vé! Chúc bạn có một mùa Giáng Sinh ấm áp
+                        và buổi xem phim tuyệt vời bên gia đình, bạn bè!
+                        <i class="bi bi-tree-fill ms-2 text-success"></i>
+                    </p>
+
+                    <div class="snowflakes mb-4">
+                        {% for i in "1234567890" %}
+                        <div class="snowflake">❄</div>
+                        {% endfor %}
+                    </div>
+
+                    <hr class="my-4 christmas-divider">
+
+                    <!-- Booking Details -->
+                    <div class="booking-details text-start mx-auto christmas-booking">
+                        <h5 class="mb-3 text-center christmas-subtitle">
+                            <i class="bi bi-ticket-perforated me-2"></i>Thông tin đặt vé
+                        </h5>
+
+                        <div class="gift-box">
+                            <div class="gift-lid"></div>
+                            <div class="gift-body">
+                                <div class="gift-ribbon"></div>
+                                <div class="gift-bow"></div>
+                            </div>
+                        </div>
+
+                        <ul class="list-group list-group-flush mb-4 booking-list">
+                            <li class="list-group-item d-flex justify-content-between align-items-center christmas-item">
+                                <strong><i class="bi bi-tag-fill me-2 text-danger"></i>Mã đặt vé:</strong>
+                                <span class="badge bg-danger fs-6 christmas-badge">#{{ booking.id }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center christmas-item">
+                                <strong><i class="bi bi-film me-2 text-primary"></i>Phim:</strong>
+                                <span class="text-dark">{{ booking.showtime.movie.title }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center christmas-item">
+                                <strong><i class="bi bi-building me-2 text-warning"></i>Rạp:</strong>
+                                <span class="text-dark">{{ booking.showtime.theater.cinema.name }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center christmas-item">
+                                <strong><i class="bi bi-clock me-2 text-info"></i>Suất chiếu:</strong>
+                                <span class="text-dark">{{ booking.showtime.start_time|date:"d/m/Y H:i" }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center christmas-item">
+                                <strong><i class="bi bi-people-fill me-2 text-success"></i>Số vé:</strong>
+                                <span class="text-dark">{{ tickets.count }} vé</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center total-item">
+                                <strong class="text-danger">
+                                    <i class="bi bi-currency-dollar me-2"></i>Tổng tiền:
+                                </strong>
+                               <span class="christmas-total text-muted" style="color: rgba(0,0,0,0.6);">
+    {{ booking.total_amount|floatformat:0 }} VNĐ
+</span>
+
+                            </li>
+                        </ul>
+
+                        <div classtext-center mb-4">
+                            <p class="text-muted">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Vé sẽ được gửi qua email. Hãy kiểm tra hộp thư của bạn!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="mt-5 d-grid gap-3 col-md-10 col-lg-8 mx-auto">
+                        <a href="{% url 'ticketing:user_bookings' %}"
+                           class="btn btn-danger btn-lg shadow-sm christmas-btn animate__animated animate__pulse animate__infinite">
+                            <i class="bi bi-ticket-perforated me-2"></i> Xem lịch sử đặt vé
+                        </a>
+                        <a href="{% url 'ticketing:home' %}"
+                           class="btn btn-success btn-lg shadow-sm christmas-btn-home">
+                            <i class="bi bi-house-heart me-2"></i> Về trang chủ Giáng Sinh
+                        </a>
+                        <button class="btn btn-outline-warning btn-lg shadow-sm mt-2" onclick="showChristmasMessage()">
+                            <i class="bi bi-gift me-2"></i> Nhận lời chúc Giáng Sinh đặc biệt!
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Footer with reindeer -->
+                <div class="card-footer text-center py-3 christmas-footer">
+                    <div class="reindeer">
+                        <div class="reindeer-head">
+                            <div class="antler antler-left"></div>
+                            <div class="antler antler-right"></div>
+                        </div>
+                        <div class="reindeer-body"></div>
+                    </div>
+                    <p class="mb-0 text-muted">
+                        <i class="bi bi-heart-fill text-danger"></i>
+                        Chúc bạn và gia đình một mùa Giáng Sinh an lành, hạnh phúc!
+                        <i class="bi bi-heart-fill text-danger"></i>
+                    </p>
+                    <small class="text-muted">🎄 Merry Christmas & Happy New Year! 🎅</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Christmas Message -->
+<div class="modal fade" id="christmasModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content christmas-modal">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger">
+                    <i class="bi bi-gift-fill me-2"></i>Lời chúc Giáng Sinh đặc biệt!
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="mb-3">
+                    <i class="bi bi-tree-fill text-success" style="font-size: 3rem;"></i>
+                    <i class="bi bi-star-fill text-warning mx-3" style="font-size: 3rem;"></i>
+                    <i class="bi bi-snow text-primary" style="font-size: 3rem;"></i>
+                </div>
+                <h4 class="text-danger mb-3">🎅 Merry Christmas! 🎄</h4>
+                <p class="lead" style="color: #C62828  !important; font-weight: 500;">
+    Chúc bạn một mùa Giáng Sinh tràn ngập niềm vui,<br>
+    hạnh phúc và những khoảnh khắc đáng nhớ bên gia đình!
+</p>
+
+
+                <p class="text-muted">
+                    Cảm ơn bạn đã đồng hành cùng chúng tôi trong năm qua!
+                </p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">
+                    <i class="bi bi-heart-fill me-2"></i>Cảm ơn!
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Giáng Sinh Background */
+    .christmas-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #1a472a 0%, #0c2d1a 100%);
+        z-index: -1;
+        overflow: hidden;
+    }
+
+    .christmas-bg::before {
+        content: '';
+        position: absolute;
+        width: 200%;
+        height: 200%;
+        background-image:
+            radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 1px, transparent 1px),
+            radial-gradient(circle at 75% 75%, rgba(255,255,255,0.1) 1px, transparent 1px);
+        background-size: 50px 50px;
+        animation: twinkle 3s infinite alternate;
+    }
+
+    /* Main Card Styling */
+    .christmas-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 3px solid #c41e3a;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .christmas-gradient {
+        background: linear-gradient(45deg, #c41e3a 0%, #ff6b6b 50%, #c41e3a 100%);
+        position: relative;
+    }
+
+    /* Snow Header Effect */
+    .snow-header {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 20px;
+        background: white;
+        clip-path: polygon(0% 100%, 5% 0%, 10% 100%, 15% 0%, 20% 100%,
+                           25% 0%, 30% 100%, 35% 0%, 40% 100%, 45% 0%,
+                           50% 100%, 55% 0%, 60% 100%, 65% 0%, 70% 100%,
+                           75% 0%, 80% 100%, 85% 0%, 90% 100%, 95% 0%, 100% 100%);
+    }
+
+    /* Success Icon */
+    .success-icon {
+        font-size: 5rem;
+        color: #ffd700;
+        text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        animation: glow 2s infinite alternate;
+    }
+
+    /* Christmas Title */
+    .christmas-title {
+        font-family: 'Georgia', serif;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        letter-spacing: 1px;
+    }
+
+    /* Christmas Tree */
+    .christmas-tree {
+        position: absolute;
+        top: 20px;
+        right: 30px;
+        width: 60px;
+        height: 80px;
+    }
+
+    .tree-top, .tree-middle, .tree-bottom {
+        position: absolute;
+        background: #228B22;
+        border-radius: 50%;
+    }
+
+    .tree-top {
+        width: 40px;
+        height: 40px;
+        top: 0;
+        left: 10px;
+    }
+
+    .tree-middle {
+        width: 50px;
+        height: 40px;
+        top: 25px;
+        left: 5px;
+    }
+
+    .tree-bottom {
+        width: 60px;
+        height: 40px;
+        top: 50px;
+    }
+
+    .trunk {
+        position: absolute;
+        width: 10px;
+        height: 20px;
+        background: #8B4513;
+        top: 90px;
+        left: 25px;
+    }
+
+    /* Ornaments */
+    .ornament {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        animation: bounce 2s infinite;
+    }
+
+    .ornament-1 {
+        background: #FF0000;
+        top: 15px;
+        left: 25px;
+        animation-delay: 0s;
+    }
+
+    .ornament-2 {
+        background: #FFD700;
+        top: 35px;
+        left: 15px;
+        animation-delay: 0.5s;
+    }
+
+    .ornament-3 {
+        background: #1E90FF;
+        top: 35px;
+        left: 45px;
+        animation-delay: 1s;
+    }
+
+    .ornament-4 {
+        background: #FF1493;
+        top: 65px;
+        left: 30px;
+        animation-delay: 1.5s;
+    }
+
+    .star-top {
+        position: absolute;
+        width: 15px;
+        height: 15px;
+        background: #FFD700;
+        clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%,
+                          79% 91%, 50% 70%, 21% 91%, 32% 57%,
+                          2% 35%, 39% 35%);
+        top: -5px;
+        left: 22.5px;
+        animation: spin 4s linear infinite;
+    }
+
+    /* Confetti */
+    .confetti {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: #ff6b6b;
+        top: 100px;
+        animation: confetti-fall 5s linear infinite;
+    }
+
+    .confetti:nth-child(2) {
+        background: #4ecdc4;
+        left: 20%;
+        animation-delay: 1s;
+    }
+
+    .confetti:nth-child(3) {
+        background: #ffd166;
+        left: 80%;
+        animation-delay: 2s;
+    }
+
+    /* Snowflakes */
+    .snowflakes {
+        position: relative;
+        height: 50px;
+        overflow: hidden;
+    }
+
+    .snowflake {
+        position: absolute;
+        color: #1E90FF;
+        font-size: 1.2rem;
+        animation: snowfall 10s linear infinite;
+        opacity: 0.8;
+    }
+
+    /* Booking Details */
+    .christmas-booking {
+        background: rgba(255, 245, 245, 0.8);
+        padding: 20px;
+        border-radius: 15px;
+        border: 2px dashed #c41e3a;
+        position: relative;
+    }
+
+    .christmas-subtitle {
+        color: #c41e3a;
+        font-weight: bold;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .christmas-item {
+        background: transparent;
+        border-left: 3px solid #228B22;
+        margin-bottom: 5px;
+    }
+
+    .christmas-badge {
+        animation: pulse 1.5s infinite;
+    }
+
+    .christmas-total {
+        color: #c41e3a;
+        font-weight: bold;
+        font-size: 1.2rem;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+
+    /* Gift Box */
+    .gift-box {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        width: 40px;
+        height: 40px;
+    }
+
+    .gift-body {
+        width: 40px;
+        height: 30px;
+        background: #c41e3a;
+        position: relative;
+        border-radius: 5px;
+    }
+
+    .gift-lid {
+        width: 44px;
+        height: 10px;
+        background: #ff6b6b;
+        position: absolute;
+        top: -10px;
+        left: -2px;
+        border-radius: 5px 5px 0 0;
+    }
+
+    .gift-ribbon {
+        position: absolute;
+        width: 100%;
+        height: 4px;
+        background: #FFD700;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .gift-bow {
+        position: absolute;
+        width: 15px;
+        height: 10px;
+        background: #FFD700;
+        top: -5px;
+        left: 50%;
+        transform: translateX(-50%);
+        clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    }
+
+    /* Buttons */
+    .christmas-btn {
+        background: linear-gradient(45deg, #c41e3a, #ff6b6b);
+        border: none;
+        color: white;
+        font-weight: bold;
+        transition: all 0.3s ease;
+    }
+
+    .christmas-btn:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 10px 20px rgba(196, 30, 58, 0.3);
+    }
+
+    .christmas-btn-home {
+        background: linear-gradient(45deg, #228B22, #32CD32);
+        border: none;
+        color: white;
+        font-weight: bold;
+    }
+
+    /* Santa Hat */
+    .santa-hat {
+        position: absolute;
+        top: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 50px;
+    }
+
+    .hat-top {
+        width: 60px;
+        height: 30px;
+        background: #c41e3a;
+        border-radius: 50% 50% 0 0;
+        position: relative;
+    }
+
+    .hat-brim {
+        width: 80px;
+        height: 10px;
+        background: white;
+        position: absolute;
+        top: 25px;
+        left: -10px;
+        border-radius: 5px;
+    }
+
+    .pom-pom {
+        width: 20px;
+        height: 20px;
+        background: white;
+        border-radius: 50%;
+        position: absolute;
+        top: -5px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    /* Reindeer Footer */
+    .christmas-footer {
+        background: linear-gradient(45deg, #8B4513, #A0522D);
+        color: white;
+        position: relative;
+    }
+
+    .reindeer {
+        position: absolute;
+        top: -30px;
+        left: 50px;
+        width: 60px;
+        height: 40px;
+    }
+
+    /* Star Icons */
+    .christmas-icons {
+        position: absolute;
+        top: 10px;
+        right: 20px;
+    }
+
+    .star-icon {
+        color: #FFD700;
+        font-size: 1.5rem;
+        display: block;
+        margin-bottom: 5px;
+        animation: twinkle 1.5s infinite alternate;
+    }
+
+    .star-2 {
+        animation-delay: 0.5s;
+    }
+
+    .star-3 {
+        animation-delay: 1s;
+    }
+
+    /* Christmas Modal */
+    .christmas-modal {
+        background: linear-gradient(135deg, #fffaf0, #f8f9fa);
+        border: 3px solid #c41e3a;
+        border-radius: 15px;
+    }
+
+    /* Animations */
+    @keyframes snowfall {
+        0% {
+            top: -10px;
+            opacity: 1;
+        }
+        100% {
+            top: 50px;
+            opacity: 0;
+        }
+    }
+
+    @keyframes glow {
+        0% {
+            text-shadow: 0 0 5px #ffd700, 0 0 10px #ffd700;
+        }
+        100% {
+            text-shadow: 0 0 20px #ffd700, 0 0 30px #ff6b6b, 0 0 40px #ff6b6b;
+        }
+    }
+
+    @keyframes bounce {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    @keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes confetti-fall {
+        0% {
+            top: -50px;
+            transform: rotate(0deg);
+        }
+        100% {
+            top: 100vh;
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.1);
+        }
+    }
+
+    @keyframes twinkle {
+        0% {
+            opacity: 0.5;
+        }
+        100% {
+            opacity: 1;
+        }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .christmas-tree, .gift-box, .reindeer {
+            display: none;
+        }
+
+        .christmas-title {
+            font-size: 1.5rem;
+        }
+
+        .success-icon {
+            font-size: 3rem;
+        }
+    }
+</style>
+
+<script>
+    // Thêm các snowflake động
+    document.addEventListener('DOMContentLoaded', function() {
+        createSnowflakes();
+        playChristmasSound();
+    });
+
+    function createSnowflakes() {
+        const snowContainer = document.querySelector('.snowflakes');
+        const snowflakes = ['❄', '❅', '❆', '★', '✶'];
+
+        for (let i = 0; i < 15; i++) {
+            const snowflake = document.createElement('div');
+            snowflake.className = 'snowflake';
+            snowflake.innerHTML = snowflakes[Math.floor(Math.random() * snowflakes.length)];
+            snowflake.style.left = Math.random() * 100 + '%';
+            snowflake.style.animationDelay = Math.random() * 5 + 's';
+            snowflake.style.fontSize = (Math.random() * 10 + 10) + 'px';
+            snowflake.style.opacity = Math.random() * 0.5 + 0.5;
+            snowContainer.appendChild(snowflake);
+        }
+    }
+
+    function showChristmasMessage() {
+        const modal = new bootstrap.Modal(document.getElementById('christmasModal'));
+        modal.show();
+
+        // Thêm confetti effect
+        createConfetti();
+    }
+
+    function createConfetti() {
+        const colors = ['#c41e3a', '#228B22', '#FFD700', '#1E90FF', '#FF6B6B'];
+        for (let i = 0; i < 50; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.width = Math.random() * 10 + 5 + 'px';
+            confetti.style.height = Math.random() * 10 + 5 + 'px';
+            confetti.style.animationDuration = Math.random() * 3 + 2 + 's';
+            document.body.appendChild(confetti);
+
+            setTimeout(() => confetti.remove(), 5000);
+        }
+    }
+
+    function playChristmasSound() {
+        // Có thể thêm sound effect nếu muốn
+        // const audio = new Audio('{% static "sounds/christmas-bells.mp3" %}');
+        // audio.volume = 0.3;
+        // audio.play();
+    }
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+{% endblock %}

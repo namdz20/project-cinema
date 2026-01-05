@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-10 col-xl-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="mb-0 d-flex align-items-center">
+                <i class="bi bi-pencil-square me-3"></i> Chỉnh sửa suất chiếu
+            </h1>
+            <a href="{% url 'ticketing:dashboard_showtime_list' %}" class="btn btn-outline-secondary d-flex align-items-center">
+                <i class="bi bi-arrow-left me-2"></i> Quay lại danh sách
+            </a>
+        </div>
+
+        <!-- Thông báo lỗi -->
+        {% if form.errors %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>Vui lòng kiểm tra lại thông tin:</strong>
+            <ul class="mb-0 mt-2">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li>{{ field.label }}: {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endif %}
+
+        <!-- Thông tin suất chiếu hiện tại -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-info text-white bg-danger">
+                <h5 class="mb-0"><i class="bi bi-info-circle-fill me-2"></i> Thông tin suất chiếu hiện tại</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Phim:</strong> {{ showtime.movie.title }}</p>
+                        <p><strong>Rạp:</strong> {{ showtime.theater.cinema.name }}</p>
+                        <p><strong>Phòng:</strong> {{ showtime.theater.name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Ngày chiếu:</strong> {{ showtime.start_time|date:"d/m/Y" }}</p>
+                        <p><strong>Giờ bắt đầu:</strong> {{ showtime.start_time|date:"H:i" }}</p>
+                        <p><strong>Giờ kết thúc:</strong> {{ showtime.end_time|date:"H:i" }}</p>
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-md-6">
+                        <p><strong>Giá vé:</strong> {{ showtime.price|floatformat:0 }} VNĐ</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Ghế trống:</strong>
+                            {% if showtime.available_seats <= 0 %}
+                                <span class="badge bg-danger">Hết chỗ</span>
+                            {% else %}
+                                <span class="badge bg-success">{{ showtime.available_seats }} ghế</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form chỉnh sửa suất chiếu -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-danger text-white d-flex align-items-center">
+                <h5 class="mb-0"><i class="bi bi-gear-fill me-2"></i> Cập nhật thông tin suất chiếu</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" id="showtimeForm">
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <!-- Phim -->
+                        <div class="col-md-6">
+                            <label for="{{ form.movie.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-film me-1"></i> Phim <span class="text-danger">*</span>
+                            </label>
+                            {{ form.movie }}
+                        </div>
+
+                        <!-- Rạp -->
+                        <div class="col-md-6">
+                            <label for="{{ form.cinema.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-building me-1"></i> Rạp <span class="text-danger">*</span>
+                            </label>
+                            {{ form.cinema }}
+                        </div>
+
+                        <!-- Phòng chiếu -->
+                        <div class="col-md-6">
+                            <label for="{{ form.theater.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-projector me-1"></i> Phòng chiếu <span class="text-danger">*</span>
+                            </label>
+                            {{ form.theater }}
+                            <div class="form-text" id="theaterInfo">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Sức chứa: <strong>{{ showtime.theater.total_seats }} ghế</strong>
+                            </div>
+                        </div>
+
+                        <!-- Ngày chiếu -->
+                        <div class="col-md-6">
+                            <label for="{{ form.show_date.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-calendar me-1"></i> Ngày chiếu <span class="text-danger">*</span>
+                            </label>
+                            {{ form.show_date }}
+                        </div>
+
+                        <!-- Giờ bắt đầu - SỬA TỪ start_time THÀNH start_time_only -->
+                        <div class="col-md-6">
+                            <label for="{{ form.start_time_only.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-clock me-1"></i> Giờ bắt đầu <span class="text-danger">*</span>
+                            </label>
+                            {{ form.start_time_only }}
+                            {% if form.start_time_only.errors %}
+                                <div class="text-danger small">
+                                    {% for error in form.start_time_only.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Định dạng: HH:MM (24h)</div>
+                        </div>
+
+                        <!-- Giá vé -->
+                        <div class="col-md-6">
+                            <label for="{{ form.price.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-currency-dollar me-1"></i> Giá vé (VNĐ) <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                {{ form.price }}
+                                <span class="input-group-text">VNĐ</span>
+                            </div>
+                        </div>
+
+                        <!-- Ghế trống (chỉ hiển thị, không chỉnh sửa) -->
+                        <div class="col-12">
+                            <div class="alert alert-warning bg-danger">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                <strong >Lưu ý:</strong> Số ghế trống (<strong>{{ showtime.available_seats }}</strong>)
+                                sẽ tự động điều chỉnh khi có thay đổi về phòng chiếu.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Thông tin xung đột -->
+                    <div id="conflictAlert" class="alert alert-warning mt-3 d-none">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <strong>Cảnh báo:</strong> <span id="conflictMessage">Suất chiếu này có thể xung đột với các suất chiếu khác.</span>
+                    </div>
+
+                    <!-- Thông tin suất chiếu cập nhật -->
+                    <div id="showtimeInfo" class="alert alert-info mt-3 bg-danger">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Thông tin suất chiếu sau khi cập nhật:</strong>
+                        <div id="showtimeDetails" class="mt-2">
+                            <div class="row small">
+                                <div class="col-md-6"><strong>Phim:</strong> {{ showtime.movie.title }}</div>
+                                <div class="col-md-6"><strong>Phòng:</strong> {{ showtime.theater.name }}</div>
+                                <div class="col-md-6"><strong>Ngày:</strong> {{ showtime.start_time|date:"d/m/Y" }}</div>
+                                <div class="col-md-6"><strong>Giờ:</strong> {{ showtime.start_time|date:"H:i" }}</div>
+                                <div class="col-md-6"><strong>Số ghế:</strong> {{ showtime.theater.total_seats }}</div>
+                                <div class="col-md-6"><strong>Thời lượng:</strong> {{ showtime.movie.duration }} phút</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nút hành động -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-end gap-2">
+                                <a href="{% url 'ticketing:dashboard_showtime_list' %}" class="btn btn-outline-secondary px-4">
+                                    <i class="bi bi-x-circle me-2"></i> Hủy bỏ
+                                </a>
+                                <button type="submit" class="btn btn-primary px-4">
+                                    <i class="bi bi-check-circle me-2"></i> Lưu thay đổi
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Cảnh báo quan trọng -->
+        <div class="card shadow-sm mt-4 border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h6 class="mb-0"><i class="bi bi-exclamation-triangle-fill me-2"></i> Cảnh báo quan trọng</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-ticket-perforated text-danger me-2"></i> Ảnh hưởng đến vé đã đặt:</h6>
+                        <ul class="small text-muted mb-0">
+                            <li>Thay đổi phòng chiếu có thể ảnh hưởng đến sơ đồ ghế đã đặt</li>
+                            <li>Thay đổi thời gian có thể gây nhầm lẫn cho khách hàng</li>
+                            <li>Hệ thống sẽ tự động gửi thông báo nếu có thay đổi lớn</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-shield-exclamation text-danger me-2"></i> Khuyến nghị:</h6>
+                        <ul class="small text-muted mb-0">
+                            <li>Chỉ thay đổi khi thật sự cần thiết</li>
+                            <li>Thông báo trước cho khách hàng nếu có thay đổi</li>
+                            <li>Kiểm tra kỹ xung đột trước khi lưu thay đổi</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.form-label {
+    font-weight: 600;
+    color: #495057;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+.card {
+    border: none;
+    border-radius: 0.5rem;
+}
+
+.card-header {
+    border-radius: 0.5rem 0.5rem 0 0 !important;
+}
+
+.alert {
+    border-radius: 0.5rem;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cinemaSelect = document.getElementById('{{ form.cinema.id_for_label }}');
+    const theaterSelect = document.getElementById('{{ form.theater.id_for_label }}');
+    const theaterInfo = document.getElementById('theaterInfo');
+    const movieSelect = document.getElementById('{{ form.movie.id_for_label }}');
+    const showDateInput = document.getElementById('{{ form.show_date.id_for_label }}');
+    const startTimeInput = document.getElementById('{{ form.start_time_only.id_for_label }}'); // SỬA Ở ĐÂY
+    const conflictAlert = document.getElementById('conflictAlert');
+    const showtimeInfo = document.getElementById('showtimeInfo');
+    const showtimeDetails = document.getElementById('showtimeDetails');
+
+    // Lấy thông tin phòng chiếu khi chọn rạp
+    if (cinemaSelect && theaterSelect) {
+        cinemaSelect.addEventListener('change', function() {
+            const cinemaId = this.value;
+
+            if (cinemaId) {
+                // Gọi API để lấy danh sách phòng chiếu theo rạp
+                fetch(`/api/cinemas/${cinemaId}/theaters/`)
+                    .then(response => response.json())
+                    .then(data => {
+                        theaterSelect.innerHTML = '<option value="">Chọn phòng chiếu...</option>';
+                        data.theaters.forEach(theater => {
+                            const option = document.createElement('option');
+                            option.value = theater.id;
+                            option.textContent = `${theater.name} (${theater.total_seats} ghế)`;
+                            option.dataset.capacity = theater.total_seats;
+                            if (theater.id === {{ showtime.theater.id }}) {
+                                option.selected = true;
+                            }
+                            theaterSelect.appendChild(option);
+                        });
+                        updateTheaterInfo();
+                    })
+                    .catch(error => {
+                        console.error('Error fetching theaters:', error);
+                        theaterSelect.innerHTML = '<option value="">Lỗi tải dữ liệu</option>';
+                    });
+            } else {
+                theaterSelect.innerHTML = '<option value="">Chọn phòng chiếu...</option>';
+                theaterInfo.innerHTML = '';
+            }
+        });
+    }
+
+    // Hiển thị thông tin phòng chiếu khi chọn
+    function updateTheaterInfo() {
+        const selectedOption = theaterSelect.options[theaterSelect.selectedIndex];
+        if (selectedOption.value) {
+            const capacity = selectedOption.dataset.capacity;
+            theaterInfo.innerHTML = `
+                <i class="bi bi-info-circle me-1"></i>
+                Sức chứa: <strong>${capacity} ghế</strong>
+            `;
+            updateShowtimeInfo();
+        } else {
+            theaterInfo.innerHTML = '';
+        }
+    }
+
+    // Cập nhật thông tin suất chiếu
+    function updateShowtimeInfo() {
+        const movieOption = movieSelect.options[movieSelect.selectedIndex];
+        const theaterOption = theaterSelect.options[theaterSelect.selectedIndex];
+        const showDate = showDateInput.value;
+        const startTime = startTimeInput.value;
+
+        if (movieOption.value && theaterOption.value && showDate && startTime) {
+            const movieTitle = movieOption.text;
+            const theaterName = theaterOption.text;
+            const theaterCapacity = theaterOption.dataset.capacity;
+
+            showtimeDetails.innerHTML = `
+                <div class="row small">
+                    <div class="col-md-6"><strong>Phim:</strong> ${movieTitle}</div>
+                    <div class="col-md-6"><strong>Phòng:</strong> ${theaterName}</div>
+                    <div class="col-md-6"><strong>Ngày:</strong> ${showDate}</div>
+                    <div class="col-md-6"><strong>Giờ:</strong> ${startTime}</div>
+                    <div class="col-md-6"><strong>Số ghế:</strong> ${theaterCapacity}</div>
+                </div>
+            `;
+            showtimeInfo.classList.remove('d-none');
+        }
+    }
+
+    // Thêm event listeners để cập nhật thông tin
+    if (movieSelect) movieSelect.addEventListener('change', updateShowtimeInfo);
+    if (theaterSelect) theaterSelect.addEventListener('change', updateTheaterInfo);
+    if (showDateInput) showDateInput.addEventListener('change', updateShowtimeInfo);
+    if (startTimeInput) startTimeInput.addEventListener('change', updateShowtimeInfo);
+
+    // Kiểm tra xung đột khi form thay đổi
+    function checkForConflicts() {
+        // Logic kiểm tra xung đột - có thể implement sau
+        // Hiện tại ẩn cảnh báo
+        conflictAlert.classList.add('d-none');
+    }
+
+    // Thêm event listeners cho kiểm tra xung đột
+    if (theaterSelect) theaterSelect.addEventListener('change', checkForConflicts);
+    if (showDateInput) showDateInput.addEventListener('change', checkForConflicts);
+    if (startTimeInput) startTimeInput.addEventListener('change', checkForConflicts);
+});
+</script>
+{% endblock %}

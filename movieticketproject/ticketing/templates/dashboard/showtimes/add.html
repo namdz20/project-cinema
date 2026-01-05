@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thêm Suất Chiếu Mới - Hệ Thống Rạp Phim</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --dark-bg: #0a0a0a;
+            --darker-bg: #050505;
+            --card-bg: #1a1a1a;
+            --card-border: #2a2a2a;
+            --primary-red: #e74c3c;
+            --primary-red-hover: #c0392b;
+            --accent-red: #ff4757;
+            --text-primary: #ffffff;
+            --text-secondary: #b8b8b8;
+            --text-muted: #888888;
+            --input-bg: #2d2d2d;
+            --input-border: #404040;
+            --input-focus: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --info: #3498db;
+            --shadow: rgba(231, 76, 60, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, var(--darker-bg) 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><polygon fill="%23e74c3c" fill-opacity="0.02" points="0,1000 1000,0 1000,1000"/></svg>') no-repeat center center;
+            background-size: cover;
+        }
+
+        .form-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            box-shadow: 0 20px 60px var(--shadow);
+            backdrop-filter: blur(10px);
+            width: 100%;
+            max-width: 900px;
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--accent-red) 100%);
+            padding: 30px;
+            text-align: center;
+            border-bottom: 3px solid var(--primary-red-hover);
+        }
+
+        .card-header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin: 0;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header .subtitle {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-top: 8px;
+            font-weight: 300;
+        }
+
+        .card-body {
+            padding: 40px;
+        }
+
+        .form-section {
+            margin-bottom: 35px;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary-red);
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            font-size: 1.2rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-label i {
+            color: var(--primary-red);
+            font-size: 0.9rem;
+        }
+
+        .form-control, .form-select {
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: 10px;
+            padding: 14px 16px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            height: 52px;
+        }
+
+        .form-control::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-select {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23e74c3c' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+            background-position: right 16px center;
+            background-size: 16px 12px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: var(--input-bg);
+            border-color: var(--primary-red);
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.2);
+            color: var(--text-primary);
+        }
+
+        .form-select option {
+            background: var(--card-bg);
+            color: var(--text-primary);
+            padding: 12px;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .btn-group-custom {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 40px;
+        }
+
+        .btn {
+            padding: 16px 24px;
+            font-weight: 600;
+            border-radius: 12px;
+            border: none;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--accent-red) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-red-hover) 0%, #ff3838 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--input-bg);
+            color: var(--text-primary);
+            border: 2px solid var(--input-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--card-border);
+            border-color: var(--primary-red);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #2ecc71 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #219653 0%, #27ae60 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(39, 174, 96, 0.4);
+        }
+
+        .alert-custom {
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-left: 4px solid var(--primary-red);
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-bottom: 25px;
+        }
+
+        .alert-success {
+            border-left-color: var(--success);
+            background: rgba(39, 174, 96, 0.1);
+        }
+
+        .alert-error {
+            border-left-color: var(--accent-red);
+            background: rgba(231, 76, 60, 0.1);
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 3px solid var(--input-border);
+            border-top: 3px solid var(--primary-red);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .theater-preview {
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .theater-preview.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .preview-title {
+            color: var(--primary-red);
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .preview-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            color: var(--text-secondary);
+        }
+
+        .preview-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .preview-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .preview-value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        @media (max-width: 768px) {
+            .container-wrapper {
+                padding: 10px;
+            }
+
+            .card-body {
+                padding: 25px;
+            }
+
+            .card-header {
+                padding: 25px 20px;
+            }
+
+            .card-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .btn-group-custom {
+                grid-template-columns: 1fr;
+            }
+
+            .btn {
+                padding: 14px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .card-body {
+                padding: 20px 15px;
+            }
+
+            .card-header {
+                padding: 20px 15px;
+            }
+
+            .card-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .section-title {
+                font-size: 1.1rem;
+            }
+        }
+        .alert-info {
+    border-left-color: var(--info);
+    background: rgba(52, 152, 219, 0.1);
+}
+    </style>
+</head>
+<body>
+    <div class="container-wrapper">
+        <div class="form-card">
+            <!-- Header -->
+            <div class="card-header">
+                <h1><i class="fas fa-film me-2"></i>THÊM SUẤT CHIẾU MỚI</h1>
+                <div class="subtitle">Quản lý hệ thống rạp chiếu phim</div>
+            </div>
+
+            <!-- Body -->
+            <div class="card-body">
+                <!-- Messages -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert-custom {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+                            <div class="d-flex align-items-center">
+                                <i class="fas {% if message.tags == 'success' %}fa-check-circle{% else %}fa-exclamation-triangle{% endif %} me-3"></i>
+                                <div>{{ message }}</div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+<!-- Thông báo rạp và phòng đã chọn sẵn -->
+{% if selected_cinema and selected_theater %}
+<div class="alert alert-info">
+    <div class="d-flex align-items-center">
+        <i class="fas fa-info-circle me-3"></i>
+        <div>
+            <strong>Đang thêm suất chiếu cho:</strong><br>
+            🎬 <strong>{{ selected_cinema.name }}</strong> -
+            🎪 <strong>{{ selected_theater.name }}</strong>
+        </div>
+    </div>
+</div>
+{% endif %}
+                <form method="post" id="showtime-form">
+                    {% csrf_token %}
+
+                    <!-- Section 1: Thông tin phim & rạp -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <i class="fas fa-info-circle"></i>
+                            Thông tin cơ bản
+                        </div>
+                        <div class="form-grid">
+                            <!-- Movie Field -->
+                            <div class="form-group">
+                                <label for="id_movie" class="form-label">
+                                    <i class="fas fa-video"></i>
+                                    Phim chiếu
+                                </label>
+                                <select class="form-select" id="id_movie" name="movie" required>
+                                    <option value="">Chọn phim...</option>
+                                    {% for movie in movies %}
+                                        <option value="{{ movie.id }}" {% if form.movie.value == movie.id %}selected{% endif %}>
+                                            {{ movie.title }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                {% if form.movie.errors %}
+                                    <div class="text-danger mt-2">
+                                        {% for error in form.movie.errors %}
+                                            <div><i class="fas fa-exclamation-circle me-1"></i>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Cinema Field -->
+<div class="form-group">
+    <label for="id_cinema" class="form-label">
+        <i class="fas fa-building"></i>
+        Rạp chiếu
+    </label>
+    <select class="form-select" id="id_cinema" name="cinema">
+        <option value="">Chọn rạp chiếu...</option>
+        {% for cinema in cinemas %}
+            <option value="{{ cinema.id }}"
+                {% if selected_cinema and selected_cinema.id == cinema.id %}selected{% endif %}>
+                {{ cinema.name }}
+            </option>
+        {% endfor %}
+    </select>
+</div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Phòng chiếu & Giá vé -->
+                    <div class="form-section">
+                        <div class="form-grid">
+                            <!-- Theater Field -->
+                            <div class="form-group">
+                                <label for="id_theater" class="form-label">
+                                    <i class="fas fa-theater-masks"></i>
+                                    Phòng chiếu
+                                </label>
+                                <select class="form-select" id="id_theater" name="theater" required>
+                                    <option value="">Vui lòng chọn rạp chiếu trước</option>
+                                </select>
+                                {% if form.theater.errors %}
+                                    <div class="text-danger mt-2">
+                                        {% for error in form.theater.errors %}
+                                            <div><i class="fas fa-exclamation-circle me-1"></i>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+
+                                <!-- Theater Preview -->
+                                <div class="theater-preview" id="theater-preview">
+                                    <div class="preview-title">
+                                        <i class="fas fa-info-circle"></i>
+                                        Thông tin phòng chiếu
+                                    </div>
+                                    <div class="preview-info">
+                                        <div class="preview-item">
+                                            <span class="preview-label">Tổng số ghế:</span>
+                                            <span class="preview-value" id="preview-seats">0</span>
+                                        </div>
+                                        <div class="preview-item">
+                                            <span class="preview-label">Trạng thái:</span>
+                                            <span class="preview-value" id="preview-status">Chưa chọn</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Price Field -->
+                            <div class="form-group">
+                                <label for="id_price" class="form-label">
+                                    <i class="fas fa-tag"></i>
+                                    Giá vé (VNĐ)
+                                </label>
+                                <div class="input-with-icon">
+                                    <input type="number" class="form-control" id="id_price" name="price"
+                                           min="0" step="1000" placeholder="Nhập giá vé"
+                                           value="{{ form.price.value|default:'' }}" required>
+                                    <span class="input-icon">₫</span>
+                                </div>
+                                {% if form.price.errors %}
+                                    <div class="text-danger mt-2">
+                                        {% for error in form.price.errors %}
+                                            <div><i class="fas fa-exclamation-circle me-1"></i>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Thời gian chiếu -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <i class="fas fa-clock"></i>
+                            Thời gian chiếu
+                        </div>
+                        <div class="form-grid">
+                            <!-- Show Date Field -->
+                            <div class="form-group">
+                                <label for="id_show_date" class="form-label">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    Ngày chiếu
+                                </label>
+                                <input type="date" class="form-control" id="id_show_date" name="show_date"
+                                       min="{{ timezone.now.date.isoformat }}"
+                                       value="{{ form.show_date.value|default:'' }}" required>
+                                {% if form.show_date.errors %}
+                                    <div class="text-danger mt-2">
+                                        {% for error in form.show_date.errors %}
+                                            <div><i class="fas fa-exclamation-circle me-1"></i>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Start Time Field -->
+                            <div class="form-group">
+                                <label for="id_start_time_only" class="form-label">
+                                    <i class="fas fa-play-circle"></i>
+                                    Giờ bắt đầu
+                                </label>
+                                <input type="time" class="form-control" id="id_start_time_only" name="start_time_only"
+                                       step="300" value="{{ form.start_time_only.value|default:'' }}" required>
+                                {% if form.start_time_only.errors %}
+                                    <div class="text-danger mt-2">
+                                        {% for error in form.start_time_only.errors %}
+                                            <div><i class="fas fa-exclamation-circle me-1"></i>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Loading Spinner -->
+                    <div class="loading-spinner" id="loading-spinner">
+                        <div class="spinner"></div>
+                        <div class="mt-3">Đang xử lý...</div>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="btn-group-custom">
+                        <button type="submit" name="_save" class="btn btn-primary">
+                            <i class="fas fa-save"></i>
+                            Lưu suất chiếu
+                        </button>
+                        <button type="submit" name="_addanother" class="btn btn-secondary">
+                            <i class="fas fa-plus-circle"></i>
+                            Lưu & Thêm mới
+                        </button>
+                        <button type="submit" name="_continue" class="btn btn-success">
+                            <i class="fas fa-edit"></i>
+                            Lưu & Tiếp tục
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM loaded - Starting theater selection');
+
+    const cinemaSelect = document.getElementById('id_cinema');
+    const theaterSelect = document.getElementById('id_theater');
+    const theaterPreview = document.getElementById('theater-preview');
+    const previewSeats = document.getElementById('preview-seats');
+    const previewStatus = document.getElementById('preview-status');
+
+    // Lấy tham số từ URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlCinemaId = urlParams.get('cinema');
+    const urlTheaterId = urlParams.get('theater');
+
+    console.log('URL Parameters:', {urlCinemaId, urlTheaterId});
+
+    // Load theaters từ server
+    function loadTheaters(cinemaId) {
+        console.log('Loading theaters for cinema:', cinemaId);
+        theaterSelect.innerHTML = '<option value="">Đang tải...</option>';
+        theaterPreview.classList.remove('active');
+
+        if (cinemaId) {
+            // THỬ CÁC URL KHÁC NHAU NẾU CẦN
+            const urlsToTry = [
+                `{% url 'ticketing:get_theaters_by_cinema' %}?cinema_id=${cinemaId}`,
+                `/get-theaters-by-cinema/?cinema_id=${cinemaId}`,
+                `/dashboard/get-theaters-by-cinema/?cinema_id=${cinemaId}`,
+                `get-theaters-by-cinema/?cinema_id=${cinemaId}`
+            ];
+
+            // Thử từng URL cho đến khi thành công
+            function tryFetch(urlIndex) {
+                if (urlIndex >= urlsToTry.length) {
+                    console.error('All URLs failed');
+                    theaterSelect.innerHTML = '<option value="">Lỗi tải dữ liệu</option>';
+                    return;
+                }
+
+                const url = urlsToTry[urlIndex];
+                console.log('Trying URL:', url);
+
+                fetch(url)
+                    .then(response => {
+                        console.log('Fetch response status:', response.status, 'for URL:', url);
+                        if (!response.ok) {
+                            throw new Error(`HTTP ${response.status}`);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('Theaters data received:', data);
+                        theaterSelect.innerHTML = '<option value="">Chọn phòng chiếu...</option>';
+
+                        if (data.theaters && data.theaters.length > 0) {
+                            data.theaters.forEach(theater => {
+                                const option = document.createElement('option');
+                                option.value = theater.id;
+                                option.textContent = theater.name;
+                                option.setAttribute('data-seats', theater.total_seats);
+                                theaterSelect.appendChild(option);
+                            });
+
+                            // Nếu có theaterId từ URL, chọn nó
+                            if (urlTheaterId) {
+                                console.log('Selecting theater from URL:', urlTheaterId);
+                                setTimeout(() => {
+                                    const theaterOption = theaterSelect.querySelector(`option[value="${urlTheaterId}"]`);
+                                    if (theaterOption) {
+                                        theaterSelect.value = urlTheaterId;
+                                        updateTheaterPreview(urlTheaterId);
+                                        console.log('Successfully selected theater:', urlTheaterId);
+                                    } else {
+                                        console.log('Theater ID not found in options:', urlTheaterId);
+                                        console.log('Available options:', Array.from(theaterSelect.options).map(opt => ({value: opt.value, text: opt.text})));
+                                    }
+                                }, 200);
+                            }
+                        } else {
+                            theaterSelect.innerHTML = '<option value="">Không có phòng chiếu nào</option>';
+                            console.log('No theaters found for cinema:', cinemaId);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error loading theaters from URL:', url, error);
+                        // Thử URL tiếp theo
+                        tryFetch(urlIndex + 1);
+                    });
+            }
+
+            tryFetch(0);
+        } else {
+            theaterSelect.innerHTML = '<option value="">Vui lòng chọn rạp trước</option>';
+        }
+    }
+
+    function updateTheaterPreview(theaterId) {
+        const selectedOption = theaterSelect.querySelector(`option[value="${theaterId}"]`);
+        console.log('Updating preview for theater:', theaterId, 'Found:', !!selectedOption);
+        if (selectedOption && theaterId) {
+            const totalSeats = selectedOption.getAttribute('data-seats') || '0';
+            previewSeats.textContent = parseInt(totalSeats).toLocaleString();
+            previewStatus.textContent = 'Sẵn sàng';
+            previewStatus.style.color = 'var(--success)';
+            theaterPreview.classList.add('active');
+        } else {
+            theaterPreview.classList.remove('active');
+        }
+    }
+
+    // Event listeners
+    cinemaSelect.addEventListener('change', function() {
+        loadTheaters(this.value);
+    });
+
+    theaterSelect.addEventListener('change', function() {
+        updateTheaterPreview(this.value);
+    });
+
+    // Ưu tiên chọn cinema từ URL parameters
+    if (urlCinemaId) {
+        console.log('Setting cinema from URL:', urlCinemaId);
+        cinemaSelect.value = urlCinemaId;
+        // Đợi một chút để đảm bảo DOM đã sẵn sàng
+        setTimeout(() => {
+            loadTheaters(urlCinemaId);
+        }, 100);
+    } else {
+        // Nếu không có từ URL, dùng giá trị hiện tại
+        const initialCinemaId = cinemaSelect.value;
+        console.log('Using initial cinema:', initialCinemaId);
+        if (initialCinemaId) {
+            setTimeout(() => {
+                loadTheaters(initialCinemaId);
+            }, 100);
+        } else {
+            theaterSelect.innerHTML = '<option value="">Vui lòng chọn rạp trước</option>';
+        }
+    }
+
+    // Set min date to today
+    const today = new Date().toISOString().split('T')[0];
+    const showDateInput = document.getElementById('id_show_date');
+    if (showDateInput) {
+        showDateInput.min = today;
+        if (!showDateInput.value) {
+            showDateInput.value = today;
+        }
+    }
+
+    // Form submission
+    const form = document.getElementById('showtime-form');
+    const loadingSpinner = document.getElementById('loading-spinner');
+
+    if (form) {
+        form.addEventListener('submit', function() {
+            loadingSpinner.style.display = 'block';
+        });
+    }
+});
+</script>
+</body>
+</html>

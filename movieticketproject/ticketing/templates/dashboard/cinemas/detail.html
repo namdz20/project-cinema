@@ -1,0 +1,283 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-10 col-xl-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="mb-0 d-flex align-items-center">
+                <i class="bi bi-building me-3"></i> Chi tiết rạp: {{ cinema.name }}
+            </h1>
+            <a href="{% url 'ticketing:dashboard_cinema_list' %}" class="btn btn-outline-secondary d-flex align-items-center">
+                <i class="bi bi-arrow-left me-2"></i> Quay lại danh sách
+            </a>
+        </div>
+
+        <!-- Thông tin chính -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-danger text-white d-flex align-items-center">
+                <h5 class="mb-0"><i class="bi bi-info-circle-fill me-2"></i> Thông tin cơ bản</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold text-primary">
+                            <i class="bi bi-building me-1"></i> Tên rạp
+                        </label>
+                        <p class="fs-5 mb-0">{{ cinema.name }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold text-primary">
+                            <i class="bi bi-geo-alt me-1"></i> Thành phố
+                        </label>
+                        <p class="fs-5 mb-0">
+                            <span class="badge bg-info text-dark">{{ cinema.city }}</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12 mb-3">
+                        <label class="form-label fw-bold text-primary">
+                            <i class="bi bi-geo me-1"></i> Địa chỉ
+                        </label>
+                        <p class="mb-0">{{ cinema.address }}</p>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold text-primary">
+                            <i class="bi bi-telephone me-1"></i> Số điện thoại
+                        </label>
+                        <p class="mb-0">
+                            {% if cinema.phone %}
+                                <i class="bi bi-phone me-1"></i> {{ cinema.phone }}
+                            {% else %}
+                                <span class="text-muted">Chưa cập nhật</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold text-primary">
+                            <i class="bi bi-calendar me-1"></i> Ngày tạo
+                        </label>
+                        <p class="mb-0">{{ cinema.created_at|date:"d/m/Y H:i" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thông tin bổ sung -->
+        <div class="row">
+            <!-- Bản đồ -->
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-info text-white d-flex align-items-center">
+                        <h6 class="mb-0"><i class="bi bi-map me-2"></i> Vị trí & Bản đồ</h6>
+                    </div>
+                    <div class="card-body">
+                        {% if cinema.map_url %}
+                            <div class="mb-3">
+                                <a href="{{ cinema.map_url }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-box-arrow-up-right me-1"></i> Mở Google Maps
+                                </a>
+                            </div>
+                            <p class="small text-muted mb-2">URL bản đồ:</p>
+                            <code class="small">{{ cinema.map_url|truncatechars:50 }}</code>
+                        {% else %}
+                            <div class="text-center text-muted py-3">
+                                <i class="bi bi-map display-4 d-block mb-2"></i>
+                                <p class="mb-0">Chưa có thông tin bản đồ</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tiện ích -->
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-warning text-dark d-flex align-items-center">
+                        <h6 class="mb-0"><i class="bi bi-star me-2"></i> Tiện ích</h6>
+                    </div>
+                    <div class="card-body">
+                        {% if cinema.amenities %}
+                            <div class="row g-2">
+                                {% for amenity in cinema.amenities %}
+                                <div class="col-6">
+                                    <div class="d-flex align-items-center text-success">
+                                        <i class="bi bi-check-circle-fill me-2"></i>
+                                        <small>
+                                            {% if amenity == 'parking' %}🚗 Bãi đỗ xe
+                                            {% elif amenity == 'food' %}🍿 Quầy đồ ăn
+                                            {% elif amenity == '3d' %}🎥 Phòng chiếu 3D
+                                            {% elif amenity == 'vip' %}⭐ Ghế VIP
+                                            {% elif amenity == 'wheelchair' %}♿ Cho người khuyết tật
+                                            {% elif amenity == 'atm' %}💳 Máy ATM
+                                            {% else %}{{ amenity }}
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center text-muted py-3">
+                                <i class="bi bi-info-circle display-4 d-block mb-2"></i>
+                                <p class="mb-0">Chưa có thông tin tiện ích</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thống kê nhanh -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light d-flex align-items-center">
+                <h6 class="mb-0"><i class="bi bi-graph-up me-2"></i> Thống kê nhanh</h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3 mb-3">
+                        <div class="border rounded p-3 bg-primary bg-opacity-10">
+                            <i class="bi bi-projector display-6 text-primary d-block mb-2"></i>
+                            <h4 class="text-primary mb-1">{{ theater_count }}</h4>
+                            <small class="text-muted">Phòng chiếu</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="border rounded p-3 bg-success bg-opacity-10">
+                            <i class="bi bi-people display-6 text-success d-block mb-2"></i>
+                            <h4 class="text-success mb-1">{{ total_seats }}</h4>
+                            <small class="text-muted">Tổng số ghế</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="border rounded p-3 bg-info bg-opacity-10">
+                            <i class="bi bi-calendar-event display-6 text-info d-block mb-2"></i>
+                            <h4 class="text-info mb-1">{{ showtime_count }}</h4>
+                            <small class="text-muted">Suất chiếu hôm nay</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="border rounded p-3 bg-warning bg-opacity-10">
+                            <i class="bi bi-ticket-perforated display-6 text-warning d-block mb-2"></i>
+                            <h4 class="text-warning mb-1">{{ booking_count }}</h4>
+                            <small class="text-muted">Vé đã đặt hôm nay</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Danh sách phòng chiếu -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="bi bi-projector me-2"></i> Danh sách phòng chiếu</h6>
+                <a href="{% url 'ticketing:dashboard_theater_add' cinema.id %}" class="btn btn-light btn-sm bg-danger">
+                    <i class="bi bi-plus-circle me-1"></i> Thêm phòng
+                </a>
+            </div>
+            <div class="card-body">
+                {% if theaters %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th >Tên phòng</th>
+                                    <th class="text-center">Số ghế</th>
+                                    <th class="text-center">Số suất chiếu hôm nay</th>
+                                    <th class="text-center">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for theater in theaters %}
+                                <tr>
+                                    <td>
+                                        <i class="bi bi-projector me-1 bg-white"></i>
+                                        <strong class="text-white">{{ theater.name }}</strong>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-info">{{ theater.total_seats }} ghế</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-warning text-dark">{{ theater.today_showtimes }}</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="{% url 'ticketing:dashboard_theater_edit' theater.id %}"
+                                           class="btn btn-sm btn-outline-primary me-1 bg-white"
+                                           title="Sửa phòng chiếu">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                        <a href="{% url 'ticketing:dashboard_theater_delete' theater.id %}"
+                                           class="btn btn-sm btn-outline-danger bg-white"
+                                           title="Xóa phòng chiếu"
+                                           onclick="return confirm('Bạn có chắc muốn xóa phòng chiếu này?');">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-projector display-4 d-block mb-3"></i>
+                        <p class="mb-2">Chưa có phòng chiếu nào</p>
+                        <a href="{% url 'ticketing:dashboard_theater_add' cinema.id %}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-plus-circle me-1"></i> Thêm phòng chiếu đầu tiên
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Nút hành động -->
+        <div class="d-flex justify-content-between align-items-center mt-4 p-3 bg-light rounded">
+            <div>
+                <small class="text-muted">
+                    <i class="bi bi-clock me-1"></i>
+                    Cập nhật lần cuối: {{ cinema.created_at|timesince }} trước
+                </small>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'ticketing:dashboard_cinema_edit' cinema.id %}"
+                   class="btn btn-warning d-flex align-items-center">
+                    <i class="bi bi-pencil-square me-2"></i> Chỉnh sửa
+                </a>
+                <a href="{% url 'ticketing:dashboard_cinema_delete' cinema.id %}"
+                   class="btn btn-danger d-flex align-items-center"
+                   onclick="return confirm('Bạn có chắc muốn xóa rạp {{ cinema.name }}? Hành động này không thể hoàn tác.');">
+                    <i class="bi bi-trash me-2"></i> Xóa rạp
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.card {
+    border: none;
+    border-radius: 0.5rem;
+}
+
+.card-header {
+    border-radius: 0.5rem 0.5rem 0 0 !important;
+}
+
+.badge {
+    font-size: 0.8em;
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+    color: #495057;
+}
+</style>
+{% endblock %}

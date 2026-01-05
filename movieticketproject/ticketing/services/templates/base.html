@@ -1,0 +1,31 @@
+<div id="chat-box" style="position:fixed;bottom:20px;right:20px;width:300px;border:1px solid #ccc;padding:10px;background:white;">
+  <div id="messages" style="height:200px;overflow:auto;border-bottom:1px solid #ddd;margin-bottom:10px;"></div>
+  <input type="text" id="chat-input" placeholder="Nhập tin nhắn..." style="width:80%;">
+  <button onclick="sendMessage()">Gửi</button>
+</div>
+
+<script>
+function sendMessage() {
+    let input = document.getElementById("chat-input");
+    let msg = input.value;
+    if (!msg) return;
+
+    // Hiển thị tin nhắn người dùng
+    let messages = document.getElementById("messages");
+    messages.innerHTML += "<div><b>Bạn:</b> " + msg + "</div>";
+
+    // Gửi đến server
+    fetch("/chatbot/", {
+        method: "POST",
+        headers: {"X-CSRFToken": "{{ csrf_token }}"},
+        body: new URLSearchParams({message: msg})
+    })
+    .then(res => res.json())
+    .then(data => {
+        messages.innerHTML += "<div><b>Bot:</b> " + data.reply + "</div>";
+        messages.scrollTop = messages.scrollHeight;
+    });
+
+    input.value = "";
+}
+</script>

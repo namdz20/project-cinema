@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tin tức điện ảnh - MovieTicket{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb text-light">
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'ticketing:home' %}" class="text-decoration-none text-white">Trang chủ</a>
+                    </li>
+                    <li class="breadcrumb-item active text-white" aria-current="page">Tin tức</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="fw-bold text-white mb-0">Tin tức điện ảnh</h1>
+                <span class="badge bg-danger fs-6">{{ articles|length }} bài viết</span>
+            </div>
+            <p class="text-muted mt-2">Cập nhật những tin tức mới nhất về điện ảnh và khuyến mãi</p>
+        </div>
+    </div>
+
+    <!-- News Grid -->
+    {% if articles %}
+    <div class="row">
+        {% for article in articles %}
+        <div class="col-lg-6 col-xl-4 mb-5">
+            <div class="card news-card h-100 shadow-sm border-0">
+                <!-- Article Image -->
+                {% if article.image_url %}
+                <img src="{{ article.image_url }}" class="card-img-top" alt="{{ article.title }}"
+                     style="height: 220px; object-fit: cover;">
+                {% else %}
+                <div class="card-img-top d-flex align-items-center justify-content-center bg-dark"
+                     style="height: 220px;">
+                    <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                </div>
+                {% endif %}
+
+                <!-- Category Badge -->
+                <div class="position-absolute top-0 start-0 m-3">
+                    <span class="badge bg-danger">
+                        {{ article.get_category_display }}
+                    </span>
+                </div>
+
+                <!-- Card Body -->
+                <div class="card-body pb-2">
+                    <!-- Title -->
+                    <h5 class="card-title fw-bold text-white mb-2" style="font-size: 1.1rem; line-height: 1.4;">
+                        {{ article.title }}
+                    </h5>
+
+                    <!-- Meta Information -->
+                    <div class="d-flex align-items-center mb-3">
+                        <small class="text-muted me-3">
+                            <i class="bi bi-person-circle me-1"></i>
+                            {{ article.author.get_full_name|default:article.author.username }}
+                        </small>
+                        <small class="text-muted">
+                            <i class="bi bi-calendar-event me-1"></i>
+                            {{ article.published_at|date:"d/m/Y" }}
+                        </small>
+                    </div>
+
+                    <!-- Content Excerpt -->
+                    <p class="card-text text-muted mb-3" style="line-height: 1.6;">
+                        {{ article.content|truncatewords:25 }}
+                    </p>
+                </div>
+
+                <!-- Card Footer -->
+                <div class="card-footer bg-transparent border-0 pt-0 pb-3">
+                    <div class="d-grid">
+                        <a href="{% url 'ticketing:news_detail' article.id %}"
+                           class="btn btn-danger btn-sm text-white">
+                            <i class="bi bi-book me-1"></i>Đọc thêm
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="row">
+        <div class="col-12">
+            <div class="text-center py-5 bg-dark rounded">
+                <i class="bi bi-newspaper text-muted" style="font-size: 4rem;"></i>
+                <h4 class="text-muted mt-3">Chưa có tin tức nào</h4>
+                <p class="text-muted">Hãy quay lại sau để xem những tin tức mới nhất</p>
+                <a href="{% url 'ticketing:home' %}" class="btn btn-danger mt-2 text-white">
+                    <i class="bi bi-house me-1"></i>Về trang chủ
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link bg-dark text-white" href="?page={{ page_obj.previous_page_number }}">Trước</a>
+                    </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                        <a class="page-link {% if page_obj.number == num %}bg-danger text-white{% else %}bg-dark text-white{% endif %}" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link bg-dark text-white" href="?page={{ page_obj.next_page_number }}">Sau</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.news-card {
+    background: #1a1a1a;
+    color: #fff;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border-radius: 0.375rem;
+    overflow: hidden;
+}
+.news-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.4) !important;
+}
+.breadcrumb {
+    background-color: transparent;
+    padding: 0;
+}
+.breadcrumb-item a {
+    color: #fff !important;
+}
+.breadcrumb-item a:hover {
+    color: #d32f2f !important;
+}
+.badge.bg-danger {
+    font-size: 0.75rem !important;
+    padding: 0.35em 0.65em;
+}
+</style>
+{% endblock %}

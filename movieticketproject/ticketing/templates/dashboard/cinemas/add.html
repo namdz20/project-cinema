@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-10 col-xl-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="mb-0 d-flex align-items-center">
+                <i class="bi bi-building-add me-3"></i> Thêm rạp mới
+            </h1>
+            <a href="{% url 'ticketing:dashboard_cinema_list' %}" class="btn btn-outline-secondary d-flex align-items-center">
+                <i class="bi bi-arrow-left me-2"></i> Quay lại danh sách
+            </a>
+        </div>
+
+        <!-- Thông báo lỗi -->
+        {% if form.errors %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>Vui lòng kiểm tra lại thông tin:</strong>
+            <ul class="mb-0 mt-2">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li>{{ field.label }}: {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endif %}
+
+        <!-- Form thêm rạp mới -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-danger text-white d-flex align-items-center">
+                <h5 class="mb-0"><i class="bi bi-info-circle-fill me-2"></i> Thông tin rạp chiếu</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" id="cinemaForm">
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <!-- Tên rạp -->
+                        <div class="col-md-6">
+                            <label for="{{ form.name.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-building me-1"></i> Tên rạp <span class="text-danger">*</span>
+                            </label>
+                            {{ form.name }}
+                            <div class="form-text">Tên rạp nên rõ ràng và dễ nhận biết.</div>
+                        </div>
+
+                        <!-- Thành phố -->
+                        <div class="col-md-6">
+                            <label for="{{ form.city.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-geo-alt me-1"></i> Thành phố <span class="text-danger">*</span>
+                            </label>
+                            {{ form.city }}
+                        </div>
+
+                        <!-- Địa chỉ -->
+                        <div class="col-12">
+                            <label for="{{ form.address.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-geo me-1"></i> Địa chỉ chi tiết <span class="text-danger">*</span>
+                            </label>
+                            {{ form.address }}
+                            <div class="form-text">Địa chỉ đầy đủ bao gồm số nhà, đường, phường/xã.</div>
+                        </div>
+
+                        <!-- Số điện thoại -->
+                        <div class="col-md-6">
+                            <label for="{{ form.phone.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-telephone me-1"></i> Số điện thoại
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-phone " style=" color: #007bff;"></i></span>
+                                {{ form.phone }}
+                            </div>
+                        </div>
+
+                        <!-- URL bản đồ -->
+                        <div class="col-md-6">
+                            <label for="{{ form.map_url.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-map me-1"></i> URL bản đồ
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-link" style=" color: #007bff;"></i></span>
+                                {{ form.map_url }}
+                            </div>
+                            <div class="form-text">Link Google Maps hoặc bản đồ chỉ đường.</div>
+                        </div>
+
+                        <!-- Tiện ích -->
+                        <div class="col-12">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-star me-1"></i> Tiện ích
+                            </label>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="amenities" value="parking" id="amenity_parking">
+                                        <label class="form-check-label" for="amenity_parking">
+                                            <i class="bi bi-car-front me-1"></i> Bãi đỗ xe
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="amenities" value="food" id="amenity_food">
+                                        <label class="form-check-label" for="amenity_food">
+                                            <i class="bi bi-cup-straw me-1"></i> Quầy đồ ăn
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="amenities" value="3d" id="amenity_3d">
+                                        <label class="form-check-label" for="amenity_3d">
+                                            <i class="bi bi-camera-video me-1"></i> Phòng chiếu 3D
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="amenities" value="vip" id="amenity_vip">
+                                        <label class="form-check-label" for="amenity_vip">
+                                            <i class="bi bi-star-fill me-1"></i> Ghế VIP
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="amenities" value="wheelchair" id="amenity_wheelchair">
+                                        <label class="form-check-label" for="amenity_wheelchair">
+                                            <i class="bi bi-person-wheelchair me-1"></i> Cho người khuyết tật
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="amenities" value="atm" id="amenity_atm">
+                                        <label class="form-check-label" for="amenity_atm">
+                                            <i class="bi bi-credit-card me-1"></i> Máy ATM
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Xem trước thông tin -->
+                    <div id="cinemaPreview" class="alert alert-info mt-4 d-none">
+                        <i class="bi bi-eye me-2"></i>
+                        <strong>Xem trước thông tin rạp:</strong>
+                        <div id="previewContent" class="mt-2"></div>
+                    </div>
+
+                    <!-- Nút hành động -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-end gap-2">
+                                <a href="{% url 'ticketing:dashboard_cinema_list' %}" class="btn btn-outline-secondary px-4">
+                                    <i class="bi bi-x-circle me-2"></i> Hủy bỏ
+                                </a>
+                                <button type="submit" class="btn btn-success px-4">
+                                    <i class="bi bi-check-circle me-2"></i> Tạo rạp mới
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Hướng dẫn thêm rạp -->
+        <div class="card shadow-sm mt-4">
+            <div class="card-header bg-light">
+                <h6 class="mb-0"><i class="bi bi-lightbulb me-2"></i> Hướng dẫn thông tin rạp</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-check-circle text-success me-2"></i> Thông tin bắt buộc:</h6>
+                        <ul class="small text-muted mb-0">
+                            <li><strong>Tên rạp:</strong> Nên ngắn gọn, dễ nhớ</li>
+                            <li><strong>Địa chỉ:</strong> Chi tiết để khách hàng dễ tìm</li>
+                            <li><strong>Thành phố:</strong> Chính xác để lọc theo khu vực</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-star text-warning me-2"></i> Thông tin bổ sung:</h6>
+                        <ul class="small text-muted mb-0">
+                            <li><strong>Số điện thoại:</strong> Để khách hàng liên hệ</li>
+                            <li><strong>Bản đồ:</strong> Giúp khách hàng định vị dễ dàng</li>
+                            <li><strong>Tiện ích:</strong> Thu hút khách hàng hơn</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.form-label {
+    font-weight: 600;
+    color: #495057;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #198754;
+    box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
+}
+.form-control {
+    background-color: #2b2b2b !important; /* nền sáng hơn nền đen */
+    color: #ffffff !important; /* chữ trắng rõ hơn */
+    border: 1px solid rgba(255, 255, 255, 0.15) !important; /* viền sáng nhẹ */
+    box-shadow: 0 2px 8px rgba(255, 255, 255, 0.08) !important; /* bóng sáng nhẹ để nổi */
+    transition: all 0.3s ease !important;
+}
+
+.form-control:hover {
+    background-color: #333 !important; /* sáng hơn khi rê chuột */
+    box-shadow: 0 4px 12px rgba(255, 255, 255, 0.12) !important;
+}
+
+.form-control:focus {
+    background-color: #3a3a3a !important;
+    border-color: #dc3545 !important; /* viền đỏ khi focus */
+    box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.3) !important; /* ánh sáng đỏ nhấn mạnh */
+    color: #fff !important;
+}
+
+
+.card {
+    border: none;
+    border-radius: 0.5rem;
+}
+
+.card-header {
+    border-radius: 0.5rem 0.5rem 0 0 !important;
+}
+
+.form-check-input:checked {
+    background-color: #198754;
+    border-color: #198754;
+}
+
+.input-group-text {
+    background-color: #f8f9fa;
+    border-color: #ced4da;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const nameInput = document.getElementById('{{ form.name.id_for_label }}');
+    const cityInput = document.getElementById('{{ form.city.id_for_label }}');
+    const addressInput = document.getElementById('{{ form.address.id_for_label }}');
+    const phoneInput = document.getElementById('{{ form.phone.id_for_label }}');
+    const mapUrlInput = document.getElementById('{{ form.map_url.id_for_label }}');
+    const previewSection = document.getElementById('cinemaPreview');
+    const previewContent = document.getElementById('previewContent');
+
+    // Cập nhật preview thông tin
+    function updatePreview() {
+        const name = nameInput.value || '[Chưa có tên]';
+        const city = cityInput.value || '[Chưa có thành phố]';
+        const address = addressInput.value || '[Chưa có địa chỉ]';
+        const phone = phoneInput.value || '[Chưa có số điện thoại]';
+
+        if (nameInput.value || cityInput.value || addressInput.value) {
+            previewContent.innerHTML = `
+                <div class="row small">
+                    <div class="col-md-4"><strong>Tên rạp:</strong> ${name}</div>
+                    <div class="col-md-4"><strong>Thành phố:</strong> ${city}</div>
+                    <div class="col-md-4"><strong>Điện thoại:</strong> ${phone}</div>
+                    <div class="col-12 mt-1"><strong>Địa chỉ:</strong> ${address}</div>
+                </div>
+            `;
+            previewSection.classList.remove('d-none');
+        } else {
+            previewSection.classList.add('d-none');
+        }
+    }
+
+    // Thêm event listeners cho các trường input
+    if (nameInput) nameInput.addEventListener('input', updatePreview);
+    if (cityInput) cityInput.addEventListener('input', updatePreview);
+    if (addressInput) addressInput.addEventListener('input', updatePreview);
+    if (phoneInput) phoneInput.addEventListener('input', updatePreview);
+
+    // Format số điện thoại
+    if (phoneInput) {
+        phoneInput.addEventListener('blur', function() {
+            let phone = this.value.replace(/\D/g, '');
+            if (phone.length === 10) {
+                this.value = phone.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
+            } else if (phone.length === 11) {
+                this.value = phone.replace(/(\d{4})(\d{3})(\d{4})/, '$1 $2 $3');
+            }
+        });
+    }
+
+    // Gợi ý thành phố
+    const cities = ['Hà Nội', 'Hồ Chí Minh', 'Đà Nẵng', 'Hải Phòng', 'Cần Thơ', 'Nha Trang', 'Huế', 'Vũng Tàu', 'Quảng Ninh'];
+    if (cityInput) {
+        cityInput.setAttribute('list', 'citySuggestions');
+        const datalist = document.createElement('datalist');
+        datalist.id = 'citySuggestions';
+        cities.forEach(city => {
+            const option = document.createElement('option');
+            option.value = city;
+            datalist.appendChild(option);
+        });
+        cityInput.parentNode.appendChild(datalist);
+    }
+
+    // Kiểm tra URL bản đồ
+    if (mapUrlInput) {
+        mapUrlInput.addEventListener('blur', function() {
+            const url = this.value.trim();
+            if (url && !url.startsWith('http')) {
+                this.classList.add('is-invalid');
+            } else {
+                this.classList.remove('is-invalid');
+            }
+        });
+    }
+
+    // Khởi tạo preview lần đầu
+    updatePreview();
+});
+</script>
+{% endblock %}

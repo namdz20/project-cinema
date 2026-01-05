@@ -1,0 +1,1631 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Trang chủ - MARDIAN CENTER{% endblock %}
+
+{% block content %}
+<!-- Hero Section với Carousel -->
+<section class="hero-section">
+    <div id="movieCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="1000">
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <img src="https://chieuphimquocgia.com.vn/_next/image?url=http%3A%2F%2Fapiv2.chieuphimquocgia.com.vn%2FContent%2FImages%2FBanner%2F0019089.png&w=1920&q=75"
+                     class="d-block w-100" alt="Slide 1">
+            </div>
+            <div class="carousel-item">
+                <img src="https://w0.peakpx.com/wallpaper/351/955/HD-wallpaper-dc-blue-beetle-poster.jpg"
+                     class="d-block w-100" alt="Slide 2">
+            </div>
+            <div class="carousel-item">
+                <img src="https://baothainguyen.vn/file/e7837c027f6ecd14017ffa4e5f2a0e34/052023/phim-22523_20230526152322.jpg"
+                     class="d-block w-100" alt="Slide 3">
+            </div>
+            <div class="carousel-item">
+                <img src="https://wallpaperaccess.com/full/15858.jpg"
+                     class="d-block w-100" alt="Slide 4">
+            </div>
+            <div class="carousel-item">
+    <img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/6508d53d-9f08-4740-a8a1-d26e4506f78a/detgxzi-6277fddb-9d41-4d09-8854-5f3407b3efa6.jpg/v1/fill/w_1280,h_1811,q_75,strp/guardians_of_the_galaxy_vol_3_poster_by_marvelmango_detgxzi-fullview.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9MTgxMSIsInBhdGgiOiJcL2ZcLzY1MDhkNTNkLTlmMDgtNDc0MC1hOGExLWQyNmU0NTA2Zjc4YVwvZGV0Z3h6aS02Mjc3ZmRkYi05ZDQxLTRkMDktODg1NC01ZjM0MDdiM2VmYTYuanBnIiwid2lkdGgiOiI8PTEyODAifV1dLCJhdWQiOlsidXJuOnNlcnZpY2U6aW1hZ2Uub3BlcmF0aW9ucyJdfQ.yeJTCLtpExnAbGlzWCsXBcOgXzj1yYVXZeNOwDE-nc8"
+         class="d-block w-100 poster-fit" alt="Slide 5">
+</div>
+<div class="carousel-item">
+    <img src="https://www.comingsoon.net/wp-content/uploads/sites/3/2023/06/Elemental-posters-1-1-e1685644269177.jpg"
+         class="d-block w-100 poster-fit" alt="Slide 6">
+</div>
+<div class="carousel-item">
+    <img src="https://cinema-mode.com/wp-content/uploads/2022/12/HO00002444.jpg"
+         class="d-block w-100 poster-fit" alt="Slide 7">
+</div>
+        </div>
+
+        <!-- Nút điều hướng -->
+        <button class="carousel-control-prev" type="button" data-bs-target="#movieCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Trước</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#movieCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Tiếp</span>
+        </button>
+
+        <!-- Indicators - ĐÃ CẬP NHẬT SỐ LƯỢNG -->
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#movieCarousel" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#movieCarousel" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#movieCarousel" data-bs-slide-to="2"></button>
+            <button type="button" data-bs-target="#movieCarousel" data-bs-slide-to="3"></button>
+            <button type="button" data-bs-target="#movieCarousel" data-bs-slide-to="4"></button>
+            <button type="button" data-bs-target="#movieCarousel" data-bs-slide-to="5"></button>
+            <button type="button" data-bs-target="#movieCarousel" data-bs-slide-to="6"></button>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <!-- Now Showing Movies -->
+    <section class="mb-5">
+        <h2 class="fw-bold section-title">Phim đang chiếu</h2>
+        <div class="row">
+            {% for movie in now_showing %}
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="card movie-card h-100">
+                    <span class="badge bg-danger badge-status">Đang chiếu</span>
+                    <div class="movie-poster-container">
+                        <img src="{{ movie.poster_url }}" class="card-img-top movie-poster" alt="{{ movie.title }}">
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ movie.title }}</h5>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="rating">
+                                <i class="bi bi-star-fill"></i> {{ movie.rating }}
+                            </span>
+                            <span class="duration">{{ movie.duration }} phút</span>
+                        </div>
+                        <p class="release-date">Khởi chiếu: {{ movie.release_date|date:"d/m/Y" }}</p>
+                    </div>
+
+                    <!-- Nội dung hiển thị khi hover - ĐÃ CẬP NHẬT -->
+                    <div class="movie-hover-content">
+                        <div class="movie-info">
+                            <h4 class="movie-title">{{ movie.title }}</h4>
+                            <div class="movie-meta">
+                                <span class="rating">
+                                    <i class="bi bi-star-fill"></i> {{ movie.rating }}
+                                </span>
+                                <span class="duration">{{ movie.duration }} phút</span>
+                            </div>
+                            <div class="movie-details">
+                                <div class="movie-genre">
+                                    <i class="bi bi-tags"></i> {{ movie.genre|default:"Đang cập nhật" }}
+                                </div>
+                                <div class="movie-director">
+                                    <i class="bi bi-person"></i> {{ movie.director|default:"Đang cập nhật" }}
+                                </div>
+                                <div class="movie-cast">
+                                    <i class="bi bi-people"></i> {{ movie.cast|default:"Đang cập nhật"|truncatewords:8 }}
+                                </div>
+                                <div class="movie-plot">
+                                    {{ movie.plot|default:"Đang cập nhật"|truncatewords:15 }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="movie-actions">
+                         <div class="action-buttons">
+    <a href="{% url 'ticketing:showtime_list' %}?search={{ movie.title|urlencode }}" class="btn btn-book-now">
+        <i class="bi bi-ticket-perforated"></i> Đặt ngay
+    </a>
+    <a href="{% url 'ticketing:movie_detail' movie.id %}" class="btn btn-details">
+        <i class="bi bi-info-circle"></i> Chi tiết
+    </a>
+</div>
+                            <div class="secondary-actions">
+                                <button class="btn-action like-btn" title="Thích">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                                <button class="btn-action share-btn" title="Chia sẻ">
+                                    <i class="bi bi-share"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'ticketing:movie_list' %}?status=showing" class="btn btn-red">Xem Thêm</a>
+        </div>
+    </section>
+
+    <!-- Coming Soon Movies -->
+    <section class="mb-5">
+        <h2 class="fw-bold section-title">Phim sắp chiếu</h2>
+        <div class="row">
+            {% for movie in coming_soon %}
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="card movie-card h-100">
+                    <span class="badge bg-secondary badge-status">Sắp chiếu</span>
+                    <div class="movie-poster-container">
+                        <img src="{{ movie.poster_url }}" class="card-img-top movie-poster" alt="{{ movie.title }}">
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ movie.title }}</h5>
+                        <p class="release-date">Khởi chiếu: {{ movie.release_date|date:"d/m/Y" }}</p>
+                    </div>
+
+                    <!-- Nội dung hiển thị khi hover cho phim sắp chiếu -->
+                    <div class="movie-hover-content">
+                        <div class="movie-info">
+                            <h4 class="movie-title">{{ movie.title }}</h4>
+                            <div class="movie-meta">
+                                <span class="countdown-timer">
+                                    <i class="bi bi-clock"></i>
+                                    <span class="countdown-text">Khởi chiếu sau: {{ movie.release_date|timeuntil }}</span>
+                                </span>
+                            </div>
+                            <div class="movie-details">
+                                <div class="movie-genre">
+                                    <i class="bi bi-tags"></i> {{ movie.genre|default:"Đang cập nhật" }}
+                                </div>
+                                <div class="movie-director">
+                                    <i class="bi bi-person"></i> {{ movie.director|default:"Đang cập nhật" }}
+                                </div>
+                                <div class="movie-plot">
+                                    {{ movie.plot|default:"Đang cập nhật"|truncatewords:15 }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="movie-actions">
+                            <button class="btn btn-notify">
+                                <i class="bi bi-bell"></i> Nhắc tôi khi chiếu
+                            </button>
+                            <a href="{% url 'ticketing:movie_detail' movie.id %}" class="btn btn-details">
+                                <i class="bi bi-info-circle"></i> Chi tiết
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'ticketing:movie_list' %}?status=coming_soon" class="btn btn-red">Xem Thêm</a>
+        </div>
+    </section>
+
+    <!-- Promotions Queue - Hiển thị 3 phần tử -->
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold section-title mb-0">Khuyến mãi hot</h2>
+        <a href="{% url 'ticketing:promotion_list' %}" class="btn btn-red">Tất Cả Ưu Đãi</a>
+    </div>
+
+    <div class="promotion-queue-container">
+        <div id="promotionQueue" class="promotion-queue">
+            <div class="promotion-queue-items-wrapper">
+                {% for promotion in promotions %}
+                <div class="promotion-queue-item {% if forloop.counter0 < 3 %}active{% endif %}"
+                     data-index="{{ forloop.counter0 }}">
+                    <a href="{% url 'ticketing:promotion_detail' promotion.id %}" class="text-decoration-none">
+                        <div class="card promotion-card h-100 shadow-sm hover-effect">
+                            {% if promotion.image_url %}
+                            <img src="{{ promotion.image_url }}" class="card-img-top" alt="{{ promotion.title }}" style="height: 180px; object-fit: cover;">
+                            {% endif %}
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold">{{ promotion.title }}</h5>
+                                <p class="small">Mã: <strong>{{ promotion.code }}</strong></p>
+                                <p class="card-text">{{ promotion.description|truncatewords:15 }}</p>
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <span class="btn btn-red">Xem chi tiết</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Queue Controls -->
+        {% if promotions|length > 3 %}
+        <div class="queue-controls">
+            <button class="queue-control-btn prev-btn">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+            <div class="queue-indicators">
+                {% for i in promotions_indices %}
+                <button class="queue-indicator {% if forloop.first %}active{% endif %}"
+                        data-target="{{ i }}"></button>
+                {% endfor %}
+            </div>
+            <button class="queue-control-btn next-btn">
+                <i class="bi bi-chevron-right"></i>
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- News Queue - Hiển thị 3 phần tử -->
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold section-title mb-0">Tin tức điện ảnh</h2>
+        <a href="{% url 'ticketing:news_list' %}" class="btn btn-red">Đọc Thêm</a>
+    </div>
+
+    <div class="news-queue-container">
+        <div id="newsQueue" class="news-queue">
+            <div class="news-queue-items-wrapper">
+                {% for article in news %}
+                <div class="news-queue-item {% if forloop.counter0 < 3 %}active{% endif %}"
+                     data-index="{{ forloop.counter0 }}">
+                    <div class="card movie-card h-100">
+                        {% if article.image_url %}
+                        <img src="{{ article.image_url }}" class="card-img-top" alt="{{ article.title }}" style="height: 200px; object-fit: cover;">
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ article.title }}</h5>
+                            <p class="card-text">{{ article.content|truncatewords:20 }}</p>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="{% url 'ticketing:news_detail' article.id %}" class="btn btn-red">Đọc tiếp</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Queue Controls -->
+        {% if news|length > 3 %}
+        <div class="queue-controls">
+            <button class="queue-control-btn prev-btn">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+            <div class="queue-indicators">
+                {% for i in news_indices %}
+                <button class="queue-indicator {% if forloop.first %}active{% endif %}"
+                        data-target="{{ i }}"></button>
+                {% endfor %}
+            </div>
+            <button class="queue-control-btn next-btn">
+                <i class="bi bi-chevron-right"></i>
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</section>
+</div>
+<!-- ========== CHRISTMAS SNOW & DECORATIONS ========== -->
+<div class="christmas-snow-container" id="snowContainer"></div>
+
+<!-- Christmas decorations -->
+<div class="christmas-decoration christmas-tree"></div>
+<div class="christmas-decoration christmas-star"></div>
+<div class="christmas-decoration santa-hat"></div>
+
+<!-- Festive lights -->
+<div class="festive-lights"></div>
+
+
+<!-- Chatbot -->
+<div id="chatbot-widget">
+    <div id="chatbot-button" onclick="toggleChatbot()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2ZM20 16H5.17L4 17.17V4H20V16Z" fill="white"/>
+            <path d="M7 9H17V11H7V9ZM7 12H15V14H7V12Z" fill="white"/>
+        </svg>
+    </div>
+    <div id="chatbot-box" class="d-none">
+        <div id="chatbot-header">
+            <span>🎬 Hỗ trợ đặt vé</span>
+            <button onclick="toggleChatbot()">×</button>
+        </div>
+        <div id="chatbot-messages">
+            <div class="bot">Xin chào! Tôi có thể giúp gì cho bạn? Hãy hỏi tôi về phim, lịch chiếu hoặc đặt vé.</div>
+        </div>
+        <div id="chatbot-input">
+            <input type="text" id="chatbot-text" placeholder="Nhập câu hỏi..." onkeydown="if(event.key==='Enter'){sendMessage();}">
+            <button onclick="sendMessage()">Gửi</button>
+        </div>
+    </div>
+</div>
+
+<style>
+/* --- Toàn trang nền đen, chữ trắng --- */
+body {
+    background: #000 !important;
+    color: #fff !important;
+    font-family: Arial, sans-serif;
+}
+
+/* --- Navbar --- */
+.navbar {
+    background: #111 !important;
+    border-bottom: 2px solid #d32f2f;
+}
+.navbar .nav-link {
+    color: #fff !important;
+    font-weight: 500;
+    transition: color 0.3s;
+}
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+    color: #d32f2f !important; /* đỏ khi hover hoặc active */
+}
+
+/* --- Section tiêu đề (ví dụ: "Phim đang chiếu") --- */
+.section-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #fff;
+    margin-bottom: 20px;
+}
+
+/* --- Card phim - ĐÃ CẬP NHẬT HOÀN TOÀN --- */
+.movie-card {
+    position: relative;
+    overflow: hidden;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 12px;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    cursor: pointer;
+    height: 100%;
+}
+
+.movie-card:hover {
+    transform: scale(1.08);
+    box-shadow: 0 20px 40px rgba(211, 47, 47, 0.35);
+    border-color: #d32f2f;
+    z-index: 10;
+}
+
+/* Container cho poster */
+.movie-poster-container {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px 10px 0 0;
+}
+
+.movie-poster {
+    width: 100%;
+    height: 320px;
+    object-fit: cover;
+    transition: all 0.5s ease;
+}
+
+.movie-card:hover .movie-poster {
+    transform: scale(1.1);
+    filter: brightness(0.6);
+}
+
+/* Badge trạng thái */
+.badge-status {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 3;
+    font-size: 0.75rem;
+    padding: 6px 10px;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+.movie-card:hover .badge-status {
+    transform: scale(1.1);
+}
+
+/* Nội dung chính của card */
+.movie-card .card-body {
+    padding: 20px 15px 15px;
+    position: relative;
+    z-index: 2;
+    background: #1a1a1a;
+}
+
+.movie-card .card-title {
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    transition: color 0.3s ease;
+}
+
+.movie-card:hover .card-title {
+    color: #ff5252;
+}
+
+/* Rating & thời lượng */
+.movie-card .rating {
+    color: #ffd700;
+    font-weight: bold;
+    margin-right: 10px;
+}
+
+.movie-card .duration {
+    color: #aaa;
+    font-size: 0.9rem;
+}
+
+/* Ngày khởi chiếu */
+.movie-card .release-date {
+    font-size: 0.85rem;
+    color: #bbb;
+    margin-top: 8px;
+}
+
+/* Footer card */
+.movie-card .card-footer {
+    padding: 15px;
+    border-top: 1px solid #333;
+    background: #1a1a1a;
+    position: relative;
+    z-index: 2;
+}
+
+/* Nội dung hiển thị khi hover - HOÀN TOÀN MỚI */
+.movie-hover-content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.1) 0%,
+        rgba(0, 0, 0, 0.8) 50%,
+        rgba(0, 0, 0, 0.95) 100%
+    );
+    color: white;
+    padding: 25px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.4s ease;
+    z-index: 3;
+    border-radius: 12px;
+}
+
+.movie-card:hover .movie-hover-content {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Thông tin phim trong hover */
+.movie-info {
+    flex: 1;
+}
+
+.movie-title {
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #fff;
+}
+
+.movie-meta {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+}
+
+.movie-details {
+    margin-top: 10px;
+}
+
+.movie-genre,
+.movie-director,
+.movie-cast,
+.countdown-timer,
+.movie-plot {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+    color: #ddd;
+    line-height: 1.4;
+}
+
+.movie-genre i,
+.movie-director i,
+.movie-cast i,
+.countdown-timer i {
+    margin-right: 8px;
+    color: #d32f2f;
+    width: 16px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.movie-plot {
+    margin-top: 15px;
+    font-style: italic;
+    color: #bbb;
+}
+
+/* Phần hành động trong hover */
+.movie-actions {
+    margin-top: 15px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.btn-book-now {
+    background: #d32f2f;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 6px;
+    font-weight: bold;
+    flex: 1;
+    text-align: center;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.btn-book-now:hover {
+    background: #a30000;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.btn-details {
+    background: transparent;
+    border: 1px solid #d32f2f;
+    color: #d32f2f;
+    padding: 10px 15px;
+    border-radius: 6px;
+    font-weight: bold;
+    flex: 1;
+    text-align: center;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.btn-details:hover {
+    background: #d32f2f;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.secondary-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.btn-action {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.btn-action:hover {
+    background: #d32f2f;
+    border-color: #d32f2f;
+    transform: scale(1.1);
+}
+
+.btn-notify {
+    background: transparent;
+    border: 1px solid #d32f2f;
+    color: #d32f2f;
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.btn-notify:hover {
+    background: #d32f2f;
+    color: white;
+}
+
+/* Nút trong hover content */
+.movie-hover-content .btn-red {
+    margin-top: 0;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s ease 0.1s;
+}
+
+.movie-card:hover .movie-hover-content .btn-red {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Đếm ngược thời gian */
+.countdown-text {
+    font-size: 0.8rem;
+    color: #ffd700;
+}
+
+.hero-section {
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+    overflow: hidden;
+    padding: 0 !important;
+    background: black !important;
+    margin-bottom: 40px;
+}
+
+.hero-section .carousel-item {
+    height: 100vh;
+    position: relative;
+}
+
+.hero-section .carousel-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* Điều chỉnh riêng cho ảnh Guardians of the Galaxy */
+.hero-section .carousel-item:nth-child(5) img {
+    object-position: center 20%;
+}
+
+/* Điều chỉnh riêng cho ảnh Elemental */
+.hero-section .carousel-item:nth-child(6) img {
+    object-position: center 40%;
+}
+
+/* Điều chỉnh riêng cho ảnh cuối cùng */
+.hero-section .carousel-item:nth-child(7) img {
+    object-position: center 30%;
+}
+
+/* Nút đỏ chữ trắng */
+.btn-red {
+    background: #d32f2f !important;
+    color: #fff !important;
+    font-weight: 600;
+    border-radius: 6px;
+    transition: all 0.3s;
+    border: none;
+    padding: 10px 15px;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+}
+.btn-red:hover {
+    background: #a30000 !important;
+    color: #fff !important;
+    transform: translateY(-2px);
+}
+
+/* Carousel custom styles */
+.carousel-control-prev,
+.carousel-control-next {
+    width: 5%;
+}
+
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+    background-color: #d32f2f;
+    border-radius: 50%;
+    padding: 15px;
+}
+
+.carousel-control-prev:hover .carousel-control-prev-icon,
+.carousel-control-next:hover .carousel-control-next-icon {
+    background-color: #a30000;
+}
+
+/* Promotion card styles */
+.promotion-card {
+    background: #1a1a1a;
+    border: none;
+    border-radius: 10px;
+    overflow: hidden;
+    color: #fff;
+    transition: transform 0.3s;
+}
+
+.promotion-card:hover {
+    transform: translateY(-5px);
+}
+
+.hover-effect:hover {
+    box-shadow: 0 8px 20px rgba(211, 47, 47, 0.3);
+}
+
+/* Carousel item padding */
+.carousel-item {
+    padding: 10px 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .carousel-inner .row .col-md-4 {
+        margin-bottom: 15px;
+    }
+
+    .movie-card {
+        margin-bottom: 20px;
+    }
+
+    .movie-hover-content {
+        padding: 15px 10px;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .btn-action {
+        width: 32px;
+        height: 32px;
+    }
+
+    .movie-card:hover {
+        transform: scale(1.05);
+    }
+}
+
+/* --- Chatbot Widget Styles --- */
+#chatbot-widget {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 1000;
+}
+
+#chatbot-button {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #d32f2f, #a30000);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(211, 47, 47, 0.4);
+    transition: all 0.3s ease;
+    animation: pulse 2s infinite;
+}
+
+#chatbot-button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(211, 47, 47, 0.6);
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 4px 15px rgba(211, 47, 47, 0.4);
+    }
+    50% {
+        box-shadow: 0 4px 20px rgba(211, 47, 47, 0.8);
+    }
+    100% {
+        box-shadow: 0 4px 15px rgba(211, 47, 47, 0.4);
+    }
+}
+
+#chatbot-box {
+    position: absolute;
+    bottom: 70px;
+    left: 0;
+    width: 350px;
+    height: 450px;
+    background: #1a1a1a;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #333;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+#chatbot-header {
+    background: linear-gradient(135deg, #d32f2f, #a30000);
+    color: white;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+}
+
+#chatbot-header button {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s;
+}
+
+#chatbot-header button:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+#chatbot-messages {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#chatbot-messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+#chatbot-messages::-webkit-scrollbar-track {
+    background: #222;
+}
+
+#chatbot-messages::-webkit-scrollbar-thumb {
+    background: #d32f2f;
+    border-radius: 3px;
+}
+
+#chatbot-messages .user {
+    align-self: flex-end;
+    background: #d32f2f;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 18px 18px 5px 18px;
+    max-width: 80%;
+    word-wrap: break-word;
+}
+
+#chatbot-messages .bot {
+    align-self: flex-start;
+    background: #333;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 18px 18px 18px 5px;
+    max-width: 80%;
+    word-wrap: break-word;
+}
+
+#chatbot-input {
+    padding: 15px;
+    border-top: 1px solid #333;
+    display: flex;
+    gap: 10px;
+}
+
+#chatbot-text {
+    flex: 1;
+    padding: 10px 15px;
+    border: 1px solid #444;
+    border-radius: 25px;
+    background: #222;
+    color: white;
+    outline: none;
+}
+
+#chatbot-text:focus {
+    border-color: #d32f2f;
+}
+
+#chatbot-input button {
+    background: #d32f2f;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+#chatbot-input button:hover {
+    background: #a30000;
+}
+
+/* Responsive chatbot */
+@media (max-width: 480px) {
+    #chatbot-box {
+        width: 300px;
+        height: 400px;
+        left: -140px;
+    }
+}
+
+/* --- Footer --- */
+footer {
+    background: #111;
+    color: #fff;
+    padding: 40px 0 20px;
+    margin-top: 50px;
+}
+
+footer h5 {
+    color: #d32f2f;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+footer a {
+    color: #ccc;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+footer a:hover {
+    color: #d32f2f;
+}
+
+footer .social-links a {
+    display: inline-block;
+    margin-right: 15px;
+    font-size: 20px;
+}
+
+footer .copyright {
+    border-top: 1px solid #333;
+    padding-top: 20px;
+    margin-top: 30px;
+    text-align: center;
+    color: #999;
+}
+/* Typing indicator */
+.typing {
+    color: #888 !important;
+    font-style: italic;
+}
+
+/* Animation cho carousel items */
+.carousel-item {
+    transition: transform 0.8s ease-in-out;
+}
+
+/* Hiệu ứng queue cho promotions và news */
+.queue-item {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.6s ease;
+}
+
+.queue-item.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.queue-item.next {
+    opacity: 0.7;
+    transform: translateY(15px);
+}
+/* Queue Animation Styles - 3 items layout */
+.promotion-queue-container,
+.news-queue-container {
+    position: relative;
+    overflow: hidden;
+    padding: 10px 0;
+}
+
+.promotion-queue,
+.news-queue {
+    position: relative;
+    width: 100%;
+}
+
+.promotion-queue-items-wrapper,
+.news-queue-items-wrapper {
+    display: flex;
+    gap: 20px;
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    padding: 10px 5px;
+}
+
+.promotion-queue-item,
+.news-queue-item {
+    flex: 0 0 calc(33.333% - 14px);
+    min-width: 0;
+    opacity: 0.6;
+    transform: scale(0.95);
+    transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+
+.promotion-queue-item.active,
+.news-queue-item.active {
+    opacity: 1;
+    transform: scale(1);
+    z-index: 2;
+}
+
+/* Queue item states */
+.promotion-queue-item.entering,
+.news-queue-item.entering {
+    animation: slideInFromRight 0.8s ease-out;
+}
+
+.promotion-queue-item.leaving,
+.news-queue-item.leaving {
+    animation: slideOutToLeft 0.8s ease-in;
+}
+
+@keyframes slideInFromRight {
+    from {
+        opacity: 0;
+        transform: translateX(100%) scale(0.95);
+    }
+    to {
+        opacity: 0.6;
+        transform: translateX(0) scale(0.95);
+    }
+}
+
+@keyframes slideOutToLeft {
+    from {
+        opacity: 0.6;
+        transform: translateX(0) scale(0.95);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(-100%) scale(0.95);
+    }
+}
+
+/* Queue Controls */
+.queue-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.queue-control-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid #d32f2f;
+    background: transparent;
+    color: #d32f2f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.queue-control-btn:hover {
+    background: #d32f2f;
+    color: white;
+    transform: scale(1.1);
+}
+
+.queue-control-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.queue-control-btn:disabled:hover {
+    background: transparent;
+    color: #d32f2f;
+}
+
+/* Queue Indicators */
+.queue-indicators {
+    display: flex;
+    gap: 8px;
+}
+
+.queue-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #d32f2f;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.queue-indicator.active {
+    background: #d32f2f;
+    transform: scale(1.2);
+}
+
+.queue-indicator:hover {
+    background: #d32f2f;
+    transform: scale(1.1);
+}
+
+/* Card hover effects */
+.promotion-card,
+.news-queue-item .card {
+    transition: all 0.3s ease;
+    border: 1px solid #333;
+}
+
+.promotion-card:hover,
+.news-queue-item .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(211, 47, 47, 0.2);
+    border-color: #d32f2f;
+}
+
+/* Responsive adjustments */
+@media (max-width: 992px) {
+    .promotion-queue-item,
+    .news-queue-item {
+        flex: 0 0 calc(50% - 10px);
+    }
+}
+
+@media (max-width: 768px) {
+    .promotion-queue-item,
+    .news-queue-item {
+        flex: 0 0 100%;
+    }
+
+    .queue-controls {
+        gap: 15px;
+    }
+
+    .queue-control-btn {
+        width: 35px;
+        height: 35px;
+    }
+}
+
+/* Active item highlight */
+.promotion-queue-item.active .promotion-card,
+.news-queue-item.active .card {
+    border-color: #d32f2f;
+    box-shadow: 0 5px 15px rgba(211, 47, 47, 0.3);
+}
+    /* ========== SNOW EFFECT STYLES ========== */
+.christmas-snow-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9998;
+    overflow: hidden;
+}
+
+.snowflake {
+    position: absolute;
+    background-color: white;
+    border-radius: 50%;
+    animation: snowFall linear infinite;
+    filter: blur(0.5px);
+    pointer-events: none;
+}
+
+.snowflake.small {
+    width: 3px;
+    height: 3px;
+}
+
+.snowflake.medium {
+    width: 5px;
+    height: 5px;
+}
+
+.snowflake.large {
+    width: 7px;
+    height: 7px;
+}
+
+.snowflake.xlarge {
+    width: 10px;
+    height: 10px;
+    filter: blur(0px);
+}
+
+@keyframes snowFall {
+    0% {
+        transform: translateY(-10px) translateX(0) rotate(0deg);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.8;
+    }
+    90% {
+        opacity: 0.8;
+    }
+    100% {
+        transform: translateY(calc(100vh + 20px)) translateX(20px) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+/* Đảm bảo chatbot hiển thị trên cùng */
+#chatbot-widget {
+    z-index: 10000 !important;
+}
+</style>
+
+
+<!-- Load snow effect script -->
+
+<script>
+(function() {
+    // ========== SNOW EFFECT ==========
+    console.log('Initializing Christmas effects...');
+
+    // Đảm bảo body có class christmas-theme
+    document.body.classList.add('christmas-theme');
+
+    // Tạo container nếu chưa có
+    let snowContainer = document.getElementById('snowContainer');
+    if (!snowContainer) {
+        console.log('Creating snow container...');
+        snowContainer = document.createElement('div');
+        snowContainer.id = 'snowContainer';
+        snowContainer.className = 'christmas-snow-container';
+        document.body.appendChild(snowContainer);
+    }
+
+    // Hiển thị container để debug
+    snowContainer.style.border = '1px dashed #ff0000'; // DEBUG - xóa sau
+    snowContainer.style.background = 'transparent';
+
+    function createSnowflake() {
+        const snowflake = document.createElement('div');
+        snowflake.className = 'snowflake';
+
+        // Random size
+        const sizes = ['small', 'medium', 'large', 'xlarge'];
+        const size = sizes[Math.floor(Math.random() * sizes.length)];
+        snowflake.classList.add(size);
+
+        // Random vị trí
+        snowflake.style.left = Math.random() * 100 + 'vw';
+        snowflake.style.top = '-10px';
+
+        // Random tốc độ rơi
+        const duration = 4 + Math.random() * 6;
+        snowflake.style.animationDuration = duration + 's';
+
+        // Random opacity
+        snowflake.style.opacity = 0.5 + Math.random() * 0.5;
+
+        // Random delay
+        snowflake.style.animationDelay = Math.random() * 3 + 's';
+
+        snowContainer.appendChild(snowflake);
+
+        // Xóa sau khi rơi xong
+        setTimeout(() => {
+            if (snowflake.parentNode === snowContainer) {
+                snowflake.remove();
+            }
+        }, (duration + 1) * 1000);
+    }
+
+    // Tạo tuyết ban đầu
+    function initSnow() {
+        const snowflakeCount = 80;
+        console.log(`Creating ${snowflakeCount} snowflakes...`);
+
+        for (let i = 0; i < snowflakeCount; i++) {
+            setTimeout(() => {
+                createSnowflake();
+            }, i * 150);
+        }
+    }
+
+    // Khởi tạo
+    initSnow();
+
+    // Tiếp tục tạo tuyết
+    setInterval(createSnowflake, 300);
+
+    // ========== QUEUE ANIMATION ==========
+    class TripleQueueAnimation {
+        constructor(containerId, interval = 4000) {
+            this.container = document.getElementById(containerId);
+            if (!this.container) return;
+
+            this.wrapper = this.container.querySelector('.promotion-queue-items-wrapper, .news-queue-items-wrapper');
+            this.items = this.container.querySelectorAll('.promotion-queue-item, .news-queue-item');
+            this.indicators = this.container.parentElement.querySelectorAll('.queue-indicator');
+            this.prevBtn = this.container.parentElement.querySelector('.prev-btn');
+            this.nextBtn = this.container.parentElement.querySelector('.next-btn');
+
+            this.interval = interval;
+            this.currentGroup = 0;
+            this.itemsPerView = 3;
+            this.totalGroups = Math.ceil(this.items.length / this.itemsPerView);
+            this.isAnimating = false;
+            this.animationTimer = null;
+
+            this.init();
+        }
+
+        init() {
+            if (this.items.length <= this.itemsPerView) return;
+
+            this.updateActiveStates();
+            this.startAutoRotation();
+            this.bindEvents();
+        }
+
+        startAutoRotation() {
+            this.animationTimer = setInterval(() => {
+                this.nextGroup();
+            }, this.interval);
+        }
+
+        stopAutoRotation() {
+            if (this.animationTimer) {
+                clearInterval(this.animationTimer);
+                this.animationTimer = null;
+            }
+        }
+
+        nextGroup() {
+            if (this.isAnimating) return;
+            const nextGroup = (this.currentGroup + 1) % this.totalGroups;
+            this.animateToGroup(nextGroup);
+        }
+
+        prevGroup() {
+            if (this.isAnimating) return;
+            const prevGroup = (this.currentGroup - 1 + this.totalGroups) % this.totalGroups;
+            this.animateToGroup(prevGroup);
+        }
+
+        goToGroup(groupIndex) {
+            if (this.isAnimating || groupIndex === this.currentGroup || groupIndex >= this.totalGroups) return;
+            this.animateToGroup(groupIndex);
+        }
+
+        animateToGroup(groupIndex) {
+            this.isAnimating = true;
+            this.items.forEach(item => {
+                item.classList.remove('active', 'leaving', 'entering');
+            });
+
+            const startIndex = groupIndex * this.itemsPerView;
+            const endIndex = Math.min(startIndex + this.itemsPerView, this.items.length);
+
+            for (let i = startIndex; i < endIndex; i++) {
+                if (i < this.items.length) {
+                    this.items[i].classList.add('entering');
+                }
+            }
+
+            setTimeout(() => {
+                this.currentGroup = groupIndex;
+                this.updateActiveStates();
+                setTimeout(() => {
+                    this.items.forEach(item => {
+                        item.classList.remove('leaving', 'entering');
+                    });
+                    this.isAnimating = false;
+                }, 800);
+            }, 50);
+        }
+
+        updateActiveStates() {
+            this.items.forEach(item => item.classList.remove('active'));
+            const startIndex = this.currentGroup * this.itemsPerView;
+            const endIndex = Math.min(startIndex + this.itemsPerView, this.items.length);
+
+            for (let i = startIndex; i < endIndex; i++) {
+                if (i < this.items.length) {
+                    this.items[i].classList.add('active');
+                }
+            }
+
+            this.updateIndicators();
+            this.updateButtonStates();
+        }
+
+        updateIndicators() {
+            this.indicators.forEach((indicator, i) => {
+                if (i === this.currentGroup) {
+                    indicator.classList.add('active');
+                } else {
+                    indicator.classList.remove('active');
+                }
+            });
+        }
+
+        updateButtonStates() {
+            if (this.prevBtn) this.prevBtn.disabled = this.currentGroup === 0;
+            if (this.nextBtn) this.nextBtn.disabled = this.currentGroup === this.totalGroups - 1;
+        }
+
+        bindEvents() {
+            this.indicators.forEach((indicator, index) => {
+                indicator.addEventListener('click', () => {
+                    this.stopAutoRotation();
+                    this.goToGroup(index);
+                    this.startAutoRotation();
+                });
+            });
+
+            if (this.prevBtn) {
+                this.prevBtn.addEventListener('click', () => {
+                    this.stopAutoRotation();
+                    this.prevGroup();
+                    this.startAutoRotation();
+                });
+            }
+
+            if (this.nextBtn) {
+                this.nextBtn.addEventListener('click', () => {
+                    this.stopAutoRotation();
+                    this.nextGroup();
+                    this.startAutoRotation();
+                });
+            }
+
+            this.container.addEventListener('mouseenter', () => this.stopAutoRotation());
+            this.container.addEventListener('mouseleave', () => this.startAutoRotation());
+        }
+    }
+
+    // ========== CHATBOT ==========
+    function toggleChatbot() {
+        const chatbotBox = document.getElementById('chatbot-box');
+        chatbotBox.classList.toggle('d-none');
+    }
+
+    async function sendMessage() {
+        const input = document.getElementById('chatbot-text');
+        const message = input.value.trim();
+
+        if (!message) return;
+
+        const messagesContainer = document.getElementById('chatbot-messages');
+
+        // Thêm tin nhắn người dùng
+        const userMessage = document.createElement('div');
+        userMessage.className = 'user';
+        userMessage.textContent = message;
+        messagesContainer.appendChild(userMessage);
+
+        input.value = '';
+
+        // Hiển thị "đang trả lời"
+        const typingIndicator = document.createElement('div');
+        typingIndicator.className = 'bot typing';
+        typingIndicator.innerHTML = '<i>Đang trả lời...</i>';
+        messagesContainer.appendChild(typingIndicator);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+        try {
+            const response = await fetch('/chatbot/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ message: message })
+            });
+
+            const data = await response.json();
+            typingIndicator.remove();
+
+            const botResponse = document.createElement('div');
+            botResponse.className = 'bot';
+            botResponse.innerHTML = formatBotResponse(data.reply);
+            messagesContainer.appendChild(botResponse);
+
+        } catch (error) {
+            console.error('Chatbot error:', error);
+            typingIndicator.remove();
+
+            const errorResponse = document.createElement('div');
+            errorResponse.className = 'bot';
+            errorResponse.textContent = 'Xin lỗi, có lỗi xảy ra. Vui lòng thử lại sau.';
+            messagesContainer.appendChild(errorResponse);
+        }
+
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    // ========== HELPER FUNCTIONS ==========
+    function formatBotResponse(text) {
+        return text.replace(/\n/g, '<br>');
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // ========== INITIALIZE EVERYTHING ==========
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM fully loaded, initializing components...');
+
+        // Kiểm tra snow
+        console.log('Snow container:', document.getElementById('snowContainer'));
+        console.log('Snowflakes:', document.querySelectorAll('.snowflake').length);
+
+        // Khởi tạo queue animations
+        if (document.getElementById('promotionQueue')) {
+            new TripleQueueAnimation('promotionQueue', 4000);
+        }
+        if (document.getElementById('newsQueue')) {
+            new TripleQueueAnimation('newsQueue', 4500);
+        }
+
+        // Enter key cho chatbot
+        const chatbotInput = document.getElementById('chatbot-text');
+        if (chatbotInput) {
+            chatbotInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+        }
+
+        // Kiểm tra cuối cùng
+        setTimeout(() => {
+            console.log('=== FINAL CHECK ===');
+            console.log('1. Snow container:', !!document.getElementById('snowContainer'));
+            console.log('2. Snowflakes created:', document.querySelectorAll('.snowflake').length);
+            console.log('3. Queue animations initialized:',
+                !!document.getElementById('promotionQueue') && !!document.getElementById('newsQueue'));
+            console.log('4. Chatbot ready:', !!document.getElementById('chatbot-box'));
+            console.log('=== ALL SYSTEMS GO ===');
+        }, 1000);
+    });
+
+    // Gán hàm toàn cục
+    window.toggleChatbot = toggleChatbot;
+    window.sendMessage = sendMessage;
+})();
+</script>
+{% endblock %}

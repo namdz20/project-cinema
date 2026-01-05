@@ -1,0 +1,169 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Music Player</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            overflow: hidden;
+        }
+        #bg-music {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <audio id="bg-music" loop>
+        <source src="{% static 'music/background.mp3' %}" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const music = document.getElementById('bg-music');
+        let musicState = {
+            isPlaying: false,
+            volume: 0.5,
+            currentTime: 0
+        };
+
+        // Khởi tạo volume từ localStorage
+        music.volume = localStorage.getItem('musicVolume') || 0.5;
+
+        // Hàm để kiểm tra xem nhạc có bị tắt không
+        function isMusicMuted() {
+            const muted = localStorage.getItem('musicMuted');
+            return muted === 'true'; // Chỉ tắt khi giá trị là 'true'
+        }
+
+        function restoreState() {
+            const savedVolume = localStorage.getItem('musicVolume');
+            const savedMuted = localStorage.getItem('musicMuted'); // Đổi từ musicPlaying sang musicMuted
+            const savedTime = localStorage.getItem('musicTime');
+
+            if (savedVolume) {
+                music.volume = parseFloat(savedVolume);
+                musicState.volume = parseFloat(savedVolume);
+            }
+
+            // Nếu không bị mute thì phát nhạc
+            if (savedMuted !== 'true') {
+                if (savedTime) music.currentTime = parseFloat(savedTime);
+                music.play().catch(() => console.log('Autoplay bị chặn'));
+                musicState.isPlaying = true;
+            } else {
+                musicState.isPlaying = false;
+            }
+            sendStateToParent();
+        }
+
+        function sendStateToParent() {
+            window.parent.postMessage({
+                type: 'musicState',
+                state: {
+                    isPlaying: musicState.isPlaying,
+                    volume: music.volume,
+                    currentTime: music.currentTime
+                }
+            }, '*');
+        }
+
+        // Lắng nghe commands từ parent
+        window.addEventListener('message', function(event) {
+            const message = event.data;
+            console.log('Music player received:', message);
+
+            switch(message.action) {
+                case 'play':
+                    music.play();
+                    musicState.isPlaying = true;
+                    break;
+                case 'pause':
+                    music.pause();
+                    musicState.isPlaying = false;
+                    break;
+                case 'setVolume':
+                    music.volume = message.volume;
+                    musicState.volume = message.volume;
+                    break;
+                case 'getState':
+                    sendStateToParent();
+                    break;
+                case 'toggle':
+                    if (music.paused) {
+                        music.play();
+                        musicState.isPlaying = true;
+                        localStorage.setItem('musicMuted', 'false'); // Khi bật, set là false
+                    } else {
+                        music.pause();
+                        musicState.isPlaying = false;
+                        localStorage.setItem('musicMuted', 'true'); // Khi tắt, set là true
+                    }
+                    break;
+            }
+            saveState();
+            sendStateToParent();
+        });
+
+        function saveState() {
+            localStorage.setItem('musicVolume', music.volume);
+            localStorage.setItem('musicTime', music.currentTime);
+            // Lưu trạng thái mute (true/false)
+            localStorage.setItem('musicMuted', music.paused ? 'true' : 'false');
+        }
+
+        music.addEventListener('play', () => {
+            musicState.isPlaying = true;
+            saveState();
+            sendStateToParent();
+        });
+
+        music.addEventListener('pause', () => {
+            musicState.isPlaying = false;
+            saveState();
+            sendStateToParent();
+        });
+
+        music.addEventListener('volumechange', () => {
+            musicState.volume = music.volume;
+            saveState();
+            sendStateToParent();
+        });
+
+        // Lưu thời gian hiện tại định kỳ
+        setInterval(() => {
+            if (musicState.isPlaying) {
+                musicState.currentTime = music.currentTime;
+                saveState();
+            }
+        }, 2000);
+
+        // Khởi động khi trang tải xong
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Music player loaded');
+
+            // Khôi phục trạng thái
+            restoreState();
+
+            // Thử phát nhạc nếu không bị mute
+            if (!isMusicMuted()) {
+                setTimeout(() => {
+                    music.play().catch((e) => {
+                        console.log("Autoplay bị chặn:", e);
+                    });
+                }, 500);
+            }
+
+            // Gửi trạng thái hiện tại lên parent
+            setTimeout(sendStateToParent, 1000);
+        });
+
+        // Phát hiện khi iframe sắp bị unload
+        window.addEventListener('beforeunload', () => {
+            saveState();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!-- payments/templates/payments/payos_qr_payment.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Thanh toán PayOS QR - MovieTicket{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header" style="background-color: #dc3545; color: white;">
+                    <h4 class="mb-0">
+                        <i class="fas fa-qrcode me-2"></i>
+                        Thanh toán qua PayOS QR
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Thông tin đơn hàng -->
+                    <div class="order-info mb-4 p-3 border rounded" style="background-color: #2d2d2d; border-color: #444 !important;">
+                        <h5 class="mb-3">Thông tin đơn hàng</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="mb-2"><strong>Mã đơn hàng:</strong> #{{ booking.id }}</p>
+                                <p class="mb-2"><strong>Mã giao dịch:</strong> {{ payment.payos_order_code }}</p>
+                                <p class="mb-2"><strong>Phim:</strong>
+                                    {% for ticket in booking.tickets.all %}
+                                        {{ ticket.showtime.movie.title }}{% if not forloop.last %}, {% endif %}
+                                    {% endfor %}
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-2"><strong>Tổng tiền:</strong> {{ payment.amount|floatformat:0 }} VND</p>
+                                <p class="mb-2"><strong>Thời gian tạo:</strong> {{ payment.created_at|date:"H:i d/m/Y" }}</p>
+                                <p class="mb-0"><strong>Trạng thái:</strong>
+                                    <span class="badge bg-warning">{{ payment.get_status_display }}</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- QR Code -->
+                    <div class="text-center mb-4">
+                        <h5>Quét mã QR để thanh toán</h5>
+                        {% if qr_code_base64 %}
+                            <div class="qr-container my-3">
+                                <img src="data:image/png;base64,{{ qr_code_base64 }}"
+                                     alt="PayOS QR Code"
+                                     class="img-fluid border rounded p-2"
+                                     style="max-width: 300px; background: white;">
+                            </div>
+                            <p class="text-muted small">Sử dụng ứng dụng ngân hàng để quét mã QR</p>
+                        {% endif %}
+
+                        <div class="mt-3">
+                            <a href="{{ checkout_url }}" target="_blank" class="btn btn-danger me-2">
+                                <i class="fas fa-external-link-alt me-2"></i>
+                                Mở trang thanh toán
+                            </a>
+                            <button onclick="copyPaymentLink()" class="btn btn-outline-light">
+                                <i class="fas fa-copy me-2"></i>
+                                Sao chép link
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Hướng dẫn -->
+                    <div class="card mb-4" style="background-color: #2d2d2d; border-color: #444;">
+                        <div class="card-body">
+                            <h6 class="mb-3"><i class="fas fa-info-circle me-2 text-primary"></i>Hướng dẫn thanh toán</h6>
+                            <ol class="mb-0" style="color: #adb5bd;">
+                                <li>Mở ứng dụng ngân hàng hoặc ví điện tử trên điện thoại</li>
+                                <li>Chọn tính năng "Quét mã QR"</li>
+                                <li>Quét mã QR ở trên hoặc nhấn "Mở trang thanh toán"</li>
+                                <li>Kiểm tra thông tin và xác nhận thanh toán</li>
+                                <li>Hệ thống sẽ tự động cập nhật trạng thái sau khi thanh toán thành công</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <!-- Thông tin hết hạn -->
+                    {% if payment.expired_at %}
+                    <div class="alert alert-warning" style="background-color: #664d03; border-color: #664d03; color: #ffc107;">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-clock me-2"></i>
+                                Mã QR sẽ hết hạn lúc:
+                                <strong id="expired-time">{{ payment.expired_at|date:"H:i" }}</strong>
+                            </div>
+                            <div>
+                                Còn lại: <span id="countdown-timer" class="badge bg-danger">15:00</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Các ngân hàng hỗ trợ -->
+                    <div class="mb-4">
+                        <h6><i class="fas fa-university me-2"></i>Ngân hàng hỗ trợ</h6>
+                        <div class="bank-logos d-flex flex-wrap gap-3">
+                            <img src="{% static 'images/vietcombank.png' %}" alt="Vietcombank" width="48" title="Vietcombank">
+                            <img src="{% static 'images/bidv.png' %}" alt="BIDV" width="48" title="BIDV">
+                            <img src="{% static 'images/techcombank.png' %}" alt="Techcombank" width="48" title="Techcombank">
+                            <img src="{% static 'images/mbbank.png' %}" alt="MB Bank" width="48" title="MB Bank">
+                            <img src="{% static 'images/vietinbank.png' %}" alt="VietinBank" width="48" title="VietinBank">
+                            <img src="{% static 'images/momo.png' %}" alt="MoMo" width="48" title="MoMo">
+                        </div>
+                    </div>
+
+                    <!-- Nút hành động -->
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'ticketing:booking_detail' booking.id %}" class="btn btn-outline-light">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Quay lại đơn hàng
+                        </a>
+
+                        <div>
+                            <button onclick="checkPaymentStatus()" class="btn btn-info me-2">
+                                <i class="fas fa-sync-alt me-2"></i>
+                                Kiểm tra trạng thái
+                            </button>
+                            <a href="{% url 'ticketing:select_payment_method' booking.id %}" class="btn btn-outline-danger">
+                                <i class="fas fa-times me-2"></i>
+                                Chọn phương thức khác
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let isChecking = false;
+let checkInterval = null;
+
+// Sao chép link thanh toán
+function copyPaymentLink() {
+    navigator.clipboard.writeText("{{ payment.payos_payment_url }}")
+        .then(() => {
+            alert('Đã sao chép link thanh toán!');
+        })
+        .catch(err => {
+            console.error('Failed to copy: ', err);
+        });
+}
+
+// Kiểm tra trạng thái thanh toán
+function checkPaymentStatus() {
+    if (isChecking) return;
+
+    isChecking = true;
+    const checkBtn = event.target;
+    const originalText = checkBtn.innerHTML;
+    checkBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Đang kiểm tra...';
+    checkBtn.disabled = true;
+
+    fetch("{% url 'payments:check_payos_status' payment.id %}")
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'PAID') {
+                window.location.href = "{% url 'payments:payment_success' payment.id %}";
+            } else if (data.status === 'CANCELLED' || data.status === 'EXPIRED') {
+                window.location.href = "{% url 'payments:payment_failed' payment.id %}";
+            } else {
+                alert('Thanh toán đang được xử lý. Vui lòng chờ...');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Có lỗi xảy ra khi kiểm tra trạng thái');
+        })
+        .finally(() => {
+            isChecking = false;
+            checkBtn.innerHTML = originalText;
+            checkBtn.disabled = false;
+        });
+}
+
+// Đếm ngược thời gian hết hạn
+{% if payment.expired_at %}
+function updateCountdown() {
+    const expiredTime = new Date("{{ payment.expired_at|date:'c' }}").getTime();
+    const now = new Date().getTime();
+    const distance = expiredTime - now;
+
+    if (distance < 0) {
+        document.getElementById("countdown-timer").innerHTML = "Đã hết hạn";
+        clearInterval(countdownInterval);
+        checkPaymentStatus(); // Kiểm tra lần cuối
+        return;
+    }
+
+    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+    document.getElementById("countdown-timer").innerHTML =
+        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+}
+
+const countdownInterval = setInterval(updateCountdown, 1000);
+updateCountdown(); // Chạy ngay lập tức
+{% endif %}
+
+// Tự động kiểm tra mỗi 30 giây
+function startAutoCheck() {
+    if (checkInterval) clearInterval(checkInterval);
+    checkInterval = setInterval(checkPaymentStatus, 30000);
+}
+
+// Bắt đầu kiểm tra tự động sau 10 giây
+setTimeout(startAutoCheck, 10000);
+</script>
+
+<style>
+body {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+}
+
+.card {
+    background-color: #1a1a1a !important;
+    border: 1px solid #333 !important;
+    color: #ffffff !important;
+}
+
+.card-header {
+    background-color: #dc3545 !important;
+    color: white !important;
+    border-bottom: 1px solid #333 !important;
+}
+
+.card-body {
+    background-color: #1a1a1a !important;
+    color: #ffffff !important;
+}
+
+.btn-danger {
+    background-color: #dc3545 !important;
+    border-color: #dc3545 !important;
+}
+
+.btn-danger:hover {
+    background-color: #c82333 !important;
+    border-color: #bd2130 !important;
+}
+
+.btn-outline-light {
+    color: #f8f9fa !important;
+    border-color: #f8f9fa !important;
+}
+
+.btn-outline-light:hover {
+    background-color: #f8f9fa !important;
+    color: #000000 !important;
+}
+
+.btn-info {
+    background-color: #0dcaf0 !important;
+    border-color: #0dcaf0 !important;
+}
+
+.btn-outline-danger {
+    color: #dc3545 !important;
+    border-color: #dc3545 !important;
+}
+
+.btn-outline-danger:hover {
+    background-color: #dc3545 !important;
+    color: white !important;
+}
+
+.text-muted {
+    color: #adb5bd !important;
+}
+
+.badge.bg-warning {
+    background-color: #ffc107 !important;
+    color: #000000 !important;
+}
+
+.badge.bg-danger {
+    background-color: #dc3545 !important;
+    color: white !important;
+}
+</style>
+{% endblock %}

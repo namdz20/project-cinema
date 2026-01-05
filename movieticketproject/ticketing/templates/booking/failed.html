@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container text-center my-5">
+  <h2 class="text-danger">❌ Thanh toán thất bại</h2>
+  <p>Đơn đặt vé #{{ booking.id }} không được thanh toán thành công.</p>
+  <a href="{% url 'ticketing:booking_confirm' booking.id %}" class="btn btn-primary mt-3">Thử lại thanh toán</a>
+</div>
+{% endblock %}

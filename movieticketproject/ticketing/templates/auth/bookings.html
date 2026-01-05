@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-8">
+            <h1 class="text-center mb-5 fw-bold text-dark-grey">
+                <i class="bi bi-clock-history me-3 text-red"></i> Lịch sử đặt vé của bạn
+            </h1>
+
+            {% if bookings %}
+            <div class="booking-list">
+                {% for booking in bookings %}
+                <div class="card booking-item mb-4 shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <!-- Cột ảnh phim -->
+                            <div class="col-md-3">
+                                {% if booking.showtime.movie.poster_url %}
+                                <img src="{{ booking.showtime.movie.poster_url }}" 
+                                     alt="{{ booking.showtime.movie.title }}"
+                                     class="img-fluid rounded-3 movie-poster"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                {% endif %}
+                                <div class="bg-light rounded-3 d-flex align-items-center justify-content-center {% if booking.showtime.movie.poster_url %}d-none{% endif %}" 
+                                     style="height: 180px;">
+                                    <i class="bi bi-camera-reels text-muted" style="font-size: 2rem;"></i>
+                                </div>
+                            </div>
+                            
+                            <!-- Cột thông tin -->
+                            <div class="col-md-9">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <h5 class="card-title fw-bold mb-1 text-primary-dark">{{ booking.showtime.movie.title }}</h5>
+                                        <p class="card-subtitle text-muted mb-0">
+                                            <i class="bi bi-calendar me-1"></i> {{ booking.showtime.start_time|date:"d/m/Y H:i" }}
+                                        </p>
+                                    </div>
+                                    <span class="badge rounded-pill booking-status
+                                        {% if booking.status == 'confirmed' %}bg-success-subtle text-success-emphasis
+                                        {% elif booking.status == 'cancelled' %}bg-danger-subtle text-danger-emphasis
+                                        {% else %}bg-warning-subtle text-warning-emphasis{% endif %}">
+                                        {{ booking.get_status_display }}
+                                    </span>
+                                </div>
+
+                                <hr class="my-3">
+
+                                <div class="row g-2 text-dark-grey-light">
+                                    <div class="col-md-6">
+                                        <p class="mb-1"><i class="bi bi-building me-2 text-red"></i> Rạp: <span class="fw-medium">{{ booking.showtime.theater.cinema.name }}</span></p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p class="mb-1"><i class="bi bi-geo-alt me-2 text-red"></i> Phòng: <span class="fw-medium">{{ booking.showtime.theater.name }}</span></p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p class="mb-1"><i class="bi bi-ticket-fill me-2 text-red"></i> Số vé: <span class="fw-medium">{{ booking.ticket_set.count }}</span></p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p class="mb-1"><i class="bi bi-currency-dollar me-2 text-red"></i> Tổng tiền: <span class="fw-bold text-primary-dark">{{ booking.total_amount|floatformat:0 }} VNĐ</span></p>
+                                    </div>
+                                </div>
+
+                                <div class="text-end mt-4">
+                                    <a href="{% url 'ticketing:booking_success' booking.id %}" class="btn btn-outline-primary-red btn-sm fw-bold">
+                                        <i class="bi bi-info-circle me-1"></i> Xem chi tiết
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="alert alert-info text-center py-4 rounded-3 shadow-sm" role="alert">
+                <h4 class="alert-heading mb-3">Chưa có đơn đặt vé nào!</h4>
+                <p>Có vẻ như bạn chưa thực hiện bất kỳ giao dịch đặt vé nào. Hãy khám phá những bộ phim hấp dẫn và đặt vé ngay nhé!</p>
+                <hr>
+                <p class="mb-0">Cảm ơn bạn đã sử dụng dịch vụ của chúng tôi.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background-color: #eef1f6;
+        font-family: 'Segoe UI', Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .text-dark-grey {
+        color: #343a40;
+    }
+
+    .text-dark-grey-light {
+        color: #6c757d;
+    }
+
+    .text-red {
+        color: #d32f2f !important;
+    }
+
+    .text-primary-dark {
+        color: #212529;
+    }
+
+    .booking-list {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .booking-item {
+        border-radius: 12px;
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        background-color: #ffffff;
+    }
+
+    .booking-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .movie-poster {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .movie-poster:hover {
+        transform: scale(1.05);
+    }
+
+    .card-title {
+        color: #333;
+        font-size: 1.3rem;
+    }
+
+    .card-subtitle {
+        font-size: 0.9rem;
+    }
+
+    .booking-status {
+        padding: 0.5em 0.9em;
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+    .bg-success-subtle { background-color: #d4edda !important; }
+    .text-success-emphasis { color: #155724 !important; }
+
+    .bg-danger-subtle { background-color: #f8d7da !important; }
+    .text-danger-emphasis { color: #721c24 !important; }
+
+    .bg-warning-subtle { background-color: #fff3cd !important; }
+    .text-warning-emphasis { color: #856404 !important; }
+
+    hr {
+        border-top: 1px solid #eee;
+    }
+
+    .btn-outline-primary-red {
+        color: #d32f2f;
+        border-color: #d32f2f;
+        border-radius: 6px;
+        padding: 8px 15px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-outline-primary-red:hover {
+        background-color: #d32f2f;
+        color: white;
+        box-shadow: 0 4px 10px rgba(211, 47, 47, 0.2);
+    }
+
+    .alert-info {
+        background-color: #e0f7fa;
+        border-color: #b2ebf2;
+        color: #006064;
+    }
+
+    .alert-heading {
+        color: #004d40;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .movie-poster {
+            height: 150px;
+            margin-bottom: 15px;
+        }
+        
+        .card-title {
+            font-size: 1.1rem;
+        }
+    }
+</style>
+
+<script>
+// Fallback cho ảnh bị lỗi
+document.addEventListener('DOMContentLoaded', function() {
+    const images = document.querySelectorAll('.movie-poster');
+    images.forEach(img => {
+        img.addEventListener('error', function() {
+            this.style.display = 'none';
+            const fallback = this.nextElementSibling;
+            if (fallback && fallback.classList.contains('d-none')) {
+                fallback.classList.remove('d-none');
+                fallback.classList.add('d-flex');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

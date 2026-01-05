@@ -1,0 +1,406 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-10 col-xl-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="mb-0 d-flex align-items-center">
+                <i class="bi bi-{% if form.instance.id %}pencil-square{% else %}plus-circle{% endif %} me-3"></i>
+                {% if form.instance.id %}Chỉnh sửa phim{% else %}Thêm phim mới{% endif %}
+            </h1>
+            <a href="{% url 'ticketing:dashboard_movies' %}" class="btn btn-outline-secondary d-flex align-items-center">
+                <i class="bi bi-arrow-left me-2"></i> Quay lại danh sách
+            </a>
+        </div>
+
+        <!-- Thông báo lỗi -->
+        {% if form.errors %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>Vui lòng kiểm tra lại thông tin:</strong>
+            <ul class="mb-0 mt-2">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li>{{ field.label }}: {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endif %}
+
+        <!-- Form thêm/sửa phim -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-danger text-white d-flex align-items-center">
+                <h5 class="mb-0"><i class="bi bi-film me-2"></i> Thông tin phim</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data" id="movieForm">
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <!-- Tên phim -->
+                        <div class="col-md-8">
+                            <label for="title" class="form-label fw-bold">
+                                <i class="bi bi-card-heading me-1"></i> Tên phim <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="title" name="title"
+                                   value="{{ form.title.value|default:'' }}"
+                                   placeholder="Ví dụ: Doraemon: Nobita Và Vùng Đất Lý Tưởng Trên Bầu Trời" required>
+                        </div>
+
+                        <!-- Thời lượng -->
+                        <div class="col-md-4">
+                            <label for="duration" class="form-label fw-bold">
+                                <i class="bi bi-clock me-1"></i> Thời lượng (phút) <span class="text-danger">*</span>
+                            </label>
+                            <input type="number" class="form-control" id="duration" name="duration"
+                                   value="{{ form.duration.value|default:'' }}"
+                                   placeholder="Ví dụ: 120"
+                                   min="1" max="300" required>
+                        </div>
+
+                        <!-- Đạo diễn -->
+                        <div class="col-md-6">
+                            <label for="director" class="form-label fw-bold">
+                                <i class="bi bi-person-video me-1"></i> Đạo diễn
+                            </label>
+                            <input type="text" class="form-control" id="director" name="director"
+                                   value="{{ form.director.value|default:'' }}"
+                                   placeholder="Ví dụ: Christopher Nolan">
+                        </div>
+
+                        <!-- Ngày ra mắt -->
+                        <div class="col-md-6">
+                            <label for="release_date" class="form-label fw-bold">
+                                <i class="bi bi-calendar-event me-1"></i> Ngày ra mắt <span class="text-danger">*</span>
+                            </label>
+                            <input type="date" class="form-control" id="release_date" name="release_date"
+                                   value="{{ form.release_date.value|date:'Y-m-d' }}" required>
+                        </div>
+
+                        <!-- Diễn viên -->
+                        <div class="col-12">
+                            <label for="cast" class="form-label fw-bold">
+                                <i class="bi bi-people me-1"></i> Diễn viên
+                            </label>
+                            <textarea class="form-control" id="cast" name="cast" rows="2"
+                                      placeholder="Ví dụ: Leonardo DiCaprio, Robert Pattinson, Elliot Page">{{ form.cast.value|default:'' }}</textarea>
+                        </div>
+
+                        <!-- Mô tả -->
+                        <div class="col-12">
+                            <label for="description" class="form-label fw-bold">
+                                <i class="bi bi-text-paragraph me-1"></i> Mô tả phim <span class="text-danger">*</span>
+                            </label>
+                            <textarea class="form-control" id="description" name="description" rows="5"
+                                      placeholder="Nhập mô tả chi tiết về nội dung phim, các tình tiết chính, thông điệp và đánh giá..." required>{{ form.description.value|default:'' }}</textarea>
+                            <div class="form-text">Mô tả nên bao gồm nội dung chính, điểm nhấn của phim (tối thiểu 150 ký tự).</div>
+                        </div>
+
+                        <!-- URL Poster -->
+                        <div class="col-md-6">
+                            <label for="poster_url" class="form-label fw-bold">
+                                <i class="bi bi-image me-1"></i> URL poster
+                            </label>
+                            <input type="url" class="form-control" id="poster_url" name="poster_url"
+                                   value="{{ form.poster_url.value|default:'' }}"
+                                   placeholder="Ví dụ: https://example.com/images/poster-film.jpg">
+                            <div class="form-text">Link đến hình ảnh poster của phim.</div>
+                        </div>
+
+                        <!-- URL Trailer -->
+                        <div class="col-md-6">
+                            <label for="trailer_url" class="form-label fw-bold">
+                                <i class="bi bi-play-btn me-1"></i> URL trailer
+                            </label>
+                            <input type="url" class="form-control" id="trailer_url" name="trailer_url"
+                                   value="{{ form.trailer_url.value|default:'' }}"
+                                   placeholder="Ví dụ: https://youtube.com/watch?v=abc123xyz">
+                            <div class="form-text">Link trailer trên YouTube hoặc trang video.</div>
+                        </div>
+
+                        <!-- Trạng thái -->
+                        <div class="col-md-6">
+                            <label for="status" class="form-label fw-bold">
+                                <i class="bi bi-toggle-on me-1"></i> Trạng thái <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="status" name="status" required>
+                                <option value="">-- Chọn trạng thái --</option>
+                                <option value="coming_soon" {% if form.status.value == 'coming_soon' %}selected{% endif %}>
+                                    🎬 Sắp chiếu
+                                </option>
+                                <option value="showing" {% if form.status.value == 'showing' %}selected{% endif %}>
+                                    🎭 Đang chiếu
+                                </option>
+                                <option value="stopped" {% if form.status.value == 'stopped' %}selected{% endif %}>
+                                    ❌ Ngừng chiếu
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Thể loại -->
+                        <div class="col-md-6">
+                            <label for="genre" class="form-label fw-bold">
+                                <i class="bi bi-tags me-1"></i> Thể loại
+                            </label>
+                            <select class="form-select" id="genre" name="genre">
+                                <option value="">-- Chọn thể loại --</option>
+                                {% for genre in form.genre.field.queryset %}
+                                <option value="{{ genre.id }}"
+                                        {% if form.genre.value == genre.id %}selected{% endif %}>
+                                    {{ genre.name }}
+                                </option>
+                                {% empty %}
+                                <option value="">Không có thể loại nào</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">Chọn một thể loại chính cho phim.</div>
+
+                            {% if form.genre.errors %}
+                            <div class="text-danger mt-1">
+                                {% for error in form.genre.errors %}
+                                <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Preview Poster (nếu có URL) -->
+                    {% if form.poster_url.value %}
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-eye me-1"></i> Xem trước poster
+                            </label>
+                            <div class="text-center">
+                                <img src="{{ form.poster_url.value }}" alt="Poster preview"
+                                     class="img-fluid rounded shadow-sm" style="max-height: 200px;"
+                                     id="posterPreview" onerror="this.style.display='none'">
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Nút hành động -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-end gap-2">
+                                <a href="{% url 'ticketing:dashboard_movies' %}" class="btn btn-outline-secondary px-4">
+                                    <i class="bi bi-x-circle me-2"></i> Hủy bỏ
+                                </a>
+                                <button type="submit" class="btn btn-primary px-4">
+                                    <i class="bi bi-check-circle me-2"></i>
+                                    {% if form.instance.id %}Cập nhật phim{% else %}Thêm phim mới{% endif %}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Hướng dẫn và gợi ý -->
+        <div class="card shadow-sm mt-4">
+            <div class="card-header bg-light">
+                <h6 class="mb-0"><i class="bi bi-lightbulb me-2"></i> Hướng dẫn nhập thông tin</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-check-circle text-success me-2"></i> Khuyến nghị:</h6>
+                        <ul class="small text-muted mb-0">
+                            <li>Tên phim nên viết hoa chữ cái đầu và đầy đủ</li>
+                            <li>Mô tả nên từ 150-300 ký tự, bao quát nội dung chính</li>
+                            <li>Chọn thể loại phù hợp để người dùng dễ tìm kiếm</li>
+                            <li>Poster nên có tỷ lệ 2:3 (chiều dọc)</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-exclamation-triangle text-warning me-2"></i> Lưu ý:</h6>
+                        <ul class="small text-muted mb-0">
+                            <li>Kiểm tra kỹ URL poster và trailer trước khi lưu</li>
+                            <li>Đảm bảo ngày ra mắt chính xác với lịch chiếu</li>
+                            <li>Cập nhật trạng thái phim kịp thời</li>
+                            <li>Thời lượng phim tính bằng phút (60-180 phút)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.form-label {
+    font-weight: 600;
+    color: #495057;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+.card {
+    border: none;
+    border-radius: 0.5rem;
+}
+
+.card-header {
+    border-radius: 0.5rem 0.5rem 0 0 !important;
+}
+
+#posterPreview {
+    border: 2px solid #dee2e6;
+    transition: transform 0.2s;
+}
+
+#posterPreview:hover {
+    transform: scale(1.02);
+}
+
+/* Thêm style cho placeholder */
+.form-control::placeholder {
+    color: #6c757d;
+    opacity: 0.7;
+}
+
+/* Làm rõ các input field */
+.form-control {
+    padding: 0.75rem 1rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    font-size: 1rem;
+}
+
+.form-select {
+    padding: 0.75rem 1rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    font-size: 1rem;
+}
+
+/* Highlight các trường bắt buộc */
+.form-label span.text-danger {
+    font-weight: bold;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const posterUrlInput = document.getElementById('poster_url');
+    const posterPreview = document.getElementById('posterPreview');
+    const descriptionTextarea = document.getElementById('description');
+    const characterCount = document.createElement('div');
+
+    // Thêm character count cho description
+    if (descriptionTextarea) {
+        characterCount.className = 'form-text text-end';
+        descriptionTextarea.parentNode.appendChild(characterCount);
+
+        function updateCharacterCount() {
+            const length = descriptionTextarea.value.length;
+            characterCount.textContent = `${length} ký tự`;
+
+            if (length < 150) {
+                characterCount.className = 'form-text text-end text-warning';
+                characterCount.innerHTML = `${length} ký tự <small>(Tối thiểu 150 ký tự)</small>`;
+            } else if (length > 500) {
+                characterCount.className = 'form-text text-end text-danger';
+                characterCount.innerHTML = `${length} ký tự <small>(Khuyến nghị dưới 500 ký tự)</small>`;
+            } else {
+                characterCount.className = 'form-text text-end text-success';
+                characterCount.innerHTML = `${length} ký tự <small>(Độ dài tốt)</small>`;
+            }
+        }
+
+        descriptionTextarea.addEventListener('input', updateCharacterCount);
+        updateCharacterCount(); // Khởi tạo lần đầu
+    }
+
+    // Preview poster khi URL thay đổi
+    if (posterUrlInput) {
+        posterUrlInput.addEventListener('blur', function() {
+            const url = this.value.trim();
+            if (url) {
+                if (!posterPreview) {
+                    // Tạo preview nếu chưa có
+                    const previewContainer = document.createElement('div');
+                    previewContainer.className = 'row mt-4';
+                    previewContainer.innerHTML = `
+                        <div class="col-12">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-eye me-1"></i> Xem trước poster
+                            </label>
+                            <div class="text-center">
+                                <img src="${url}" alt="Poster preview"
+                                     class="img-fluid rounded shadow-sm" style="max-height: 200px;"
+                                     id="posterPreview" onerror="this.style.display='none'">
+                            </div>
+                        </div>
+                    `;
+                    posterUrlInput.closest('.card-body').insertBefore(previewContainer, posterUrlInput.closest('.card-body').lastElementChild);
+                } else {
+                    // Cập nhật preview nếu đã có
+                    posterPreview.src = url;
+                    posterPreview.style.display = 'block';
+                }
+            }
+        });
+    }
+
+    // Đặt ngày mặc định là hôm nay nếu chưa có giá trị
+    const releaseDateInput = document.getElementById('release_date');
+    if (releaseDateInput && !releaseDateInput.value) {
+        const today = new Date().toISOString().split('T')[0];
+        releaseDateInput.value = today;
+    }
+
+    // Hiển thị cảnh báo nếu thời lượng không hợp lý
+    const durationInput = document.getElementById('duration');
+    if (durationInput) {
+        durationInput.addEventListener('blur', function() {
+            const duration = parseInt(this.value);
+            if (duration < 60) {
+                this.classList.add('is-invalid');
+                // Thêm thông báo lỗi
+                if (!this.nextElementSibling || !this.nextElementSibling.classList.contains('invalid-feedback')) {
+                    const errorDiv = document.createElement('div');
+                    errorDiv.className = 'invalid-feedback';
+                    errorDiv.textContent = 'Thời lượng phim nên từ 60 phút trở lên';
+                    this.parentNode.appendChild(errorDiv);
+                }
+            } else {
+                this.classList.remove('is-invalid');
+                // Xóa thông báo lỗi nếu có
+                const errorDiv = this.parentNode.querySelector('.invalid-feedback');
+                if (errorDiv) {
+                    errorDiv.remove();
+                }
+            }
+        });
+    }
+
+    // Thêm placeholder gợi ý cho các ô select
+    const statusSelect = document.getElementById('status');
+    const genreSelect = document.getElementById('genre');
+
+    if (statusSelect && !statusSelect.value) {
+        statusSelect.options[0].text = "-- Chọn trạng thái phim --";
+    }
+
+    if (genreSelect && !genreSelect.value) {
+        genreSelect.options[0].text = "-- Chọn thể loại phim --";
+    }
+});
+</script>
+{% endblock %}

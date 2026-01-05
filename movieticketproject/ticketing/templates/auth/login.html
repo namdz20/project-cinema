@@ -1,0 +1,1725 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Đăng nhập - MARDIAN CENTER{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <!-- Christmas Welcome Banner với hiệu ứng đặc biệt -->
+      <div classxmas-welcome-container">
+        <div class="xmas-welcome">
+          <div class="welcome-content">
+            <div class="welcome-icon">🎅</div>
+            <div class="welcome-text">MERRY CHRISTMAS</div>
+            <div class="welcome-subtext">Chào mừng Giáng sinh tại MARDIAN</div>
+          </div>
+          <div class="xmas-sparkles">
+            <span class="sparkle">✨</span>
+            <span class="sparkle">✨</span>
+            <span class="sparkle">✨</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card đăng nhập với hiệu ứng Giáng sinh -->
+      <div class="login-card">
+        <!-- Hiệu ứng quà tặng xung quanh card -->
+        <div class="xmas-decoration top-left">🎁</div>
+        <div class="xmas-decoration top-right">🔔</div>
+        <div class="xmas-decoration bottom-left">🌟</div>
+        <div class="xmas-decoration bottom-right">❄️</div>
+
+        <!-- Hiệu ứng đèn Giáng sinh trên card -->
+        <div class="xmas-lights-top">
+          <span class="light red"></span>
+          <span class="light green"></span>
+          <span class="light gold"></span>
+          <span class="light red"></span>
+          <span class="light green"></span>
+          <span class="light gold"></span>
+        </div>
+
+        <div class="login-header">
+          <div class="santa-hat">🎅</div>
+          <h2 class="login-title">ĐĂNG NHẬP</h2>
+          <p class="login-subtitle">Thưởng thức phim hay cùng ưu đãi đặc biệt <span class="xmas-icon">🎄</span></p>
+        </div>
+
+        <div class="login-body">
+          {% if messages %}
+          <div class="alert alert-xmas">
+            <div class="alert-icon">🎁</div>
+            <div class="alert-content">
+              {% for message in messages %}
+              <p class="mb-0">{{ message }}</p>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          {% if form.errors %}
+          <div class="alert alert-danger-xmas">
+            <div class="alert-icon">❌</div>
+            <div class="alert-content">
+              Tên đăng nhập hoặc mật khẩu không chính xác. Vui lòng thử lại.
+            </div>
+          </div>
+          {% endif %}
+
+          <form method="post" class="login-form">
+            {% csrf_token %}
+
+            <!-- Username field với hiệu ứng Giáng sinh -->
+            <div class="form-group mb-4">
+              <label for="username" class="form-label">
+                <i class="bi bi-person me-2"></i><span class="label-text">Tên đăng nhập</span>
+                <span class="snowflake-label">❄</span>
+              </label>
+              <div class="input-group xmas-input-group">
+                <div class="input-prepend">👤</div>
+                <input type="text" class="form-control" id="username" name="username"
+                       placeholder="Nhập tên đăng nhập của bạn" required
+                       value="{% if form.username.value %}{{ form.username.value }}{% endif %}">
+                <div class="input-append">
+                  <span class="input-snowflake">❅</span>
+                </div>
+              </div>
+              {% if form.username.errors %}
+                <div class="invalid-feedback d-block">
+                  <i class="bi bi-exclamation-circle me-1"></i>
+                  {% for error in form.username.errors %}
+                    {{ error }}
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Password field với hiệu ứng Giáng sinh -->
+            <div class="form-group mb-4">
+              <label for="password" class="form-label">
+                <i class="bi bi-lock me-2"></i><span class="label-text">Mật khẩu</span>
+                <span class="snowflake-label">❄</span>
+              </label>
+              <div class="input-group xmas-input-group">
+                <div class="input-prepend">🔒</div>
+                <input type="password" class="form-control" id="password" name="password"
+                       placeholder="Nhập mật khẩu của bạn" required>
+                <div class="input-append">
+                  <button type="button" class="btn btn-xmas-toggle toggle-password"
+                          data-target="password">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+              </div>
+              {% if form.password.errors %}
+                <div class="invalid-feedback d-block">
+                  <i class="bi bi-exclamation-circle me-1"></i>
+                  {% for error in form.password.errors %}
+                    {{ error }}
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Form options với theme Giáng sinh -->
+            <div class="form-options d-flex justify-content-between align-items-center mb-4">
+              <div class="form-check remember-me">
+                <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                <label class="form-check-label" for="remember">
+                  <span class="check-icon">✓</span>
+                  <i class="bi bi-snow me-1"></i>Ghi nhớ đăng nhập
+                </label>
+              </div>
+              <a href="#" class="forgot-password">
+                <i class="bi bi-question-circle me-1"></i>Quên mật khẩu?
+              </a>
+            </div>
+
+            <!-- Login button với hiệu ứng đặc biệt -->
+            <div class="form-group btn-group mb-4">
+              <button type="submit" class="btn btn-login w-100">
+                <span class="btn-icon">🎄</span>
+                <span class="btn-text">ĐĂNG NHẬP</span>
+                <span class="btn-sparkle">✨</span>
+              </button>
+            </div>
+
+            <!-- Divider với hiệu ứng Giáng sinh -->
+            <div class="login-divider mb-4">
+              <div class="divider-line"></div>
+              <span class="divider-text">Hoặc đăng nhập với</span>
+              <div class="divider-line"></div>
+            </div>
+
+            <!-- Social login buttons với màu Giáng sinh -->
+            <div class="social-login mb-4">
+              <button type="button" class="btn btn-social btn-google w-100">
+                <i class="bi bi-google me-2"></i>
+                <span>Google</span>
+                <span class="social-sparkle">❄</span>
+              </button>
+              <button type="button" class="btn btn-social btn-facebook w-100">
+                <i class="bi bi-facebook me-2"></i>
+                <span>Facebook</span>
+                <span class="social-sparkle">❄</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Footer với thông điệp Giáng sinh -->
+          <div class="login-footer">
+            <div class="footer-content">
+              <p class="text-center mb-2">
+                <i class="bi bi-snow me-1"></i>
+                Chưa có tài khoản?
+              </p>
+              <div class="footer-action">
+                <a href="{% url 'ticketing:register' %}" class="register-link">
+                  <span class="link-icon">🎁</span>
+                  <span class="link-text">Đăng ký ngay nhận quà Giáng sinh!</span>
+                  <span class="link-arrow">→</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Background Giáng sinh với nhiều hiệu ứng -->
+<div class="xmas-bg">
+  <!-- Tuyết rơi dày -->
+  <div class="snowflakes">
+    {% for i in "x"|ljust:"30" %}
+    <div class="snowflake">❄</div>
+    {% endfor %}
+    {% for i in "x"|ljust:"20" %}
+    <div class="snowflake">❅</div>
+    {% endfor %}
+    {% for i in "x"|ljust:"15" %}
+    <div class="snowflake">❆</div>
+    {% endfor %}
+  </div>
+
+  <!-- Cây thông Noel -->
+  <div class="christmas-tree">
+    <div class="tree">🎄</div>
+    <div class="tree-lights">
+      <span class="tree-light red"></span>
+      <span class="tree-light green"></span>
+      <span class="tree-light gold"></span>
+      <span class="tree-light blue"></span>
+    </div>
+    <div class="gifts">
+      <span class="gift">🎁</span>
+      <span class="gift">🎁</span>
+    </div>
+  </div>
+
+  <!-- Tuần lộc bay -->
+  <div class="reindeer">🦌</div>
+
+  <!-- Ông già Noel -->
+  <div class="santa">🎅</div>
+
+  <!-- Ngôi sao lấp lánh -->
+  <div class="stars">
+    <span class="star">🌟</span>
+    <span class="star">⭐</span>
+    <span class="star">🌟</span>
+  </div>
+
+  <!-- Hiệu ứng gradient Giáng sinh -->
+  <div class="xmas-gradient"></div>
+</div>
+
+<!-- Audio cho nhạc Giáng sinh (optional) -->
+<audio id="xmas-music" loop>
+  <source src="https://assets.mixkit.co/music/preview/mixkit-jingle-bells-311.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Nút bật/tắt nhạc -->
+<button class="music-toggle" id="music-toggle">
+  <i class="bi bi-music-note-beamed"></i>
+  <span>Nhạc Giáng sinh</span>
+</button>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* =========== BACKGROUND GIÁNG SINH =========== */
+.xmas-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  overflow: hidden;
+  background: linear-gradient(135deg,
+    #0d0d0d 0%,
+    #1a0f0f 25%,
+    #0d1a0d 50%,
+    #1a0f0f 75%,
+    #0d0d0d 100%);
+}
+
+/* Tuyết rơi với nhiều kích thước */
+.snowflakes {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.snowflake {
+  position: absolute;
+  color: white;
+  opacity: 0.8;
+  animation: snowFall linear infinite;
+  text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+}
+
+/* Tạo nhiều hiệu ứng tuyết khác nhau */
+.snowflake:nth-child(3n) {
+  font-size: 1.2rem;
+  animation-duration: 15s;
+  animation-delay: 0s;
+}
+
+.snowflake:nth-child(3n+1) {
+  font-size: 1.5rem;
+  animation-duration: 20s;
+  animation-delay: 2s;
+}
+
+.snowflake:nth-child(3n+2) {
+  font-size: 1rem;
+  animation-duration: 12s;
+  animation-delay: 1s;
+}
+
+@keyframes snowFall {
+  0% {
+    transform: translateY(-100px) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100vh) translateX(100px) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* Cây thông Noel */
+.christmas-tree {
+  position: absolute;
+  bottom: 50px;
+  right: 50px;
+  font-size: 4rem;
+  animation: treeSway 3s ease-in-out infinite;
+}
+
+.tree {
+  display: block;
+  filter: drop-shadow(0 0 10px rgba(46, 125, 50, 0.5));
+  animation: treeTwinkle 2s infinite alternate;
+}
+
+.tree-lights {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 15px;
+  margin-top: -10px;
+}
+
+.tree-light {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  animation: lightTwinkle 1.5s infinite alternate;
+}
+
+.tree-light.red { background: #ff0000; animation-delay: 0s; }
+.tree-light.green { background: #00ff00; animation-delay: 0.3s; }
+.tree-light.gold { background: #ffd700; animation-delay: 0.6s; }
+.tree-light.blue { background: #00bfff; animation-delay: 0.9s; }
+
+.gifts {
+  position: absolute;
+  bottom: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 20px;
+}
+
+.gift {
+  font-size: 1.5rem;
+  animation: giftBounce 2s ease-in-out infinite;
+}
+
+.gift:nth-child(2) {
+  animation-delay: 1s;
+}
+
+/* Tuần lộc bay */
+.reindeer {
+  position: absolute;
+  bottom: 100px;
+  left: 50px;
+  font-size: 3rem;
+  animation: reindeerFly 25s linear infinite;
+}
+
+/* Ông già Noel */
+.santa {
+  position: absolute;
+  top: 100px;
+  left: 50px;
+  font-size: 3rem;
+  animation: santaWave 4s ease-in-out infinite;
+}
+
+/* Ngôi sao lấp lánh */
+.stars {
+  position: absolute;
+  top: 30%;
+  left: 30%;
+}
+
+.star {
+  position: absolute;
+  font-size: 2rem;
+  opacity: 0.7;
+  animation: starTwinkle 3s infinite alternate;
+}
+
+.star:nth-child(1) {
+  top: 0;
+  left: 0;
+  animation-delay: 0s;
+}
+
+.star:nth-child(2) {
+  top: 50px;
+  left: 100px;
+  animation-delay: 1s;
+}
+
+.star:nth-child(3) {
+  top: -50px;
+  left: 200px;
+  animation-delay: 2s;
+}
+
+/* Gradient nền */
+.xmas-gradient {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(
+    circle at 30% 20%,
+    rgba(211, 47, 47, 0.1) 0%,
+    transparent 40%
+  ),
+  radial-gradient(
+    circle at 70% 80%,
+    rgba(46, 125, 50, 0.1) 0%,
+    transparent 40%
+  );
+}
+
+/* =========== BANNER CHÀO MỪNG =========== */
+.xmas-welcome-container {
+  position: relative;
+  margin-bottom: 50px;
+  z-index: 100;
+  height: 80px;
+}
+
+.xmas-welcome {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg,
+    #d32f2f 0%,
+    #b71c1c 25%,
+    #c62828 50%,
+    #b71c1c 75%,
+    #d32f2f 100%);
+  padding: 15px 40px;
+  border-radius: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  z-index: 1000;
+  box-shadow:
+    0 10px 30px rgba(211, 47, 47, 0.4),
+    0 0 50px rgba(211, 47, 47, 0.2);
+  animation: welcomeGlow 2s infinite alternate;
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+
+.xmas-welcome::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    45deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.1) 50%,
+    transparent 70%
+  );
+  animation: welcomeShimmer 3s infinite linear;
+}
+
+.welcome-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.welcome-icon {
+  font-size: 2rem;
+  animation: iconBounce 1.5s ease-in-out infinite;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+.welcome-text {
+  color: #ffd700;
+  font-weight: 800;
+  font-size: 1.2rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 10px #ffd700,
+    0 0 20px rgba(255, 215, 0, 0.5);
+}
+
+.welcome-subtext {
+  color: white;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.xmas-sparkles {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sparkle {
+  position: absolute;
+  font-size: 1rem;
+  animation: sparkleFloat 2s infinite linear;
+}
+
+.sparkle:nth-child(1) {
+  top: 10px;
+  left: 20px;
+  animation-delay: 0s;
+}
+
+.sparkle:nth-child(2) {
+  top: 30px;
+  right: 30px;
+  animation-delay: 0.5s;
+}
+
+.sparkle:nth-child(3) {
+  bottom: 20px;
+  left: 40px;
+  animation-delay: 1s;
+}
+
+/* =========== LOGIN CARD =========== */
+.login-card {
+  background: linear-gradient(145deg,
+    rgba(20, 20, 20, 0.95) 0%,
+    rgba(10, 10, 10, 0.98) 100%);
+  border: 2px solid rgba(211, 47, 47, 0.4);
+  border-radius: 20px;
+  box-shadow:
+    0 25px 50px rgba(0, 0, 0, 0.9),
+    0 0 150px rgba(211, 47, 47, 0.15),
+    inset 0 0 50px rgba(0, 0, 0, 0.5);
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  transform-style: preserve-3d;
+  perspective: 1000px;
+}
+
+.login-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg,
+    #d32f2f, #ffd700, #2e7d32, #d32f2f);
+  background-size: 300% 100%;
+  animation: cardShimmer 3s infinite linear;
+  z-index: 2;
+}
+
+/* Hiệu ứng trang trí xung quanh card */
+.xmas-decoration {
+  position: absolute;
+  font-size: 1.8rem;
+  opacity: 0.7;
+  animation: decorationFloat 4s ease-in-out infinite;
+  filter: drop-shadow(0 0 5px currentColor);
+  z-index: 1;
+}
+
+.top-left {
+  top: -15px;
+  left: -15px;
+  animation-delay: 0s;
+}
+
+.top-right {
+  top: -15px;
+  right: -15px;
+  animation-delay: 1s;
+}
+
+.bottom-left {
+  bottom: -15px;
+  left: -15px;
+  animation-delay: 2s;
+}
+
+.bottom-right {
+  bottom: -15px;
+  right: -15px;
+  animation-delay: 3s;
+}
+
+/* Đèn Giáng sinh trên card */
+.xmas-lights-top {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 2;
+}
+
+.light {
+  width: 12px;
+  height: 6px;
+  border-radius: 3px;
+  animation: lightTwinkle 1s infinite alternate;
+}
+
+.light.red { background: #ff0000; animation-delay: 0s; }
+.light.green { background: #00ff00; animation-delay: 0.2s; }
+.light.gold { background: #ffd700; animation-delay: 0.4s; }
+
+/* =========== HEADER CARD =========== */
+.login-header {
+  text-align: center;
+  padding: 2.5rem 2.5rem 1rem;
+  position: relative;
+}
+
+.santa-hat {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2.5rem;
+  animation: hatBounce 2s ease-in-out infinite;
+  filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.3));
+  z-index: 1;
+}
+
+.login-title {
+  color: #ffd700;
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  text-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.5),
+    0 0 10px rgba(255, 215, 0, 0.3);
+  position: relative;
+  z-index: 2;
+}
+
+.login-subtitle {
+  color: #9e9e9e;
+  font-size: 1rem;
+  margin: 0;
+  font-weight: 500;
+}
+
+.xmas-icon {
+  animation: iconSpin 3s linear infinite;
+  display: inline-block;
+}
+
+/* =========== FORM ELEMENTS =========== */
+.login-body {
+  padding: 0 2.5rem 2.5rem;
+}
+
+/* Alerts với theme Giáng sinh */
+.alert-xmas {
+  background: linear-gradient(135deg,
+    rgba(211, 47, 47, 0.15) 0%,
+    rgba(255, 215, 0, 0.1) 100%);
+  border: 1px solid rgba(211, 47, 47, 0.3);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  animation: alertPulse 2s infinite alternate;
+}
+
+.alert-danger-xmas {
+  background: linear-gradient(135deg,
+    rgba(211, 47, 47, 0.2) 0%,
+    rgba(183, 28, 28, 0.15) 100%);
+  border: 1px solid rgba(211, 47, 47, 0.4);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.alert-icon {
+  font-size: 1.5rem;
+  animation: iconFloat 2s ease-in-out infinite;
+}
+
+.alert-content {
+  flex: 1;
+  color: white;
+  font-weight: 500;
+}
+
+/* Form labels */
+.form-label {
+  color: #ffd700;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  font-size: 0.95rem;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.label-text {
+  margin-right: 5px;
+}
+
+.snowflake-label {
+  font-size: 0.8rem;
+  animation: snowflakeSpin 3s linear infinite;
+  margin-left: 5px;
+}
+
+/* Input groups */
+.xmas-input-group {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.xmas-input-group:focus-within {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: #ffd700;
+  box-shadow:
+    0 0 15px rgba(255, 215, 0, 0.3),
+    inset 0 0 10px rgba(255, 255, 255, 0.05);
+}
+
+.input-prepend, .input-append {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 15px;
+  background: rgba(211, 47, 47, 0.2);
+  color: #ffd700;
+  font-size: 1.1rem;
+  min-width: 50px;
+}
+
+.input-prepend {
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.input-append {
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.input-snowflake {
+  animation: snowflakeFloat 2s ease-in-out infinite;
+}
+
+.form-control {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: white;
+  padding: 0.875rem 1rem;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+}
+
+.form-control:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.form-control::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* Toggle password button */
+.btn-xmas-toggle {
+  background: transparent;
+  border: none;
+  color: #ffd700;
+  padding: 0;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+}
+
+.btn-xmas-toggle:hover {
+  background: rgba(255, 215, 0, 0.1);
+  transform: scale(1.1);
+}
+
+/* Form options */
+.remember-me {
+  position: relative;
+}
+
+.form-check-input {
+  width: 20px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(255, 215, 0, 0.5);
+  border-radius: 4px;
+  cursor: pointer;
+  position: relative;
+}
+
+.form-check-input:checked {
+  background: #ffd700;
+  border-color: #ffd700;
+}
+
+.check-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #1a1a1a;
+  font-size: 0.8rem;
+  font-weight: bold;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.form-check-input:checked + .check-icon {
+  opacity: 1;
+}
+
+.form-check-label {
+  color: #9e9e9e;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.forgot-password {
+  color: #ffd700;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.forgot-password:hover {
+  color: white;
+  text-decoration: underline;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+/* =========== LOGIN BUTTON =========== */
+.btn-login {
+  background: linear-gradient(135deg,
+    #d32f2f 0%,
+    #b71c1c 50%,
+    #d32f2f 100%);
+  border: none;
+  color: white;
+  padding: 1.125rem 2rem;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.btn-login:hover {
+  background: linear-gradient(135deg,
+    #b71c1c 0%,
+    #d32f2f 50%,
+    #b71c1c 100%);
+  transform: translateY(-3px);
+  box-shadow:
+    0 10px 25px rgba(211, 47, 47, 0.5),
+    0 0 30px rgba(255, 215, 0, 0.3);
+}
+
+.btn-login:active {
+  transform: translateY(-1px);
+}
+
+.btn-icon {
+  font-size: 1.3rem;
+  animation: btnIconFloat 2s ease-in-out infinite;
+}
+
+.btn-text {
+  position: relative;
+  z-index: 2;
+}
+
+.btn-sparkle {
+  position: absolute;
+  font-size: 1rem;
+  opacity: 0;
+  animation: btnSparkle 1.5s infinite;
+}
+
+.btn-sparkle:nth-child(1) { top: 10px; left: 20px; animation-delay: 0s; }
+.btn-sparkle:nth-child(2) { top: 30px; right: 30px; animation-delay: 0.5s; }
+
+.btn-login:hover .btn-sparkle {
+  opacity: 1;
+}
+
+/* =========== DIVIDER =========== */
+.login-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+}
+
+.divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent,
+    rgba(255, 215, 0, 0.5),
+    transparent);
+}
+
+.divider-text {
+  color: #9e9e9e;
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* =========== SOCIAL BUTTONS =========== */
+.social-login {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.btn-social {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: white;
+  padding: 0.875rem 1rem;
+  border-radius: 10px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-social:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.btn-google:hover {
+  background: linear-gradient(135deg, #db4437, #ff6b6b);
+  border-color: #db4437;
+}
+
+.btn-facebook:hover {
+  background: linear-gradient(135deg, #3b5998, #5d7cc0);
+  border-color: #3b5998;
+}
+
+.social-sparkle {
+  position: absolute;
+  font-size: 0.8rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.btn-social:hover .social-sparkle {
+  opacity: 1;
+  animation: socialSparkle 1s infinite;
+}
+
+/* =========== FOOTER =========== */
+.login-footer {
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.footer-content {
+  text-align: center;
+}
+
+.register-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffd700 !important;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 10px 20px;
+  border-radius: 25px;
+  background: rgba(211, 47, 47, 0.1);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+.register-link:hover {
+  background: rgba(211, 47, 47, 0.2);
+  color: white !important;
+  text-decoration: none;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(211, 47, 47, 0.3);
+}
+
+.link-icon {
+  font-size: 1.2rem;
+  animation: giftShake 1s ease-in-out infinite;
+}
+
+.link-arrow {
+  transition: transform 0.3s ease;
+}
+
+.register-link:hover .link-arrow {
+  transform: translateX(5px);
+}
+
+/* =========== MUSIC TOGGLE =========== */
+.music-toggle {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: linear-gradient(135deg, #d32f2f, #ffd700);
+  border: none;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 25px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  z-index: 1000;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+.music-toggle:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(211, 47, 47, 0.4);
+}
+
+.music-toggle i {
+  font-size: 1.1rem;
+}
+
+/* =========== ANIMATIONS =========== */
+@keyframes welcomeGlow {
+  0%, 100% {
+    box-shadow:
+      0 10px 30px rgba(211, 47, 47, 0.4),
+      0 0 50px rgba(211, 47, 47, 0.2);
+  }
+  50% {
+    box-shadow:
+      0 10px 40px rgba(211, 47, 47, 0.6),
+      0 0 80px rgba(255, 215, 0, 0.3);
+  }
+}
+
+@keyframes welcomeShimmer {
+  0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+  100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+}
+
+@keyframes iconBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes sparkleFloat {
+  0%, 100% { opacity: 0; transform: translateY(0) rotate(0deg); }
+  50% { opacity: 1; transform: translateY(-20px) rotate(180deg); }
+}
+
+@keyframes cardShimmer {
+  0% { background-position: -100% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes decorationFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(10deg); }
+}
+
+@keyframes lightTwinkle {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+@keyframes treeSway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+@keyframes treeTwinkle {
+  0%, 100% { filter: drop-shadow(0 0 10px rgba(46, 125, 50, 0.5)); }
+  50% { filter: drop-shadow(0 0 20px rgba(46, 125, 50, 0.8)); }
+}
+
+@keyframes giftBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes reindeerFly {
+  0% {
+    transform: translateX(-100px) rotateY(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(calc(100vw + 100px)) rotateY(180deg);
+    opacity: 0;
+  }
+}
+
+@keyframes santaWave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-10deg); }
+  75% { transform: rotate(10deg); }
+}
+
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+@keyframes hatBounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-10px); }
+}
+
+@keyframes iconSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes alertPulse {
+  0%, 100% { box-shadow: 0 0 0 rgba(211, 47, 47, 0); }
+  50% { box-shadow: 0 0 20px rgba(211, 47, 47, 0.3); }
+}
+
+@keyframes iconFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes snowflakeSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes snowflakeFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes btnIconFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes btnSparkle {
+  0%, 100% { opacity: 0; transform: scale(0.5); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes socialSparkle {
+  0%, 100% { opacity: 0; transform: scale(0.5) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1) rotate(180deg); }
+}
+
+@keyframes giftShake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-10deg); }
+  75% { transform: rotate(10deg); }
+}
+
+/* =========== RESPONSIVE =========== */
+@media (max-width: 768px) {
+  .xmas-welcome {
+    padding: 12px 30px;
+    max-width: 90%;
+  }
+
+  .welcome-text {
+    font-size: 1rem;
+  }
+
+  .welcome-subtext {
+    font-size: 0.8rem;
+  }
+
+  .social-login {
+    grid-template-columns: 1fr;
+  }
+
+  .christmas-tree {
+    font-size: 3rem;
+    right: 20px;
+    bottom: 20px;
+  }
+
+  .reindeer, .santa {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .xmas-welcome {
+    padding: 10px 20px;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .welcome-icon {
+    display: block;
+  }
+
+  .login-header {
+    padding: 2rem 1.5rem 1rem;
+  }
+
+  .login-body {
+    padding: 0 1.5rem 1.5rem;
+  }
+
+  .xmas-decoration {
+    display: none;
+  }
+
+  .music-toggle {
+    bottom: 10px;
+    right: 10px;
+    padding: 8px 15px;
+    font-size: 0.8rem;
+  }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // 1. Hiệu ứng tuyết rơi động
+  const snowflakesContainer = document.querySelector('.snowflakes');
+  const snowflakeTypes = ['❄', '❅', '❆', '*', '.'];
+
+  // Tạo thêm nhiều bông tuyết
+  for (let i = 0; i < 50; i++) {
+    const snowflake = document.createElement('div');
+    snowflake.className = 'snowflake';
+    snowflake.textContent = snowflakeTypes[Math.floor(Math.random() * snowflakeTypes.length)];
+
+    // Random properties
+    const size = 0.8 + Math.random() * 2;
+    const startLeft = Math.random() * 100;
+    const duration = 10 + Math.random() * 20;
+    const delay = Math.random() * 5;
+    const opacity = 0.3 + Math.random() * 0.7;
+
+    snowflake.style.fontSize = `${size}rem`;
+    snowflake.style.left = `${startLeft}%`;
+    snowflake.style.animationDuration = `${duration}s`;
+    snowflake.style.animationDelay = `${delay}s`;
+    snowflake.style.opacity = opacity;
+
+    snowflakesContainer.appendChild(snowflake);
+  }
+
+  // 2. Toggle password visibility
+  const toggleButtons = document.querySelectorAll('.toggle-password');
+  toggleButtons.forEach(button => {
+    button.addEventListener('click', function() {
+      const targetId = this.getAttribute('data-target');
+      const passwordInput = document.getElementById(targetId);
+      const icon = this.querySelector('i');
+
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+
+        // Hiệu ứng Giáng sinh khi hiện mật khẩu
+        createSnowEffect(this);
+      } else {
+        passwordInput.type = 'password';
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+
+        // Hiệu ứng Giáng sinh khi ẩn mật khẩu
+        createSparkleEffect(this);
+      }
+    });
+  });
+
+  // 3. Tạo hiệu ứng tuyết
+  function createSnowEffect(element) {
+    const rect = element.getBoundingClientRect();
+    for (let i = 0; i < 5; i++) {
+      const snow = document.createElement('div');
+      snow.className = 'temp-snowflake';
+      snow.textContent = '❄';
+      snow.style.position = 'fixed';
+      snow.style.left = (rect.left + Math.random() * rect.width) + 'px';
+      snow.style.top = (rect.top - 10) + 'px';
+      snow.style.fontSize = (0.8 + Math.random() * 1.2) + 'rem';
+      snow.style.zIndex = '1000';
+      snow.style.opacity = '0.8';
+      snow.style.animation = 'snowEffect 1s ease-out forwards';
+      document.body.appendChild(snow);
+
+      setTimeout(() => snow.remove(), 1000);
+    }
+  }
+
+  // 4. Tạo hiệu ứng lấp lánh
+  function createSparkleEffect(element) {
+    const rect = element.getBoundingClientRect();
+    for (let i = 0; i < 3; i++) {
+      const sparkle = document.createElement('div');
+      sparkle.className = 'temp-sparkle';
+      sparkle.textContent = '✨';
+      sparkle.style.position = 'fixed';
+      sparkle.style.left = (rect.left + Math.random() * rect.width) + 'px';
+      sparkle.style.top = (rect.top + Math.random() * rect.height) + 'px';
+      sparkle.style.fontSize = '1.2rem';
+      sparkle.style.zIndex = '1000';
+      sparkle.style.animation = 'sparkleEffect 0.8s ease-out forwards';
+      document.body.appendChild(sparkle);
+
+      setTimeout(() => sparkle.remove(), 800);
+    }
+  }
+
+  // 5. Form validation với hiệu ứng Giáng sinh
+  const form = document.querySelector('.login-form');
+  form.addEventListener('submit', function(e) {
+    const submitBtn = this.querySelector('.btn-login');
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value.trim();
+
+    if (!username || !password) {
+      e.preventDefault();
+
+      // Hiệu ứng lắc Giáng sinh
+      if (!username) {
+        const usernameInput = document.getElementById('username');
+        usernameInput.style.animation = 'xmasError 0.5s ease-in-out';
+        createChristmasErrorEffect(usernameInput, '🎅');
+      }
+      if (!password) {
+        const passwordInput = document.getElementById('password');
+        passwordInput.style.animation = 'xmasError 0.5s ease-in-out';
+        createChristmasErrorEffect(passwordInput, '🔒');
+      }
+
+      setTimeout(() => {
+        document.querySelectorAll('.form-control').forEach(el => {
+          el.style.animation = '';
+        });
+      }, 500);
+    } else {
+      // Christmas loading state
+      submitBtn.disabled = true;
+      const originalHTML = submitBtn.innerHTML;
+      submitBtn.innerHTML = `
+        <span class="btn-icon">⏳</span>
+        <span class="btn-text">ĐANG ĐĂNG NHẬP...</span>
+        <span class="btn-sparkle">✨</span>
+      `;
+
+      // Tạo hiệu ứng tuyết rơi khi đang đăng nhập
+      createLoginSnowEffect();
+    }
+  });
+
+  // 6. Hiệu ứng lỗi Giáng sinh
+  function createChristmasErrorEffect(element, icon) {
+    const rect = element.getBoundingClientRect();
+    const errorEffect = document.createElement('div');
+    errorEffect.className = 'xmas-error-effect';
+    errorEffect.textContent = icon;
+    errorEffect.style.position = 'fixed';
+    errorEffect.style.left = (rect.right + 10) + 'px';
+    errorEffect.style.top = (rect.top + rect.height / 2) + 'px';
+    errorEffect.style.fontSize = '1.5rem';
+    errorEffect.style.animation = 'errorFloat 1s ease-out forwards';
+    document.body.appendChild(errorEffect);
+
+    setTimeout(() => errorEffect.remove(), 1000);
+  }
+
+  // 7. Hiệu ứng tuyết khi đăng nhập
+  function createLoginSnowEffect() {
+    const snowContainer = document.createElement('div');
+    snowContainer.className = 'login-snow-container';
+    snowContainer.style.position = 'fixed';
+    snowContainer.style.top = '0';
+    snowContainer.style.left = '0';
+    snowContainer.style.width = '100%';
+    snowContainer.style.height = '100%';
+    snowContainer.style.pointerEvents = 'none';
+    snowContainer.style.zIndex = '9999';
+    document.body.appendChild(snowContainer);
+
+    for (let i = 0; i < 30; i++) {
+      const snow = document.createElement('div');
+      snow.className = 'login-snow';
+      snow.textContent = ['❄', '❅', '❆'][Math.floor(Math.random() * 3)];
+      snow.style.position = 'fixed';
+      snow.style.left = (Math.random() * 100) + '%';
+      snow.style.top = '-20px';
+      snow.style.fontSize = (1 + Math.random() * 2) + 'rem';
+      snow.style.opacity = '0.7';
+      snow.style.animation = `loginSnowFall ${2 + Math.random() * 3}s linear forwards`;
+      snowContainer.appendChild(snow);
+
+      setTimeout(() => snow.remove(), 3000);
+    }
+
+    setTimeout(() => snowContainer.remove(), 3000);
+  }
+
+  // 8. Nút nhạc Giáng sinh
+  const musicToggle = document.getElementById('music-toggle');
+  const xmasMusic = document.getElementById('xmas-music');
+  let isPlaying = false;
+
+  if (musicToggle && xmasMusic) {
+    musicToggle.addEventListener('click', function() {
+      if (!isPlaying) {
+        xmasMusic.play().then(() => {
+          isPlaying = true;
+          this.innerHTML = '<i class="bi bi-pause-circle"></i><span>Dừng nhạc</span>';
+          this.style.background = 'linear-gradient(135deg, #2e7d32, #ffd700)';
+
+          // Hiệu ứng khi bật nhạc
+          createMusicEffect();
+        }).catch(err => {
+          console.log('Nhạc không thể phát tự động:', err);
+          alert('Nhấn OK để bật nhạc Giáng sinh! 🎄🎵');
+          xmasMusic.play();
+          isPlaying = true;
+          musicToggle.innerHTML = '<i class="bi bi-pause-circle"></i><span>Dừng nhạc</span>';
+          musicToggle.style.background = 'linear-gradient(135deg, #2e7d32, #ffd700)';
+        });
+      } else {
+        xmasMusic.pause();
+        isPlaying = false;
+        this.innerHTML = '<i class="bi bi-music-note-beamed"></i><span>Nhạc Giáng sinh</span>';
+        this.style.background = 'linear-gradient(135deg, #d32f2f, #ffd700)';
+      }
+    });
+  }
+
+  // 9. Hiệu ứng khi bật nhạc
+  function createMusicEffect() {
+    const notes = ['♪', '♫', '♬', '🎵', '🎶'];
+    for (let i = 0; i < 10; i++) {
+      const note = document.createElement('div');
+      note.className = 'music-note';
+      note.textContent = notes[Math.floor(Math.random() * notes.length)];
+      note.style.position = 'fixed';
+      note.style.left = (Math.random() * 100) + '%';
+      note.style.top = '100%';
+      note.style.fontSize = (1.5 + Math.random() * 2) + 'rem';
+      note.style.color = ['#ff0000', '#00ff00', '#ffd700', '#00bfff'][Math.floor(Math.random() * 4)];
+      note.style.animation = `musicNoteFloat ${3 + Math.random() * 2}s ease-out forwards`;
+      note.style.zIndex = '9998';
+      document.body.appendChild(note);
+
+      setTimeout(() => note.remove(), 5000);
+    }
+  }
+
+  // 10. Hiệu ứng khi hover các nút
+  const socialButtons = document.querySelectorAll('.btn-social');
+  socialButtons.forEach(button => {
+    button.addEventListener('mouseenter', function() {
+      createHoverSparkle(this);
+    });
+  });
+
+  const loginButton = document.querySelector('.btn-login');
+  if (loginButton) {
+    loginButton.addEventListener('mouseenter', function() {
+      createButtonSparkle(this);
+    });
+  }
+
+  function createHoverSparkle(element) {
+    const rect = element.getBoundingClientRect();
+    for (let i = 0; i < 3; i++) {
+      const sparkle = document.createElement('div');
+      sparkle.className = 'hover-sparkle';
+      sparkle.textContent = '✨';
+      sparkle.style.position = 'absolute';
+      sparkle.style.left = (Math.random() * 100) + '%';
+      sparkle.style.top = (Math.random() * 100) + '%';
+      sparkle.style.fontSize = '0.8rem';
+      sparkle.style.animation = 'hoverSparkle 1s ease-out forwards';
+      element.appendChild(sparkle);
+
+      setTimeout(() => sparkle.remove(), 1000);
+    }
+  }
+
+  function createButtonSparkle(element) {
+    for (let i = 0; i < 5; i++) {
+      const sparkle = document.createElement('span');
+      sparkle.className = 'btn-sparkle';
+      sparkle.textContent = '✨';
+      sparkle.style.position = 'absolute';
+      sparkle.style.left = (Math.random() * 100) + '%';
+      sparkle.style.top = (Math.random() * 100) + '%';
+      sparkle.style.fontSize = (0.8 + Math.random() * 0.4) + 'rem';
+      element.appendChild(sparkle);
+
+      setTimeout(() => sparkle.remove(), 1500);
+    }
+  }
+
+  // 11. Remove error state when user starts typing
+  const allInputs = document.querySelectorAll('input');
+  allInputs.forEach(input => {
+    input.addEventListener('input', function() {
+      this.classList.remove('is-invalid');
+      this.style.animation = '';
+    });
+  });
+});
+
+// Thêm CSS động
+const xmasDynamicStyle = document.createElement('style');
+xmasDynamicStyle.textContent = `
+  @keyframes snowEffect {
+    0% {
+      transform: translateY(0) rotate(0deg);
+      opacity: 0.8;
+    }
+    100% {
+      transform: translateY(100px) rotate(360deg);
+      opacity: 0;
+    }
+  }
+
+  @keyframes sparkleEffect {
+    0% {
+      transform: scale(0.5) rotate(0deg);
+      opacity: 0;
+    }
+    50% {
+      transform: scale(1.2) rotate(180deg);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(0.5) rotate(360deg);
+      opacity: 0;
+    }
+  }
+
+  @keyframes xmasError {
+    0%, 100% {
+      transform: translateX(0);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    25% {
+      transform: translateX(-5px);
+      border-color: #ff0000;
+    }
+    75% {
+      transform: translateX(5px);
+      border-color: #ffd700;
+    }
+  }
+
+  @keyframes errorFloat {
+    0% {
+      transform: translateY(0) scale(0.5);
+      opacity: 0;
+    }
+    50% {
+      transform: translateY(-20px) scale(1.2);
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(-40px) scale(0.5);
+      opacity: 0;
+    }
+  }
+
+  @keyframes loginSnowFall {
+    0% {
+      transform: translateY(0) rotate(0deg);
+      opacity: 0.7;
+    }
+    100% {
+      transform: translateY(100vh) rotate(360deg);
+      opacity: 0;
+    }
+  }
+
+  @keyframes musicNoteFloat {
+    0% {
+      transform: translateY(0) rotate(0deg);
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(-100vh) rotate(360deg);
+      opacity: 0;
+    }
+  }
+
+  @keyframes hoverSparkle {
+    0% {
+      transform: scale(0) rotate(0deg);
+      opacity: 0;
+    }
+    50% {
+      transform: scale(1) rotate(180deg);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(0) rotate(360deg);
+      opacity: 0;
+    }
+  }
+
+  .temp-snowflake, .temp-sparkle, .xmas-error-effect,
+  .music-note, .login-snow, .hover-sparkle {
+    pointer-events: none;
+  }
+
+  .login-snow-container {
+    pointer-events: none;
+  }
+`;
+document.head.appendChild(xmasDynamicStyle);
+</script>
+{% endblock %}

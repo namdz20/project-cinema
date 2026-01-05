@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Hồ sơ cá nhân - MovieTicket{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <!-- Profile Card -->
+            <div class="card profile-card-modern animate__animated animate__fadeInUp">
+                <div class="card-header bg-gradient-red text-white text-center py-4">
+                    <i class="bi bi-person-circle d-block mb-2 profile-avatar-icon"></i>
+                    <h4 class="card-title fw-bold fs-3 mb-0">Hồ sơ cá nhân</h4>
+                    <p class="mb-0 text-white-75">Quản lý thông tin tài khoản của bạn</p>
+                </div>
+
+                <div class="card-body px-5 py-5">
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <!-- Họ section -->
+<div class="mb-4">
+    <label for="id_first_name" class="form-label d-flex align-items-center fw-bold text-gray-700 mb-2">
+        <i class="bi bi-person me-2 field-icon"></i> Họ
+    </label>
+    <input type="text" name="first_name" id="id_first_name"
+           value="{{ form.first_name.value|default_if_none:'' }}"
+           class="form-control form-control-modern px-3 py-2"
+           placeholder="Nhập họ">
+    {% if form.first_name.errors %}
+        <div class="text-danger small mt-1">{{ form.first_name.errors.0 }}</div>
+    {% endif %}
+</div>
+
+<!-- Tên section -->
+<div class="mb-4">
+    <label for="id_last_name" class="form-label d-flex align-items-center fw-bold text-gray-700 mb-2">
+        <i class="bi bi-person me-2 field-icon"></i> Tên
+    </label>
+    <input type="text" name="last_name" id="id_last_name"
+           value="{{ form.last_name.value|default_if_none:'' }}"
+           class="form-control form-control-modern px-3 py-2"
+           placeholder="Nhập tên">
+    {% if form.last_name.errors %}
+        <div class="text-danger small mt-1">{{ form.last_name.errors.0 }}</div>
+    {% endif %}
+</div>
+
+                        <!-- Email (readonly) -->
+                        <div class="mb-4">
+                            <label class="form-label d-flex align-items-center fw-bold text-gray-700 mb-2">
+                                <i class="bi bi-envelope me-2 field-icon"></i> Email
+                            </label>
+                            <div class="form-control form-control-modern bg-light-gray border-0 py-2 px-3 d-flex align-items-center">
+                                <span class="text-gray-600 fw-medium">{{ form.instance.email }}</span>
+                            </div>
+                            <small class="text-gray-500 mt-2 d-block text-center">Email của bạn không thể thay đổi</small>
+                        </div>
+
+                        <!-- Submit button -->
+                        <div class="text-center mt-5">
+                            <button type="submit" class="btn btn-update-profile px-5 py-3 fw-bold animate__animated animate__pulse animate__infinite">
+                                <i class="bi bi-arrow-repeat me-2"></i> Cập nhật hồ sơ
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background-color: #f5f7fa; /* Nền rất nhẹ, hơi xanh xám */
+        font-family: 'Poppins', sans-serif; /* Một font hiện đại, rõ ràng */
+        color: #333; /* Màu chữ mặc định */
+    }
+
+    /* Card tổng thể */
+    .profile-card-modern {
+        border-radius: 25px; /* Bo góc cực kỳ mềm mại */
+        overflow: hidden;
+        background-color: #ffffff;
+        box-shadow: 0 15px 45px rgba(0, 0, 0, 0.1); /* Đổ bóng sâu nhưng mờ */
+        border: none;
+    }
+
+    /* Header của Card */
+    .profile-card-modern .card-header {
+        background: linear-gradient(135deg, #ef5350 0%, #d32f2f 100%); /* Gradient đỏ ấm áp hơn */
+        padding-top: 3.5rem !important; /* Tăng padding trên để icon có không gian */
+        padding-bottom: 2.5rem !important; /* Tăng padding dưới */
+        border-bottom-left-radius: 20px; /* Bo góc riêng cho header */
+        border-bottom-right-radius: 20px;
+        position: relative; /* Cho phép các phần tử con dùng absolute */
+    }
+
+    .profile-avatar-icon {
+        font-size: 5rem; /* Icon avatar lớn hơn */
+        color: rgba(255, 255, 255, 0.9); /* Màu trắng hơi trong suốt */
+        text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .profile-card-modern .card-title {
+        letter-spacing: 0.8px; /* Tăng khoảng cách chữ rõ hơn */
+        font-size: 2.2rem !important; /* Tiêu đề lớn hơn */
+        margin-top: 0.5rem !important;
+    }
+    .text-white-75 {
+        color: rgba(255, 255, 255, 0.75) !important;
+        font-size: 0.95rem;
+    }
+
+    /* Body của Card */
+    .profile-card-modern .card-body {
+        padding: 3rem 3.5rem !important; /* Tăng padding tổng thể */
+    }
+
+    /* Label và Icon trường input */
+    .form-label {
+        font-size: 1.05rem;
+        color: #4a4a4a !important; /* Xám đậm hơn */
+        font-weight: 600; /* Đậm hơn */
+    }
+    .field-icon {
+        color: #ef5350; /* Màu đỏ ấm áp cho icon */
+        font-size: 1.35rem; /* Kích thước icon to hơn */
+    }
+    .text-gray-700 { /* Custom class cho màu xám đậm */
+        color: #4a4a4a !important;
+    }
+    .text-gray-600 { /* Custom class cho màu xám trung bình */
+        color: #6a6a6a !important;
+    }
+    .text-gray-500 { /* Custom class cho màu xám nhạt */
+        color: #888888 !important;
+    }
+
+    /* Input fields */
+    .profile-card-modern .form-control {
+        border: 1px solid #e0e0e0;
+        background-color: #fdfdfd;
+        padding: 0.9rem 1.4rem; /* Padding lớn hơn */
+        border-radius: 12px; /* Bo góc nhiều hơn cho input */
+        font-size: 1.1rem; /* Kích thước chữ to hơn */
+        color: #333;
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); /* Transition mượt mà hơn */
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05); /* Shadow nhẹ nhàng cho input */
+    }
+
+    .profile-card-modern .form-control:focus {
+        border-color: #ef5350; /* Đỏ ấm khi focus */
+        box-shadow: 0 0 0 0.3rem rgba(239, 83, 80, 0.2); /* Shadow focus tinh tế */
+        background-color: #ffffff;
+    }
+
+    .form-control-modern { /* Cho trường email readonly */
+        border-color: #f0f0f0 !important;
+        background-color: #f7f7f7 !important;
+        color: #6a6a6a !important;
+        box-shadow: none !important;
+        cursor: default;
+    }
+    .form-control-modern span {
+        font-weight: 500;
+    }
+
+    /* Nút Cập nhật */
+    .btn-update-profile {
+        background-color: #ef5350; /* Màu đỏ ấm áp */
+        border-color: #ef5350;
+        border-radius: 15px; /* Bo góc cực kỳ mềm mại */
+        font-size: 1.25rem; /* Kích thước chữ lớn hơn */
+        padding: 1rem 3.5rem; /* Padding lớn hơn nhiều */
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); /* Transition mượt mà hơn */
+        box-shadow: 0 8px 25px rgba(239, 83, 80, 0.3); /* Đổ bóng mạnh mẽ hơn */
+    }
+
+    .btn-update-profile:hover {
+        background-color: #d32f2f; /* Đỏ đậm hơn khi hover */
+        border-color: #d32f2f;
+        transform: translateY(-5px); /* Hiệu ứng nhấc rõ ràng hơn */
+        box-shadow: 0 12px 30px rgba(239, 83, 80, 0.45); /* Đổ bóng lớn hơn và sâu hơn khi hover */
+    }
+
+    /* Thông báo lỗi */
+    small.text-danger {
+        font-size: 0.85rem !important;
+        color: #e53935 !important;
+        font-weight: 500;
+    }
+
+    /* Animate.css adjustments */
+    .animate__fadeInUp {
+        animation-duration: 0.8s;
+        animation-delay: 0.1s;
+    }
+    .animate__pulse {
+        animation-duration: 2s;
+        animation-delay: 0.5s;
+    }
+
+    /* Import Poppins font */
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+</style>
+{% endblock %}

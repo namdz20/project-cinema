@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4 d-flex align-items-center">
+            <i class="bi bi-receipt-cutoff me-3"></i> Chi tiết đơn hàng <span class="text-primary">#{{ booking.id }}</span>
+        </h1>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i> Thông tin tổng quan</h5>
+    <div class="d-flex">
+        <span class="badge bg-{% if booking.status == 'confirmed' %}success{% elif booking.status == 'cancelled' %}danger{% else %}warning text-dark{% endif %} me-2">
+            {% if booking.status == 'confirmed' %}<i class="bi bi-check-circle me-1"></i>{% elif booking.status == 'cancelled' %}<i class="bi bi-x-circle me-1"></i>{% else %}<i class="bi bi-hourglass-split me-1"></i>{% endif %}
+            {{ booking.get_status_display }}
+        </span>
+        <span class="badge bg-{% if booking.payment_status == 'completed' %}success{% elif booking.payment_status == 'failed' %}danger{% else %}info text-dark{% endif %}">
+            {% if booking.payment_status == 'completed' %}<i class="bi bi-wallet-fill me-1"></i>{% elif booking.payment_status == 'failed' %}<i class="bi bi-exclamation-triangle-fill me-1"></i>{% else %}<i class="bi bi-credit-card-fill me-1"></i>{% endif %}
+            {{ booking.get_payment_status_display }}
+        </span>
+    </div>
+</div>
+
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <p class="mb-1"><strong><i class="bi bi-person-circle me-2"></i>Người đặt:</strong></p>
+                        <p class="ms-4">{{ booking.user.username }} ({{ booking.user.email }})</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-1"><strong><i class="bi bi-currency-dollar me-2"></i>Tổng tiền:</strong></p>
+                        <p class="ms-4 h5 text-success">{{ booking.total_amount|floatformat:0 }} VNĐ</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-1"><strong><i class="bi bi-film me-2"></i>Phim:</strong></p>
+                        <p class="ms-4">{{ booking.showtime.movie.title }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-1"><strong><i class="bi bi-building me-2"></i>Rạp:</strong></p>
+                        <p class="ms-4">{{ booking.showtime.theater.cinema.name }} - Rạp {{ booking.showtime.theater.name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-1"><strong><i class="bi bi-calendar-event me-2"></i>Thời gian chiếu:</strong></p>
+                        <p class="ms-4">{{ booking.showtime.start_time|date:"d/m/Y H:i" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-1"><strong><i class="bi bi-clock me-2"></i>Thời gian đặt:</strong></p>
+                        <p class="ms-4">{{ booking.created_at|date:"d/m/Y H:i" }}</p> {# Giả sử booking có trường created_at #}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-danger text-white">
+    <h5 class="mb-0"><i class="bi bi-chair-fill me-2"></i> Chi tiết ghế ngồi</h5>
+</div>
+
+            <div class="card-body">
+                {% if tickets %}
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+                    {% for ticket in tickets %}
+                    <div class="col">
+                        <div class="p-3 border rounded d-flex justify-content-between align-items-center bg-light">
+                            <div>
+                                <i class="bi bi-ticket-fill me-2 text-primary"></i>
+                                <strong>Ghế:</strong> {{ ticket.seat.seat_row }}{{ ticket.seat.seat_number }}
+                            </div>
+                            <span class="badge bg-secondary">{{ ticket.price|floatformat:0 }} VNĐ</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">
+                    <i class="bi bi-info-circle fs-5 d-block mb-2"></i>
+                    Không có thông tin ghế ngồi cho đơn hàng này.
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-4">
+            <a href="{% url 'ticketing:dashboard_booking_list' %}" class="btn btn-secondary"><i class="bi bi-arrow-left me-2"></i>Quay lại danh sách</a>
+            <div class="ms-auto">
+                {% if booking.status == 'pending' %}
+                <a href="{% url 'ticketing:dashboard_booking_confirm' booking.id %}" class="btn btn-success me-2"><i class="bi bi-check-lg me-2"></i>Xác nhận đơn</a>
+                <a href="{% url 'ticketing:dashboard_booking_cancel' booking.id %}" class="btn btn-danger"><i class="bi bi-x-lg me-2"></i>Hủy đơn</a>
+                {% elif booking.status == 'confirmed' %}
+                <button class="btn btn-warning" disabled><i class="bi bi-check-circle me-2"></i>Đã xác nhận</button>
+                {% elif booking.status == 'cancelled' %}
+                <button class="btn btn-dark" disabled><i class="bi bi-x-circle me-2"></i>Đã hủy</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

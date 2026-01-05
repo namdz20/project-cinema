@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Khuyến mãi - MovieTicket{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'ticketing:home' %}">Trang chủ</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Khuyến mãi</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="fw-bold mb-0 text-white">Khuyến mãi hot</h1>
+                <span class="badge bg-danger fs-6">{{ promotions|length }} khuyến mãi</span>
+            </div>
+            <p class="text-muted mt-2">Cập nhật những ưu đãi mới nhất dành cho bạn</p>
+        </div>
+    </div>
+
+    <!-- Promotions Grid -->
+    {% if promotions %}
+    <div class="row">
+        {% for promotion in promotions %}
+        <div class="col-lg-6 col-xl-4 mb-5">
+            <a href="{% url 'ticketing:promotion_detail' promotion.id %}" class="text-decoration-none">
+                <div class="card promotion-card h-100 shadow-sm hover-effect">
+
+                    <!-- Promotion Image -->
+                    {% if promotion.image_url %}
+                    <img src="{{ promotion.image_url }}" class="card-img-top" alt="{{ promotion.title }}"
+                         style="height: 200px; object-fit: cover; border-radius: 0.375rem 0.375rem 0 0;">
+                    {% else %}
+                    <div class="card-img-top bg-dark d-flex align-items-center justify-content-center"
+                         style="height: 200px; border-radius: 0.375rem 0.375rem 0 0;">
+                        <i class="bi bi-percent text-muted" style="font-size: 3rem;"></i>
+                    </div>
+                    {% endif %}
+
+                    <!-- Discount Badge -->
+                    <div class="position-absolute top-0 end-0 m-3">
+                        <span class="badge bg-danger fs-6">
+                            {% if promotion.discount_type == 'percentage' %}
+                                -{{ promotion.discount_value }}%
+                            {% else %}
+                                -{{ promotion.discount_value|floatformat:0 }}₫
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="card-body pb-2">
+                        <h5 class="card-title fw-bold text-white mb-2">
+                            {{ promotion.title }}
+                        </h5>
+
+                        <p class="card-text text-muted mb-3">
+                            {{ promotion.description|truncatewords:20 }}
+                        </p>
+
+                        <div class="promotion-details mb-3">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-ticket-perforated text-danger me-2"></i>
+                                <small class="text-muted">
+                                    <strong>Mã:</strong> <span class="text-white">{{ promotion.code }}</span>
+                                </small>
+                            </div>
+
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-currency-dollar text-danger me-2"></i>
+                                <small class="text-muted">
+                                    <strong>Áp dụng:</strong> Đơn từ {{ promotion.min_order_value|floatformat:0 }}₫
+                                </small>
+                            </div>
+
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-calendar-event text-danger me-2"></i>
+                                <small class="text-muted">
+                                    <strong>HSD:</strong> {{ promotion.end_date|date:"d/m/Y" }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Footer -->
+                    <div class="card-footer bg-transparent border-0 pt-0 pb-3">
+                        <div class="text-center">
+                            <span class="text-danger small">
+                                <i class="bi bi-arrow-right me-1"></i>Nhấn để xem chi tiết và sao chép mã
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="row">
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="bi bi-percent text-muted" style="font-size: 4rem;"></i>
+                <h4 class="text-muted mt-3">Hiện không có khuyến mãi</h4>
+                <p class="text-muted">Hãy quay lại sau để xem những ưu đãi mới nhất</p>
+                <a href="{% url 'ticketing:home' %}" class="btn btn-danger mt-2 text-white">
+                    <i class="bi bi-house me-1"></i>Về trang chủ
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.promotion-card {
+    background: #1a1a1a;
+    border: 1px solid rgba(255,255,255,0.05);
+    color: #fff;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+.promotion-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.5);
+    border-color: #d32f2f;
+}
+.promotion-details {
+    background: #111;
+    padding: 1rem;
+    border-radius: 0.375rem;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+</style>
+{% endblock %}

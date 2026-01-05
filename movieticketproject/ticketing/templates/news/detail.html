@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ article.title }} - MovieTicket{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb Navigation -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'ticketing:home' %}" class="text-decoration-none">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'ticketing:news_list' %}" class="text-decoration-none">Tin tức</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ article.title|truncatewords:5 }}</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Article Header -->
+            <div class="article-header mb-4">
+                <div class="d-flex align-items-center mb-3">
+                    <span class="badge bg-danger me-3 fs-3">
+                        {{ article.get_category_display }}
+                    </span>
+                    <small class="text-muted">
+                        <i class="bi bi-calendar-event me-1"></i>
+                        {{ article.published_at|date:"d/m/Y H:i" }}
+                    </small>
+                </div>
+
+                <h1 class="article-title fw-bold text-dark mb-3">
+                    {{ article.title }}
+                </h1>
+
+                <div class="d-flex align-items-center text-muted mb-4">
+                    <i class="bi bi-person-circle me-2"></i>
+                    <span class="me-3">Tác giả: {{ article.author.get_full_name|default:article.author.username }}</span>
+                    <i class="bi bi-eye me-2"></i>
+                    <span>Lượt xem: 1.2K</span>
+                </div>
+            </div>
+
+            <!-- Featured Image -->
+            {% if article.image_url %}
+            <div class="article-image mb-5">
+                <img src="{{ article.image_url }}" class="img-fluid rounded-3 shadow" alt="{{ article.title }}"
+                     style="width: 100%; height: 400px; object-fit: cover;">
+                <p class="text-center text-muted mt-2"><small>Hình ảnh minh họa</small></p>
+            </div>
+            {% endif %}
+
+            <!-- Article Content -->
+            <div class="article-content mb-5">
+                <div class="content-body" style="line-height: 1.8; font-size: 1.1rem;">
+                    {{ article.content|linebreaks }}
+                </div>
+            </div>
+
+            <!-- Social Sharing -->
+            <div class="social-sharing mb-5">
+                <h6 class="mb-3">Chia sẻ bài viết:</h6>
+                <div class="d-flex gap-2">
+                    <a href="#" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-facebook me-1"></i>Facebook
+                    </a>
+                    <a href="#" class="btn btn-outline-info btn-sm">
+                        <i class="bi bi-twitter me-1"></i>Twitter
+                    </a>
+                    <a href="#" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-link-45deg me-1"></i>Sao chép link
+                    </a>
+                </div>
+            </div>
+
+            <!-- Related Articles -->
+            <div class="related-articles mb-5">
+                <h4 class="border-bottom pb-2 mb-4">Tin tức liên quan</h4>
+                <div class="row">
+                    {% for related_article in related_articles|slice:":2" %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card border-0 h-100">
+                            {% if related_article.image_url %}
+                            <img src="{{ related_article.image_url }}" class="card-img-top" alt="{{ related_article.title }}"
+                                 style="height: 120px; object-fit: cover;">
+                            {% endif %}
+                            <div class="card-body">
+                                <h6 class="card-title">{{ related_article.title|truncatewords:8 }}</h6>
+                                <small class="text-muted">{{ related_article.published_at|date:"d/m/Y" }}</small>
+                            </div>
+                            <div class="card-footer bg-white border-0 pt-0">
+                                <a href="{% url 'ticketing:news_detail' related_article.id %}" class="btn btn-outline-primary btn-sm w-100">
+                                    Đọc tiếp
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12">
+                        <p class="text-muted">Không có tin tức liên quan</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="article-navigation">
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'ticketing:news_list' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách tin tức
+                    </a>
+                    <a href="{% url 'ticketing:home' %}" class="btn btn-primary">
+                        <i class="bi bi-house me-1"></i>Về trang chủ
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.article-title {
+    font-size: 2.2rem;
+    line-height: 1.3;
+    color: #2c3e50;
+}
+
+.article-content {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.article-content p {
+    margin-bottom: 1.5rem;
+    text-align: justify;
+}
+
+.article-content p:first-of-type:first-letter {
+    font-size: 3.5rem;
+    float: left;
+    line-height: 1;
+    margin-right: 0.5rem;
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.breadcrumb {
+    background-color: transparent;
+    padding: 0;
+}
+
+.breadcrumb-item a {
+    color: #6c757d;
+    text-decoration: none;
+}
+
+.breadcrumb-item a:hover {
+    color: #0d6efd;
+}
+
+.content-body {
+    color: #2c3e50;
+}
+
+.content-body p {
+    margin-bottom: 1.5rem;
+}
+
+.related-articles .card {
+    transition: transform 0.2s ease;
+}
+
+.related-articles .card:hover {
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .article-title {
+        font-size: 1.8rem;
+    }
+
+    .article-content p:first-of-type:first-letter {
+        font-size: 2.5rem;
+    }
+
+    .article-navigation .d-flex {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .article-navigation .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+{% endblock %}

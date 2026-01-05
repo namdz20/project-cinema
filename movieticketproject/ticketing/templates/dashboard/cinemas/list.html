@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="mb-0 d-flex align-items-center">
+                <i class="bi bi-building me-3"></i> Quản lý rạp phim
+            </h1>
+            <a href="{% url 'ticketing:dashboard_cinema_add' %}" class="btn btn-primary d-flex align-items-center"> {# Cần tạo URL cho thêm rạp #}
+                <i class="bi bi-plus-circle me-2"></i> Thêm rạp mới
+            </a>
+        </div>
+
+        <!-- Filter và search Section -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-funnel me-2"></i> Bộ lọc rạp</h5>
+                <button class="btn btn-sm btn-light" type="button" data-bs-toggle="collapse" data-bs-target="#cinemaFilterCollapse" aria-expanded="true" aria-controls="cinemaFilterCollapse">
+                    <i class="bi bi-chevron-down " style=" color: #6c757d;"></i>
+                </button>
+            </div>
+            <div class="collapse show" id="cinemaFilterCollapse">
+                <div class="card-body">
+                    <form method="GET" class="row g-3 align-items-end">
+                        <div class="col-md-6">
+                            <label for="search" class="form-label">Tìm kiếm</label>
+                           <input type="text" class="form-control" id="search" name="search" value="{{ search_query }}" placeholder="Tìm theo tên rạp, địa chỉ, thành phố..." style="
+         box-shadow: 0 2px 8px rgba(255,255,255,0.2) !important;
+         border: 1px solid rgba(255,255,255,0.3) !important;
+         background-color: rgba(45,45,45,0.95) !important;
+         color: #fff !important;
+         border-radius: 8px !important;
+         transition: all 0.3s ease !important;
+       ">
+
+                        </div>
+
+                        <div class="col-md-3 d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary me-2"><i class="bi bi-search me-2"></i>Lọc rạp</button>
+                            <a href="{% url 'ticketing:dashboard_cinema_list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-clockwise me-2"></i>Đặt lại</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Danh sách rạp -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i> Danh sách rạp</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle" id="cinemasTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Tên rạp</th>
+                                <th scope="col">Địa chỉ</th>
+                                <th scope="col">Liên hệ</th>
+                                <th scope="col">Số phòng</th>
+                                <th scope="col" class="text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cinema in cinemas %}
+                            <tr >
+                                <td ><strong class ="text-white">{{ cinema.name }}</strong></td>
+                                <td class="text-white">
+                                    <i class="bi bi-geo-alt-fill me-1 "></i> {{ cinema.address }}<br>
+                                    <small class=" text-white">{{ cinema.city }}</small>
+                                </td>
+                                <td>
+    {% if cinema.phone %}
+    <i class="bi bi-telephone-fill me-1 text-white"></i>
+    <span class="text-white">{{ cinema.phone }}</span><br>
+    {% endif %}
+    {% if cinema.email %}
+    <i class="bi bi-envelope-fill me-1 text-white"></i>
+    <span class="text-white">{{ cinema.email }}</span>
+    {% else %}
+    <small class="text-white">Không có thông tin liên hệ</small>
+    {% endif %}
+</td>
+
+                                <td>
+                                    <span class="badge bg-info text-dark"><i class="bi bi-film me-1"></i> {{ cinema.theater_set.count }} phòng</span>
+                                </td>
+                                <td class="text-center text-nowrap">
+                                    <div class="dropdown position-static">
+                                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" 
+                                                id="cinemaActionDropdown{{ cinema.id }}" 
+                                                data-bs-toggle="dropdown" 
+                                                aria-expanded="false">
+                                            <i class="bi bi-gear"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow" 
+                                            aria-labelledby="cinemaActionDropdown{{ cinema.id }}"
+                                            style="position: absolute; z-index: 1060;">
+                                            <li>
+                                                <a class="dropdown-item d-flex align-items-center" 
+                                                   href="{% url 'ticketing:dashboard_cinema_detail' cinema.id %}">
+                                                    <i class="bi bi-eye me-2"></i>Chi tiết
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item d-flex align-items-center" 
+                                                   href="{% url 'ticketing:dashboard_cinema_edit' cinema.id %}">
+                                                    <i class="bi bi-pencil-square me-2"></i>Sửa
+                                                </a>
+                                            </li>
+                                            <li><hr class="dropdown-divider m-0"></li>
+                                            <li>
+                                                <button type="button" 
+                                                        class="dropdown-item d-flex align-items-center text-danger" 
+                                                        data-bs-toggle="modal" 
+                                                        data-bs-target="#deleteCinemaModal{{ cinema.id }}">
+                                                    <i class="bi bi-trash me-2"></i>Xóa
+                                                </button>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr >
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    <i class="bi bi-info-circle fs-4 mb-2 d-block"></i>
+                                    Không có rạp nào được tìm thấy với các tiêu chí lọc.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Phân trang -->
+                {% if is_paginated %}
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                        <li class="page-item active" aria-current="page"><a class="page-link" href="#">{{ num }}</a></li>
+                        {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modals -->
+{% for cinema in cinemas %}
+<div class="modal fade" id="deleteCinemaModal{{ cinema.id }}" tabindex="-1" aria-labelledby="deleteCinemaModalLabel{{ cinema.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteCinemaModalLabel{{ cinema.id }}"><i class="bi bi-exclamation-triangle-fill me-2"></i>Xác nhận xóa rạp</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Bạn có chắc chắn muốn xóa rạp "<strong>{{ cinema.name }}</strong>" không? Hành động này sẽ xóa tất cả các phòng chiếu và suất chiếu liên quan đến rạp này và không thể hoàn tác.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <form action="{% url 'ticketing:dashboard_cinema_delete' cinema.id %}" method="post" class="d-inline"> {# Cần tạo URL cho delete #}
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-trash-fill me-2"></i>Xóa rạp</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<style>
+/* Fix dropdown menu */
+.dropdown-menu {
+    border: 1px solid rgba(0,0,0,.15);
+    border-radius: 0.375rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    padding: 0.5rem 0;
+    min-width: 160px;
+    background-color: white;
+}
+
+.dropdown-item {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    border: none;
+    background: transparent;
+}
+
+.dropdown-item:hover {
+    background-color: #f8f9fa;
+    color: #16181b;
+}
+
+.dropdown-item.text-danger:hover {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+/* Đảm bảo dropdown hiển thị đúng */
+.table .dropdown {
+    position: relative;
+}
+
+.table .dropdown-menu {
+    position: absolute;
+    z-index: 1060;
+    background: white;
+}
+
+/* Fix cho button dropdown */
+.btn-sm.dropdown-toggle {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+/* Đảm bảo không có border hay background lạ */
+.dropdown-toggle::after {
+    margin-left: 0.255em;
+    vertical-align: 0.255em;
+    border-top: 0.3em solid;
+    border-right: 0.3em solid transparent;
+    border-bottom: 0;
+    border-left: 0.3em solid transparent;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,874 @@
+/* ========== Theme variables ========== */
+:root{
+  --bg: #070707;
+  --panel: #0f0f0f;
+  --accent: #d32f2f;
+  --accent-dark: #b71c1c;
+  --muted: #9e9e9e;
+  --white: #ffffff;
+  --glass: rgba(255,255,255,0.03);
+  --card-border: rgba(255,255,255,0.03);
+}
+
+/* ========== Base ========== */
+html,body {
+  background: var(--bg) !important;
+  color: var(--white) !important;
+  font-family: "Roboto", "Helvetica", Arial, sans-serif;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  line-height:1.45;
+}
+
+/* links */
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-dark); text-decoration: underline; }
+
+/* containers & panels */
+.container, .container-fluid {
+  color: var(--white);
+}
+
+/* ========== Card Styles ========== */
+.card, .movie-card, .panel {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), var(--panel)) !important;
+  border: 1px solid var(--card-border) !important;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.6) !important;
+  color: var(--white) !important;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  overflow: hidden;
+}
+
+.movie-card {
+  cursor: pointer;
+}
+
+.movie-card:hover {
+  transform: translateY(-10px) scale(1.03);
+  box-shadow: 0 15px 30px rgba(211, 47, 47, 0.3) !important;
+  z-index: 10;
+}
+
+/* Movie card overlay effects */
+.movie-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+      to bottom,
+      rgba(211, 47, 47, 0) 0%,
+      rgba(0, 0, 0, 0.1) 30%,
+      rgba(0, 0, 0, 0.7) 80%,
+      rgba(0, 0, 0, 0.9) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.movie-card:hover::after {
+  opacity: 1;
+}
+
+/* Poster container */
+.movie-poster-container {
+  position: relative;
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .movie-card .card-img-top {
+    height: 200px;
+  }
+}
+
+
+.movie-card:hover .card-img-top {
+  transform: scale(1.1);
+}
+
+/* Hover content */
+.movie-hover-content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px 15px 15px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+  color: white;
+  transform: translateY(100%);
+  transition: transform 0.4s ease;
+  z-index: 2;
+}
+
+.movie-card:hover .movie-hover-content {
+  transform: translateY(0);
+}
+
+.movie-hover-content .btn {
+  margin-top: 10px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.3s ease 0.2s;
+}
+
+.movie-card:hover .movie-hover-content .btn {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Badge status */
+.badge-status {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  transition: all 0.3s ease;
+}
+
+.movie-card:hover .badge-status {
+  transform: scale(1.1);
+}
+
+/* Movie info in hover */
+.movie-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.movie-genre {
+  font-size: 0.85rem;
+  color: #ddd;
+}
+
+.movie-director {
+  font-size: 0.85rem;
+  color: #bbb;
+}
+
+/* Card title effect */
+.movie-card .card-title {
+  transition: color 0.3s ease;
+  color: var(--white);
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.movie-card:hover .card-title {
+  color: #ff5252;
+}
+
+/* Rating & duration */
+.movie-card .rating {
+  color: #ff5252;
+  font-weight: bold;
+  margin-right: 10px;
+}
+
+.movie-card .duration {
+  color: #aaa;
+}
+
+.movie-card .release-date {
+  font-size: 13px;
+  color: #bbb;
+}
+
+/* ========== Buttons ========== */
+.btn-red, .btn-primary {
+  background: linear-gradient(90deg, var(--accent), var(--accent-dark)) !important;
+  border-color: var(--accent-dark) !important;
+  color: #fff !important;
+  font-weight: 600;
+  border-radius: 6px;
+  transition: all 0.3s;
+}
+
+.btn-red:hover, .btn-primary:hover {
+  background: #a30000 !important;
+  color: #fff !important;
+  transform: translateY(-2px);
+}
+
+/* ========== Navigation ========== */
+.navbar {
+  background: var(--panel) !important;
+  border-bottom: 2px solid var(--accent);
+}
+
+.navbar-brand {
+  color: #fff !important;
+  font-weight: bold;
+  font-size: 22px;
+  text-transform: uppercase;
+}
+
+.navbar-brand:hover {
+  color: var(--accent) !important;
+}
+
+.navbar .nav-link {
+  color: #fff !important;
+  font-weight: 500;
+  transition: color 0.3s;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+  color: var(--accent) !important;
+  font-weight: 600;
+}
+
+/* ========== Hero Section ========== */
+.hero-section {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  padding: 0 !important;
+  background: black !important;
+  margin-bottom: 40px;
+}
+
+@media (max-width: 768px) {
+  .hero-section .carousel-item {
+    height: 60vh; /* giảm chiều cao */
+  }
+  .hero-section .carousel-item img {
+    object-fit: contain; /* ảnh vừa khung, không cắt */
+  }
+}
+
+
+.hero-section .carousel-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Carousel controls */
+.carousel-control-prev,
+.carousel-control-next {
+  width: 5%;
+}
+
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+  background-color: var(--accent);
+  border-radius: 50%;
+  padding: 15px;
+}
+
+.carousel-control-prev:hover .carousel-control-prev-icon,
+.carousel-control-next:hover .carousel-control-next-icon {
+  background-color: var(--accent-dark);
+}
+
+/* ========== Section Titles ========== */
+.section-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #fff;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.section-title::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  width: 60px;
+  height: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+/* ========== Promotion Cards ========== */
+.promotion-card {
+  background: var(--panel);
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+  color: #fff;
+  transition: transform 0.3s;
+}
+
+.promotion-card:hover {
+  transform: translateY(-5px);
+}
+
+.hover-effect:hover {
+  box-shadow: 0 8px 20px rgba(211, 47, 47, 0.3);
+}
+
+/* ========== Chatbot ========== */
+#chatbot-widget {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 1000;
+}
+
+#chatbot-button {
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(211, 47, 47, 0.4);
+  transition: all 0.3s ease;
+  animation: pulse 2s infinite;
+}
+
+#chatbot-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(211, 47, 47, 0.6);
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 4px 15px rgba(211, 47, 47, 0.4); }
+  50% { box-shadow: 0 4px 20px rgba(211, 47, 47, 0.8); }
+  100% { box-shadow: 0 4px 15px rgba(211, 47, 47, 0.4); }
+}
+
+#chatbot-box {
+  position: absolute;
+  bottom: 70px;
+  left: 0;
+  width: 350px;
+  height: 450px;
+  background: var(--panel);
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#chatbot-header {
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  color: white;
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+}
+
+#chatbot-messages {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--bg);
+}
+
+#chatbot-messages .user {
+  align-self: flex-end;
+  background: var(--accent);
+  color: white;
+  padding: 10px 15px;
+  border-radius: 18px 18px 5px 18px;
+  max-width: 80%;
+  word-wrap: break-word;
+}
+
+#chatbot-messages .bot {
+  align-self: flex-start;
+  background: var(--card-border);
+  color: white;
+  padding: 10px 15px;
+  border-radius: 18px 18px 18px 5px;
+  max-width: 80%;
+  word-wrap: break-word;
+}
+
+#chatbot-input {
+  display: flex;
+  padding: 15px;
+  border-top: 1px solid var(--card-border);
+  background: var(--panel);
+}
+
+#chatbot-text {
+  flex: 1;
+  padding: 10px 15px;
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  background: var(--bg);
+  color: white;
+  outline: none;
+  transition: border 0.3s;
+}
+
+#chatbot-text:focus {
+  border-color: var(--accent);
+}
+
+/* ========== Responsive ========== */
+@media (max-width: 768px) {
+  .carousel-inner .row .col-md-4 {
+      margin-bottom: 15px;
+  }
+
+  .hero-section .carousel-item {
+      height: 60vh;
+  }
+
+  #chatbot-box {
+      width: 300px;
+      height: 400px;
+      left: -10px;
+  }
+
+  #chatbot-widget {
+      bottom: 10px;
+      left: 10px;
+  }
+}
+
+/* ========== Additional Global Styles ========== */
+h1, h2, h3, h4, h5, h6 { color: var(--white) !important; }
+p, span, small, li, div { color: var(--white) !important; }
+.text-muted { color: var(--muted) !important; }
+.bg-light { background: var(--panel) !important; }
+
+/* Đoạn văn, span, small... */
+p, span, small, li, div {
+    color: var(--white) !important;
+}
+
+/* Văn bản mặc định trong card */
+.card, .card-body, .card-footer {
+    color: var(--white) !important;
+}
+
+/* Tiêu đề bài viết */
+.card-title, .card-title a {
+    color: var(--white) !important;
+}
+
+/* Nội dung mô tả */
+.card-text, .card-body p {
+    color: #ddd !important;
+}
+
+/* Meta (tác giả, ngày đăng) */
+.text-muted, small, .card .text-muted {
+    color: var(--muted) !important;
+}
+
+/* Badge */
+.badge.bg-danger {
+    color: #fff !important;
+}
+
+/* Ghi đè lại class mặc định Bootstrap */
+.text-muted {
+    color: var(--muted) !important;
+}
+
+.text-dark {
+    color: var(--white) !important;
+}
+
+.bg-light,
+.card-footer.bg-light,
+.card.bg-light {
+    background: var(--panel) !important;
+    color: var(--white) !important;
+}
+
+/* Breadcrumb */
+.breadcrumb-item a {
+    color: var(--accent) !important;
+}
+.breadcrumb-item.active {
+    color: var(--white) !important;
+}
+
+/* Pagination */
+.pagination .page-link {
+    background: var(--panel) !important;
+    color: var(--white) !important;
+    border: 1px solid var(--card-border);
+}
+.pagination .page-item.active .page-link {
+    background: var(--accent) !important;
+    border-color: var(--accent) !important;
+    color: #fff !important;
+}
+
+/* Nút outline */
+.btn-outline-primary {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn-outline-primary:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Nút info */
+.btn-outline-info {
+  border-color: #1da1f2;
+  color: #1da1f2;
+}
+.btn-outline-info:hover {
+  background: #1da1f2;
+  color: #fff;
+}
+
+/* Nút danger */
+.btn-outline-danger {
+  border-color: #dc3545;
+  color: #dc3545;
+}
+.btn-outline-danger:hover {
+  background: #dc3545;
+  color: #fff;
+}
+
+/* Footer background */
+.footer {
+    background-color: var(--panel) !important;
+}
+
+/* Navbar background */
+.navbar-dark.bg-dark {
+    background-color: var(--panel) !important;
+    border-bottom: 2px solid var(--accent);
+}
+
+/* Alert boxes */
+.alert {
+    background: var(--panel);
+    border: 1px solid var(--card-border);
+    color: var(--white);
+}
+
+.alert-info {
+    background: rgba(13, 110, 253, 0.1);
+    border-color: rgba(13, 110, 253, 0.3);
+}
+
+.alert-warning {
+    background: rgba(255, 193, 7, 0.1);
+    border-color: rgba(255, 193, 7, 0.3);
+}
+
+.alert-danger {
+    background: rgba(220, 53, 69, 0.1);
+    border-color: rgba(220, 53, 69, 0.3);
+}
+
+/* Form controls */
+.form-control, .form-select {
+    background-color: var(--panel) !important;
+    color: var(--white) !important;
+    border: 1px solid var(--card-border) !important;
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: var(--panel) !important;
+    color: var(--white) !important;
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 0.2rem rgba(211, 47, 47, 0.25) !important;
+}
+
+/* Table styles */
+.table {
+    color: var(--white) !important;
+}
+
+.table-dark {
+    background-color: var(--panel) !important;
+}
+
+/* Modal styles */
+.modal-content {
+    background-color: var(--panel) !important;
+    color: var(--white) !important;
+    border: 1px solid var(--card-border);
+}
+
+.modal-header, .modal-footer {
+    border-color: var(--card-border) !important;
+}
+/* ========== CHRISTMAS SNOW EFFECT ========== */
+.christmas-snow-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9998;
+    overflow: hidden;
+}
+
+.snowflake {
+    position: absolute;
+    background-color: white;
+    border-radius: 50%;
+    opacity: 0.8;
+    animation: fall linear infinite;
+    filter: blur(0.5px);
+}
+
+.snowflake.small {
+    width: 3px;
+    height: 3px;
+}
+
+.snowflake.medium {
+    width: 5px;
+    height: 5px;
+}
+
+.snowflake.large {
+    width: 7px;
+    height: 7px;
+    opacity: 0.9;
+}
+
+.snowflake.xlarge {
+    width: 10px;
+    height: 10px;
+    opacity: 0.95;
+    filter: blur(0px);
+}
+
+@keyframes fall {
+    0% {
+        transform: translateY(-10px) translateX(0) rotate(0deg);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.8;
+    }
+    90% {
+        opacity: 0.8;
+    }
+    100% {
+        transform: translateY(calc(100vh + 20px)) translateX(20px) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+/* ========== CHRISTMAS DECORATIONS ========== */
+.christmas-decoration {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+}
+
+.christmas-tree {
+    width: 60px;
+    height: 80px;
+    bottom: 20px;
+    right: 20px;
+    background: linear-gradient(to bottom, #228B22, #006400);
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    position: relative;
+}
+
+.christmas-tree::before {
+    content: '';
+    position: absolute;
+    width: 80px;
+    height: 10px;
+    background: #8B4513;
+    bottom: -10px;
+    left: -10px;
+    border-radius: 5px;
+}
+
+.christmas-star {
+    width: 30px;
+    height: 30px;
+    top: 20px;
+    left: 20px;
+    background: gold;
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    animation: twinkle 2s infinite alternate;
+}
+
+.santa-hat {
+    width: 50px;
+    height: 40px;
+    top: 20px;
+    right: 20px;
+    background: #FF0000;
+    border-radius: 50% 50% 0 0;
+    position: relative;
+}
+
+.santa-hat::before {
+    content: '';
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    background: white;
+    top: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 50%;
+}
+
+@keyframes twinkle {
+    0% {
+        transform: scale(1);
+        opacity: 0.7;
+    }
+    100% {
+        transform: scale(1.2);
+        opacity: 1;
+    }
+}
+
+/* ========== CHRISTMAS THEME COLORS ========== */
+:root {
+    --christmas-red: #D32F2F;
+    --christmas-green: #228B22;
+    --christmas-gold: #FFD700;
+    --christmas-silver: #C0C0C0;
+}
+
+.christmas-theme .btn-red {
+    background: linear-gradient(90deg, var(--christmas-red), #B71C1C) !important;
+}
+
+.christmas-theme .navbar {
+    border-bottom-color: var(--christmas-red) !important;
+}
+
+.christmas-theme .section-title::after {
+    background: var(--christmas-red) !important;
+}
+
+/* ========== SNOW ON CARDS ========== */
+.christmas-theme .movie-card::before {
+    content: '❄';
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    color: white;
+    font-size: 20px;
+    z-index: 5;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.christmas-theme .movie-card:hover::before {
+    opacity: 1;
+}
+
+/* ========== CHRISTMAS MESSAGE ========== */
+.christmas-message {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(211, 47, 47, 0.9);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: bold;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: slideDown 0.5s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        transform: translateX(-50%) translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }
+}
+
+/* ========== FESTIVE LIGHTS ========== */
+.festive-lights {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 10px;
+    background: linear-gradient(
+        90deg,
+        #ff0000,
+        #ff7f00,
+        #ffff00,
+        #00ff00,
+        #0000ff,
+        #4b0082,
+        #9400d3
+    );
+    z-index: 10000;
+    animation: lights 3s linear infinite;
+    filter: blur(2px);
+    opacity: 0.8;
+}
+
+@keyframes lights {
+    0% {
+        filter: hue-rotate(0deg);
+    }
+    100% {
+        filter: hue-rotate(360deg);
+    }
+}
+
+/* ========== RESPONSIVE ADJUSTMENTS ========== */
+@media (max-width: 768px) {
+    .christmas-tree {
+        width: 40px;
+        height: 60px;
+        bottom: 10px;
+        right: 10px;
+    }
+
+    .christmas-star {
+        width: 25px;
+        height: 25px;
+        top: 10px;
+        left: 10px;
+    }
+
+    .santa-hat {
+        width: 40px;
+        height: 35px;
+        top: 10px;
+        right: 10px;
+    }
+}

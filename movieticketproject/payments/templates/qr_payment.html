@@ -1,0 +1,33 @@
+<!-- Thêm phần hiển thị thông tin VNPay -->
+{% if is_vnpay %}
+<div class="payment-info">
+    <h3>Thông tin VNPay QR</h3>
+    <div class="vnpay-brand" style="background: #005baa; color: white; padding: 10px; border-radius: 5px;">
+        <h4 style="margin: 0;">VNPay QR</h4>
+    </div>
+    <p>Merchant: {{ payment_info.account_name }}</p>
+    <p>Số tiền: {{ payment_info.amount|floatformat:0 }} VNĐ</p>
+    <p>Nội dung: {{ payment_info.content }}</p>
+</div>
+
+<div class="instructions">
+    <h4>Hướng dẫn thanh toán VNPay QR:</h4>
+    <ol>
+        <li>Mở ứng dụng ngân hàng hỗ trợ VNPay QR</li>
+        <li>Chọn tính năng quét mã QR</li>
+        <li>Quét mã QR bên dưới</li>
+        <li>Xác nhận thanh toán trong ứng dụng</li>
+        <li>Hệ thống sẽ tự động xác nhận giao dịch</li>
+    </ol>
+</div>
+{% else %}
+<!-- Hiển thị thông tin ngân hàng thông thường -->
+<div class="payment-info">
+    <h3>Thông tin chuyển khoản</h3>
+    <p>Ngân hàng: {{ payment_info.bank }}</p>
+    <p>Số tài khoản: {{ payment_info.account_number }}</p>
+    <p>Tên tài khoản: {{ payment_info.account_name }}</p>
+    <p>Số tiền: {{ payment_info.amount|floatformat:0 }} VNĐ</p>
+    <p>Nội dung: {{ payment_info.content }}</p>
+</div>
+{% endif %}

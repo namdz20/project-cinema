@@ -1,0 +1,360 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-10 col-xl-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="mb-0 d-flex align-items-center">
+                <i class="bi bi-pencil-square me-3"></i> Chỉnh sửa rạp: {{ form.instance.name }}
+            </h1>
+            <a href="{% url 'ticketing:dashboard_cinema_detail' form.instance.id %}" class="btn btn-outline-secondary d-flex align-items-center">
+                <i class="bi bi-arrow-left me-2"></i> Quay lại chi tiết
+            </a>
+        </div>
+
+        <!-- Thông báo lỗi -->
+        {% if form.errors %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>Vui lòng kiểm tra lại thông tin:</strong>
+            <ul class="mb-0 mt-2">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li>{{ field.label }}: {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endif %}
+
+        <!-- Form chỉnh sửa rạp -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-danger text-white d-flex align-items-center">
+                <h5 class="mb-0"><i class="bi bi-gear-fill me-2"></i> Cập nhật thông tin rạp</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" id="cinemaForm">
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <!-- Tên rạp -->
+                        <div class="col-md-6">
+                            <label for="{{ form.name.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-building me-1"></i> Tên rạp <span class="text-danger">*</span>
+                            </label>
+                            {{ form.name }}
+                            <div class="form-text">Tên rạp nên rõ ràng và dễ nhận biết.</div>
+                        </div>
+
+                        <!-- Thành phố -->
+                        <div class="col-md-6">
+                            <label for="{{ form.city.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-geo-alt me-1"></i> Thành phố <span class="text-danger">*</span>
+                            </label>
+                            {{ form.city }}
+                        </div>
+
+                        <!-- Địa chỉ -->
+                        <div class="col-12">
+                            <label for="{{ form.address.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-geo me-1"></i> Địa chỉ chi tiết <span class="text-danger">*</span>
+                            </label>
+                            {{ form.address }}
+                            <div class="form-text">Địa chỉ đầy đủ bao gồm số nhà, đường, phường/xã.</div>
+                        </div>
+
+                        <!-- Số điện thoại -->
+                        <div class="col-md-6">
+                            <label for="{{ form.phone.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-telephone me-1"></i> Số điện thoại
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-phone "></i></span>
+                                {{ form.phone }}
+                            </div>
+                        </div>
+
+                        <!-- URL bản đồ -->
+                        <div class="col-md-6">
+                            <label for="{{ form.map_url.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-map me-1"></i> URL bản đồ
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-link"></i></span>
+                                {{ form.map_url }}
+                            </div>
+                            <div class="form-text">Link Google Maps hoặc bản đồ chỉ đường.</div>
+                        </div>
+
+                        <!-- Tiện ích -->
+                        <div class="col-12">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-star me-1"></i> Tiện ích
+                            </label>
+                            <div class="border rounded p-3 bg-light">
+                                <div class="row ">
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="amenities" value="parking" id="amenity_parking"
+                                                {% if 'parking' in form.instance.amenities %}checked{% endif %}>
+                                            <label class="form-check-label text-black" for="amenity_parking">
+                                                <i class="bi bi-car-front me-1"></i> Bãi đỗ xe
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="amenities" value="food" id="amenity_food"
+                                                {% if 'food' in form.instance.amenities %}checked{% endif %}>
+                                            <label class="form-check-label text-black" for="amenity_food">
+                                                <i class="bi bi-cup-straw me-1"></i> Quầy đồ ăn
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="amenities" value="3d" id="amenity_3d"
+                                                {% if '3d' in form.instance.amenities %}checked{% endif %}>
+                                            <label class="form-check-label text-black" for="amenity_3d">
+                                                <i class="bi bi-camera-video me-1"></i> Phòng chiếu 3D
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="amenities" value="vip" id="amenity_vip"
+                                                {% if 'vip' in form.instance.amenities %}checked{% endif %}>
+                                            <label class="form-check-label text-black" for="amenity_vip">
+                                                <i class="bi bi-star-fill me-1"></i> Ghế VIP
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="amenities" value="wheelchair" id="amenity_wheelchair"
+                                                {% if 'wheelchair' in form.instance.amenities %}checked{% endif %}>
+                                            <label class="form-check-label text-black" for="amenity_wheelchair">
+                                                <i class="bi bi-person-wheelchair me-1"></i> Cho người khuyết tật
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="amenities" value="atm" id="amenity_atm"
+                                                {% if 'atm' in form.instance.amenities %}checked{% endif %}>
+                                            <label class="form-check-label text-black" for="amenity_atm">
+                                                <i class="bi bi-credit-card me-1"></i> Máy ATM
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-text">Chọn các tiện ích có tại rạp chiếu.</div>
+                        </div>
+                    </div>
+
+                    <!-- Thông tin cập nhật -->
+                    <div class="alert alert-info mt-4 bg-danger">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Thông tin cập nhật:</strong> Các thay đổi sẽ được áp dụng ngay lập tức cho rạp chiếu.
+                    </div>
+
+                    <!-- Nút hành động -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock-history me-1"></i>
+                                        Tạo lúc: {{ form.instance.created_at|date:"d/m/Y H:i" }}
+                                    </small>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <a href="{% url 'ticketing:dashboard_cinema_detail' form.instance.id %}" class="btn btn-outline-secondary px-4">
+                                        <i class="bi bi-x-circle me-2"></i> Hủy bỏ
+                                    </a>
+                                    <button type="submit" class="btn btn-primary px-4">
+                                        <i class="bi bi-check-circle me-2"></i> Lưu thay đổi
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Thông tin hiện tại -->
+        <div class="card shadow-sm mt-4">
+            <div class="card-header bg-dark">
+                <h6 class="mb-0"><i class="bi bi-eye me-2 text-white"></i> Thông tin hiện tại</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Tên rạp:</strong> {{ form.instance.name }}</p>
+                        <p><strong>Thành phố:</strong> {{ form.instance.city }}</p>
+                        <p><strong>Địa chỉ:</strong> {{ form.instance.address }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Điện thoại:</strong> {{ form.instance.phone|default:"Chưa có" }}</p>
+                        <p><strong>Bản đồ:</strong>
+                            {% if form.instance.map_url %}
+                                <a href="{{ form.instance.map_url }}" target="_blank">Xem bản đồ</a>
+                            {% else %}
+                                Không có
+                            {% endif %}
+                        </p>
+                        <p><strong>Tiện ích:</strong>
+                            {% if form.instance.amenities %}
+                                {{ form.instance.amenities|join:", " }}
+                            {% else %}
+                                Không có
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Bắt toàn bộ icon trong input group về màu xám nhạt */
+.input-group-text i {
+    color: #6c757d; /* Bootstrap secondary */
+}
+
+/* Icon trong label tiện ích dùng màu nổi */
+.form-check-label i {
+    color: #ffc107; /* Bootstrap warning (vàng) */
+}
+
+/* Đảm bảo chữ label tiện ích luôn dễ đọc */
+.form-check-label {
+    color: #f8f9fa; /* trắng sáng */
+}
+
+.form-label {
+    font-weight: 600;
+    color: #495057;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+.card {
+    border: none;
+    border-radius: 0.5rem;
+}
+
+.card-header {
+    border-radius: 0.5rem 0.5rem 0 0 !important;
+}
+
+.form-check-input:checked {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.input-group-text {
+    background-color: #f8f9fa;
+    border-color: #ced4da;
+}
+
+.bg-light {
+    background-color: #f8f9fa !important;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const phoneInput = document.getElementById('{{ form.phone.id_for_label }}');
+    const mapUrlInput = document.getElementById('{{ form.map_url.id_for_label }}');
+    const cityInput = document.getElementById('{{ form.city.id_for_label }}');
+
+    // Format số điện thoại
+    if (phoneInput) {
+        phoneInput.addEventListener('blur', function() {
+            let phone = this.value.replace(/\D/g, '');
+            if (phone.length === 10) {
+                this.value = phone.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
+            } else if (phone.length === 11) {
+                this.value = phone.replace(/(\d{4})(\d{3})(\d{4})/, '$1 $2 $3');
+            }
+        });
+    }
+
+    // Gợi ý thành phố
+    const cities = ['Hà Nội', 'Hồ Chí Minh', 'Đà Nẵng', 'Hải Phòng', 'Cần Thơ',
+                   'Nha Trang', 'Huế', 'Vũng Tàu', 'Quảng Ninh', 'Bình Dương'];
+
+    if (cityInput) {
+        cityInput.setAttribute('list', 'citySuggestions');
+        const datalist = document.createElement('datalist');
+        datalist.id = 'citySuggestions';
+        cities.forEach(city => {
+            const option = document.createElement('option');
+            option.value = city;
+            datalist.appendChild(option);
+        });
+        cityInput.parentNode.appendChild(datalist);
+    }
+
+    // Kiểm tra URL bản đồ
+    if (mapUrlInput) {
+        mapUrlInput.addEventListener('blur', function() {
+            const url = this.value.trim();
+            if (url && !url.startsWith('http')) {
+                this.classList.add('is-invalid');
+            } else {
+                this.classList.remove('is-invalid');
+            }
+        });
+    }
+
+    // Hiển thị preview URL map
+    if (mapUrlInput) {
+        mapUrlInput.addEventListener('input', function() {
+            const url = this.value.trim();
+            if (url && (url.includes('google.com/maps') || url.includes('maps.app.goo.gl'))) {
+                this.classList.add('is-valid');
+            } else {
+                this.classList.remove('is-valid');
+            }
+        });
+    }
+
+    // Xử lý form submission cho amenities
+    const form = document.getElementById('cinemaForm');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const amenityCheckboxes = document.querySelectorAll('input[name="amenities"]:checked');
+            const amenitiesArray = Array.from(amenityCheckboxes).map(cb => cb.value);
+
+            // Tạo hidden input để gửi amenities dưới dạng JSON
+            let hiddenInput = document.getElementById('amenities_json');
+            if (!hiddenInput) {
+                hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = 'amenities_json';
+                hiddenInput.id = 'amenities_json';
+                form.appendChild(hiddenInput);
+            }
+            hiddenInput.value = JSON.stringify(amenitiesArray);
+        });
+    }
+});
+</script>
+{% endblock %}

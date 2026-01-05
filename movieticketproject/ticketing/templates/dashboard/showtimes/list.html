@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="mb-0 d-flex align-items-center">
+                <i class="bi bi-calendar-check me-3"></i> Quản lý suất chiếu
+            </h1>
+            <a href="{% url 'ticketing:dashboard_showtime_add' %}" class="btn btn-primary d-flex align-items-center">
+                <i class="bi bi-plus-circle me-2"></i> Thêm suất chiếu mới
+            </a>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-funnel me-2"></i> Bộ lọc suất chiếu</h5>
+                <button class="btn btn-sm btn-light" type="button" data-bs-toggle="collapse" data-bs-target="#showtimeFilterCollapse" aria-expanded="true" aria-controls="showtimeFilterCollapse">
+                    <i class="bi bi-chevron-down" style=" color: #6c757d;"></i>
+                </button>
+            </div>
+            <div class="collapse show" id="showtimeFilterCollapse">
+                <div class="card-body">
+                    <form method="GET" class="row g-3 align-items-end" id="showtimeFilterForm">
+                        <div class="col-md-4">
+                            <label for="movie" class="form-label">Phim</label>
+                            <select class="form-select" id="movie" name="movie">
+                                <option value="">Tất cả phim</option>
+                                {% for movie in movies %}
+                                <option value="{{ movie.id }}"
+                                    {% if request.GET.movie == movie.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ movie.title }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="cinema" class="form-label">Rạp</label>
+                            <select class="form-select" id="cinema" name="cinema">
+                                <option value="">Tất cả rạp</option>
+                                {% for cinema in cinemas %}
+                                <option value="{{ cinema.id }}"
+                                    {% if request.GET.cinema == cinema.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ cinema.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="date" class="form-label">Ngày</label>
+                            <input type="date"
+       class="form-control"
+       id="date"
+       name="date"
+       value="{{ request.GET.date }}"
+       min="2020-01-01"
+       max="2030-12-31"
+       pattern="\d{4}-\d{2}-\d{2}">
+                        </div>
+                        <div class="col-12 d-flex justify-content-end mt-3">
+                            <button type="submit" class="btn btn-primary me-2"><i class="bi bi-search me-2"></i>Lọc suất chiếu</button>
+                            <a href="{% url 'ticketing:dashboard_showtime_list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-clockwise me-2"></i>Đặt lại</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Current Filter Summary (Improved) -->
+        {% if request.GET.movie or request.GET.cinema or request.GET.date %}
+        <div class="alert alert-info alert-dismissible fade show d-flex align-items-center mb-3" role="alert">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            <strong>Đang lọc theo:</strong>
+            {% if selected_movie %}<span class="badge bg-primary me-2">Phim: {{ selected_movie.title }}</span>{% endif %}
+            {% if selected_cinema %}<span class="badge bg-primary me-2">Rạp: {{ selected_cinema.name }}</span>{% endif %}
+            {% if request.GET.date %}<span class="badge bg-primary me-2">Ngày: {{ request.GET.date|date:"d/m/Y" }}</span>{% endif %}
+            <a href="{% url 'ticketing:dashboard_showtime_list' %}" class="ms-auto btn-close" aria-label="Clear filters"></a>
+        </div>
+        {% endif %}
+
+        <!-- Danh sách suất chiếu -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-grid-3x3-gap-fill me-2"></i> Danh sách suất chiếu</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle" id="showtimesTable">
+                        <thead class="table-light">
+                            <tr >
+                                <th scope="col" style="width: 150px;">Phim</th>
+                                <th scope="col" style="width: 150px;">Rạp & Phòng</th>
+                                <th scope="col">Thời gian chiếu</th>
+                                <th scope="col">Giá vé</th>
+                                <th scope="col">Ghế trống</th>
+                                <th scope="col" class="text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for showtime in showtimes %}
+                            <tr>
+                                <td>
+                                    <strong class="text-primary">{{ showtime.movie.title }}</strong><br>
+                                    <small class="text-muted">{{ showtime.movie.duration }} phút</small>
+                                </td>
+                                <td class ="text-white">
+                                    <i class="bi bi-building me-1"></i> {{ showtime.theater.cinema.name }}<br>
+                                    <i class="bi bi-projector me-1"></i> Phòng {{ showtime.theater.name }}
+                                </td>
+                                <td class ="text-white">
+                                    <i class="bi bi-calendar-event me-1"></i> {{ showtime.start_time|date:"d/m/Y" }}<br>
+                                    <i class="bi bi-clock me-1"></i> {{ showtime.start_time|date:"H:i" }}
+                                </td>
+                                <td class ="text-white">
+                                    <strong class="text-success">{{ showtime.price|floatformat:0 }} VNĐ</strong>
+                                </td>
+
+                                   <td class ="text-white">
+    {% if showtime.available_seats <= 0 %}
+        <span class="badge bg-danger">Hết chỗ</span>
+    {% else %}
+        <span class="badge bg-success">{{ showtime.available_seats }} ghế</span>
+    {% endif %}
+</td>
+
+                                <td class="text-center text-nowrap">
+                                    <div class="dropdown position-static">
+                                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" 
+                                                id="showtimeActionDropdown{{ showtime.id }}" 
+                                                data-bs-toggle="dropdown" 
+                                                aria-expanded="false">
+                                            <i class="bi bi-gear"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow" 
+                                            aria-labelledby="showtimeActionDropdown{{ showtime.id }}"
+                                            style="position: absolute; z-index: 1060;">
+                                            <li>
+                                                <a class="dropdown-item d-flex align-items-center" 
+                                                   href="{% url 'ticketing:dashboard_showtime_edit' showtime.id %}">
+                                                    <i class="bi bi-pencil-square me-2"></i>Sửa
+                                                </a>
+                                            </li>
+                                            <li><hr class="dropdown-divider m-0"></li>
+                                            <li>
+                                                <button type="button" 
+                                                        class="dropdown-item d-flex align-items-center text-danger" 
+                                                        data-bs-toggle="modal" 
+                                                        data-bs-target="#deleteShowtimeModal{{ showtime.id }}">
+                                                    <i class="bi bi-trash me-2"></i>Xóa
+                                                </button>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">
+                                    <i class="bi bi-info-circle fs-4 mb-2 d-block"></i>
+                                    {% if request.GET.movie or request.GET.cinema or request.GET.date %}
+                                        Không có suất chiếu nào phù hợp với bộ lọc.
+                                    {% else %}
+                                        Hiện chưa có suất chiếu nào được tạo.
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Phân trang -->
+                {% if is_paginated %}
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                        <li class="page-item active" aria-current="page"><a class="page-link" href="#">{{ num }}</a></li>
+                        {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modals -->
+{% for showtime in showtimes %}
+<div class="modal fade" id="deleteShowtimeModal{{ showtime.id }}" tabindex="-1" aria-labelledby="deleteShowtimeModalLabel{{ showtime.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteShowtimeModalLabel{{ showtime.id }}"><i class="bi bi-exclamation-triangle-fill me-2"></i>Xác nhận xóa suất chiếu</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Bạn có chắc chắn muốn xóa suất chiếu phim "<strong>{{ showtime.movie.title }}</strong>" tại rạp "<strong>{{ showtime.theater.cinema.name }} - Phòng {{ showtime.theater.name }}</strong>" vào lúc "<strong>{{ showtime.start_time|date:"d/m/Y H:i" }}</strong>" không? Hành động này không thể hoàn tác và sẽ ảnh hưởng đến các đơn đặt vé liên quan.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <form action="{% url 'ticketing:dashboard_showtime_delete' showtime.id %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-trash-fill me-2"></i>Xóa suất chiếu</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<style>
+/* Fix dropdown menu */
+.dropdown-menu {
+    border: 1px solid rgba(0,0,0,.15);
+    border-radius: 0.375rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    padding: 0.5rem 0;
+    min-width: 160px;
+    background-color: white;
+}
+
+.dropdown-item {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    border: none;
+    background: transparent;
+}
+
+.dropdown-item:hover {
+    background-color: #f8f9fa;
+    color: #16181b;
+}
+
+.dropdown-item.text-danger:hover {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+/* Đảm bảo dropdown hiển thị đúng */
+.table .dropdown {
+    position: relative;
+}
+
+.table .dropdown-menu {
+    position: absolute;
+    z-index: 1060;
+    background: white;
+}
+
+/* Fix cho button dropdown */
+.btn-sm.dropdown-toggle {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+/* Đảm bảo không có border hay background lạ */
+.dropdown-toggle::after {
+    margin-left: 0.255em;
+    vertical-align: 0.255em;
+    border-top: 0.3em solid;
+    border-right: 0.3em solid transparent;
+    border-bottom: 0;
+    border-left: 0.3em solid transparent;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const filterForm = document.getElementById('showtimeFilterForm');
+    const movieSelect = document.getElementById('movie');
+    const cinemaSelect = document.getElementById('cinema');
+    const dateInput = document.getElementById('date');
+
+    // Function to submit form
+    function submitFilterForm() {
+        filterForm.submit();
+    }
+
+    // Event listeners for filter changes
+    if (movieSelect) {
+        movieSelect.addEventListener('change', submitFilterForm);
+    }
+    if (cinemaSelect) {
+        cinemaSelect.addEventListener('change', submitFilterForm);
+    }
+    if (dateInput) {
+        dateInput.addEventListener('change', submitFilterForm);
+    }
+});
+</script>
+{% endblock %}

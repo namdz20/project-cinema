@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Thanh toán tiền mặt</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .payment-info { background: #f9f9f9; padding: 20px; border-radius: 5px; margin-bottom: 20px; }
+        .instructions { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Thanh toán tiền mặt</h1>
+
+        <div class="payment-info">
+            <h3>Thông tin đơn hàng</h3>
+            <p>Mã đơn hàng: {{ order.id }}</p>
+            <p>Tổng tiền: {{ order.total_amount|floatformat:0 }} VNĐ</p>
+        </div>
+
+        <div class="instructions">
+            <h4>Hướng dẫn thanh toán:</h4>
+            <ol>
+                <li>Vui lòng đến quầy vé của rạp chiếu phim</li>
+                <li>Cung cấp mã đơn hàng: <strong>{{ order.id }}</strong></li>
+                <li>Thanh toán số tiền: <strong>{{ order.total_amount|floatformat:0 }} VNĐ</strong></li>
+                <li>Nhận vé sau khi thanh toán thành công</li>
+            </ol>
+
+            <p><strong>Lưu ý:</strong> Đơn hàng sẽ được giữ trong vòng 2 giờ. Sau thời gian này, nếu không thanh toán, đơn hàng sẽ tự động hủy.</p>
+        </div>
+    </div>
+</body>
+</html>

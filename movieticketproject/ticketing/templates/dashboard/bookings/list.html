@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4 d-flex align-items-center">
+            <i class="bi bi-receipt me-3"></i> Quản lý đơn đặt
+        </h1>
+
+        <!-- Filter & Search Section -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-funnel me-2"></i> Bộ lọc đơn đặt</h5>
+    <button class="btn btn-sm btn-light" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="true" aria-controls="filterCollapse">
+        <i class="bi bi-chevron-down " style="color: #6c757d;"></i>
+    </button>
+</div>
+
+            <div class="collapse show" id="filterCollapse">
+                <div class="card-body">
+                    <form method="GET" class="row g-3 align-items-end mb-3">
+    <div class="col-md-3">
+        <label for="booking_id" class="form-label">Mã đơn đặt</label>
+        <input type="text" class="form-control" id="booking_id" name="booking_id" value="{{ current_booking_id }}" placeholder="Nhập mã đơn...">
+    </div>
+
+    <div class="col-md-3">
+        <label for="status" class="form-label">Trạng thái đơn hàng</label>
+        <select class="form-select" id="status" name="status">
+            <option value="">Tất cả</option>
+            <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>Chờ xác nhận</option>
+            <option value="confirmed" {% if current_status == 'confirmed' %}selected{% endif %}>Đã xác nhận</option>
+            <option value="cancelled" {% if current_status == 'cancelled' %}selected{% endif %}>Đã hủy</option>
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label for="payment_status" class="form-label">Trạng thái thanh toán</label>
+        <select class="form-select" id="payment_status" name="payment_status">
+            <option value="">Tất cả</option>
+            <option value="pending" {% if current_payment_status == 'pending' %}selected{% endif %}>Chờ thanh toán</option>
+            <option value="completed" {% if current_payment_status == 'completed' %}selected{% endif %}>Đã thanh toán</option>
+            <option value="failed" {% if current_payment_status == 'failed' %}selected{% endif %}>Thanh toán thất bại</option>
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label for="user" class="form-label">Người đặt</label>
+        <input type="text" class="form-control" id="user" name="user" value="{{ current_user }}" placeholder="Tên người dùng...">
+    </div>
+
+    <div class="col-md-3">
+        <label for="date" class="form-label">Ngày chiếu</label>
+        <input type="date" class="form-control" id="date" name="date" value="{{ current_date }}">
+    </div>
+
+    <div class="col-md-6 d-flex justify-content-end">
+        <button type="submit" class="btn btn-primary me-2">
+            <i class="bi bi-search me-2"></i>Lọc đơn
+        </button>
+
+    </div>
+</form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking List Table -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-ticket-fill me-2"></i> Danh sách đơn đặt</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle" id="bookingsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Mã đơn</th>
+                                <th scope="col">Người dùng</th>
+                                <th scope="col">Phim & Rạp</th>
+                                <th scope="col">Thời gian chiếu</th>
+                                <th scope="col">Tổng tiền</th>
+                                <th scope="col">Trạng thái đơn</th>
+                                <th scope="col">Thanh toán</th>
+                                <th scope="col" class="text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in bookings %}
+                            <tr>
+                                <td><span class="badge bg-secondary">#{{ booking.id }}</span></td>
+                                <td class="text-dark">
+                                    <i class="bi bi-person-circle me-1 text-dark" ></i > {{ booking.user.username }}<br>
+                                    <small class="text-dark">{{ booking.user.email }}</small>
+                                </td>
+                                <td>
+                                    <strong class="text-dark">{{ booking.showtime.movie.title }}</strong><br>
+                                    <small class="text-dark"><i class="bi bi-building me-1"></i>{{ booking.showtime.theater.cinema.name }} - Rạp {{ booking.showtime.theater.name }}</small>
+                                </td>
+                                <td class="text-dark">
+                                    <i class="bi bi-calendar-event me-1 "></i> {{ booking.showtime.start_time|date:"d/m/Y" }}<br>
+                                    <i class="bi bi-clock me-1 " ></i> {{ booking.showtime.start_time|date:"H:i" }}
+                                </td>
+                                <td class="text-nowrap">
+                                    <strong class="text-dark">{{ booking.total_amount|floatformat:0 }} VNĐ</strong>
+                                </td>
+                                <td>
+                                    {% if booking.status == 'confirmed' %}
+                                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i> Đã xác nhận</span>
+                                    {% elif booking.status == 'cancelled' %}
+                                    <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i> Đã hủy</span>
+                                    {% else %}
+                                    <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i> Chờ xác nhận</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if booking.payment_status == 'completed' %}
+                                    <span class="badge bg-success"><i class="bi bi-wallet-fill me-1"></i> Đã thanh toán</span>
+                                    {% elif booking.payment_status == 'failed' %}
+                                    <span class="badge bg-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i> Thất bại</span>
+                                    {% else %}
+                                    <span class="badge bg-info text-dark"><i class="bi bi-credit-card-fill me-1"></i> Chờ thanh toán</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center text-nowrap">
+                                    <div class="dropdown position-static">
+                                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" 
+                                                id="dropdownMenuButton{{ booking.id }}" 
+                                                data-bs-toggle="dropdown" 
+                                                aria-expanded="false">
+                                            <i class="bi bi-gear"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow" 
+                                            aria-labelledby="dropdownMenuButton{{ booking.id }}"
+                                            style="position: absolute; z-index: 1060;">
+                                            <li>
+                                                <a class="dropdown-item d-flex align-items-center" 
+                                                   href="{% url 'ticketing:dashboard_booking_detail' booking.id %}">
+                                                    <i class="bi bi-eye me-2"></i>Chi tiết
+                                                </a>
+                                            </li>
+                                            {% if booking.status == 'pending' %}
+                                            <li>
+                                                <a class="dropdown-item d-flex align-items-center text-success" 
+                                                   href="{% url 'ticketing:dashboard_booking_confirm' booking.id %}">
+                                                    <i class="bi bi-check-lg me-2"></i>Xác nhận
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item d-flex align-items-center text-danger" 
+                                                   href="{% url 'ticketing:dashboard_booking_cancel' booking.id %}">
+                                                    <i class="bi bi-x-lg me-2"></i>Hủy đơn
+                                                </a>
+                                            </li>
+                                            {% endif %}
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="8" class="text-center py-4 text-muted">
+                                    <i class="bi bi-info-circle fs-4 mb-2 d-block"></i>
+                                    Không có đơn đặt nào được tìm thấy với các tiêu chí lọc.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if is_paginated %}
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                        <li class="page-item active" aria-current="page"><a class="page-link" href="#">{{ num }}</a></li>
+                        {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.form-control::placeholder,
+.form-select::placeholder {
+    color: rgba(255, 255, 255, 0.7) !important;
+    opacity: 1 !important;
+}
+
+/* Fix dropdown menu */
+.dropdown-menu {
+    border: 1px solid rgba(0,0,0,.15);
+    border-radius: 0.375rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    padding: 0.5rem 0;
+    min-width: 160px;
+    background-color: white;
+}
+
+.dropdown-item {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    border: none;
+    background: transparent;
+}
+
+.dropdown-item:hover {
+    background-color: #f8f9fa;
+    color: #16181b;
+}
+
+.dropdown-item.text-success:hover {
+    background-color: #d1e7dd;
+    color: #0f5132;
+}
+
+.dropdown-item.text-danger:hover {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+/* Đảm bảo dropdown hiển thị đúng */
+.table .dropdown {
+    position: relative;
+}
+
+.table .dropdown-menu {
+    position: absolute;
+    z-index: 1060;
+    background: white;
+}
+
+/* Fix cho button dropdown */
+.btn-sm.dropdown-toggle {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+/* Đảm bảo không có border hay background lạ */
+.dropdown-toggle::after {
+    margin-left: 0.255em;
+    vertical-align: 0.255em;
+    border-top: 0.3em solid;
+    border-right: 0.3em solid transparent;
+    border-bottom: 0;
+    border-left: 0.3em solid transparent;
+}
+</style>
+{% endblock %}

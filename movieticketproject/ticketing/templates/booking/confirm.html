@@ -1,0 +1,561 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Xác nhận đặt vé - MovieTicket{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header" style="background-color: #dc3545; color: white;">
+                    <h4 class="mb-0">Xác nhận đặt vé</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Hiển thị thông tin phim và lịch chiếu -->
+                    <div class="mb-4 p-3 border rounded" style="background-color: #2d2d2d; border-color: #444 !important;">
+                        <div class="row align-items-center">
+                            <div class="col-md-3">
+                                <img src="{{ showtime.movie.poster_url }}" alt="{{ showtime.movie.title }}" class="img-fluid rounded">
+                            </div>
+                            <div class="col-md-9">
+                                <h3 class="mb-2">{{ showtime.movie.title }}</h3>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p class="mb-1"><strong>Rạp:</strong> {{ showtime.theater.cinema.name }}</p>
+                                        <p class="mb-1"><strong>Phòng chiếu:</strong> {{ showtime.theater.name }}</p>
+                                        <p class="mb-1"><strong>Thời lượng:</strong> {{ showtime.movie.duration }} phút</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <!-- Hiển thị thông tin ngày chiếu nổi bật -->
+                                        <div class="text-center p-3 rounded date-highlight">
+                                            <p class="mb-1"><strong>NGÀY CHIẾU</strong></p>
+                                            <h3 class="mb-1">{{ showtime.start_time|date:"d/m/Y" }}</h3>
+                                            <h4 class="mb-0">{{ showtime.start_time|date:"H:i" }}</h4>
+                                            <p class="mb-0">{{ showtime.start_time|date:"l" }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lịch chiếu các ngày (hôm nay, ngày mai, ngày kia) -->
+                    <div class="card mb-4">
+                        <div class="card-header" style="background-color: #dc3545; color: white;">
+                            <h5 class="mb-0">Lịch chiếu</h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Navigation các ngày -->
+                            <div class="row mb-3">
+                                {% for date_item in show_dates %}
+                                <div class="col-md-4 mb-2">
+                                    <button class="btn date-btn w-100 {% if date_item.is_active %}active{% endif %}"
+                                            data-date="{{ date_item.date|date:'Y-m-d' }}"
+                                            style="{% if date_item.is_active %}background-color: #dc3545; color: white;{% else %}background-color: #2d2d2d; color: #adb5bd;{% endif %}">
+                                        <div>
+                                            <strong>{{ date_item.display_date }}</strong>
+                                            <br>
+                                            <small>{{ date_item.day_name }}</small>
+                                        </div>
+                                    </button>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Hiển thị các suất chiếu theo ngày -->
+                            <div id="showtimes-container">
+                                <!-- Hiển thị suất chiếu của ngày được chọn -->
+                                <div class="showtime-date-section">
+                                    <h6 class="text-muted mb-3">Suất chiếu ngày {{ showtime.start_time|date:"d/m/Y" }}</h6>
+                                    <div class="row">
+                                        <div class="col-md-3 mb-2">
+                                            <div class="showtime-slot text-center p-2 rounded" style="background-color: #dc3545; color: white; border: 2px solid #fff;">
+                                                <strong>{{ showtime.start_time|date:"H:i" }}</strong>
+                                                <br>
+                                                <small>2D Phụ đề</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Thông tin ghế ngồi -->
+                    <div class="card mb-4">
+                        <div class="card-header" style="background-color: #dc3545; color: white;">
+                            <h5 class="mb-0">Thông tin ghế ngồi</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Ghế đã chọn:</strong></p>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        {% for seat in seats %}
+                                        <span class="badge bg-success p-2" style="font-size: 1em;">
+                                            {{ seat.seat_row }}{{ seat.seat_number }}
+                                        </span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Tổng số ghế:</strong> {{ seats|length }} ghế</p>
+                                    <p><strong>Loại ghế:</strong>
+                                        {% if seats.0.seat_type %}
+                                            {{ seats.0.get_seat_type_display }}
+                                        {% else %}
+                                            Thường
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form áp dụng mã khuyến mãi -->
+                    <div class="card mb-4">
+                        <div class="card-header" style="background-color: #dc3545; color: white;">
+                            <h5 class="mb-0">Mã khuyến mãi</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" class="mb-3">
+                                {% csrf_token %}
+                                <div class="input-group">
+                                    <input type="text" name="promotion_code" class="form-control"
+                                           placeholder="Nhập mã khuyến mãi"
+                                           value="{{ booking.promotion_code|default:'' }}">
+                                    <button type="submit" name="apply_promotion" class="btn btn-danger">
+                                        Áp dụng
+                                    </button>
+                                </div>
+                            </form>
+
+                            {% if messages %}
+                                {% for message in messages %}
+                                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                        {{ message }}
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+
+                            {% if promotion %}
+                            <div class="alert alert-success">
+                                <strong>Mã khuyến mãi đã áp dụng:</strong> {{ promotion.code }}<br>
+                                <strong>Giảm giá:</strong> {{ discount_amount|floatformat:0 }}₫
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Thông tin thanh toán -->
+                    <div class="border-top pt-3">
+                        <h5>Thông tin thanh toán</h5>
+                        <table class="table">
+                            <tr>
+                                <td>Tiền vé ({{ seats|length }} ghế x {{ showtime.price|floatformat:0 }}₫)</td>
+                                <td class="text-end">{{ base_amount|floatformat:0 }}₫</td>
+                            </tr>
+                            {% if discount_amount > 0 %}
+                            <tr class="table-success">
+                                <td>Khuyến mãi: {{ promotion.code }}
+                                    ({{ promotion.discount_value }}{% if promotion.discount_type == 'percentage' %}%{% else %}₫{% endif %})
+                                </td>
+                                <td class="text-end">-{{ discount_amount|floatformat:0 }}₫</td>
+                            </tr>
+                            {% endif %}
+                            <tr style="background-color: #dc3545; color: white;">
+                                <th>Tổng cộng</th>
+                                <th class="text-end">{{ final_amount|floatformat:0 }}₫</th>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header" style="background-color: #dc3545; color: white;">
+                    <h5 class="mb-0">Phương thức thanh toán</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'ticketing:process_payment' booking.id %}">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Chọn phương thức thanh toán:</strong></label>
+
+                            <div class="payment-option mb-2 p-2 border rounded">
+                                <input type="radio" name="payment_method" value="vnpay_qr" id="vnpay_qr" class="form-check-input me-2" required>
+                                <label for="vnpay_qr" class="form-check-label d-flex align-items-center">
+                                    <img src="{% static 'images/vnpay-logo.jpg' %}" alt="VNPay QR" width="30" class="me-2">
+                                    VNPay
+                                </label>
+                            </div>
+
+                            <div class="payment-option mb-2 p-2 border rounded">
+                                <input type="radio" name="payment_method" value="momo" id="momo" class="form-check-input me-2" required>
+                                <label for="momo" class="form-check-label d-flex align-items-center">
+                                    <img src="{% static 'images/MOMO-Logo.png' %}" alt="MoMo" width="30" class="me-2">
+                                    Ví MoMo
+                                </label>
+                            </div>
+
+                            <div class="payment-option mb-2 p-2 border rounded">
+                                <input type="radio" name="payment_method" value="credit_card" id="credit_card" class="form-check-input me-2" required>
+                                <label for="credit_card" class="form-check-label d-flex align-items-center">
+                                    <img src="{% static 'images/logo-atm.png' %}" alt="Credit Card" width="30" class="me-2">
+                                    Thẻ tín dụng
+                                </label>
+                            </div>
+
+                            <div class="payment-option mb-2 p-2 border rounded">
+                                <input type="radio" name="payment_method" value="debit_card" id="debit_card" class="form-check-input me-2" required>
+                                <label for="debit_card" class="form-check-label d-flex align-items-center">
+                                    <img src="{% static 'images/logo-visa.png' %}" alt="Debit Card" width="30" class="me-2">
+                                    Thẻ ghi nợ
+                                </label>
+                            </div>
+
+                            <div class="payment-option mb-2 p-2 border rounded">
+                                <input type="radio" name="payment_method" value="cash" id="cash" class="form-check-input me-2" required>
+                                <label for="cash" class="form-check-label d-flex align-items-center">
+                                    <img src="{% static 'images/cash.png' %}" alt="Cash" width="30" class="me-2">
+                                    Tiền mặt tại quầy
+                                </label>
+                            </div>
+                            <div class="payment-option mb-2 p-2 border rounded">
+                        <input type="radio" name="payment_method" value="vietqr" id="vietqr" class="form-check-input me-2" required>
+                        <label for="vietqr" class="form-check-label d-flex align-items-center">
+                                <img src="{% static 'images/bidv.jpg' %}" alt="bidv" width="30" class="me-2">
+                                BIDV
+
+                        </label>
+                    </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-credit-card"></i> Thanh toán {{ final_amount|floatformat:0 }}₫
+                            </button>
+                            <a href="{% url 'ticketing:booking' showtime.id %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Quay lại chọn ghế
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Thông tin booking -->
+            <div class="card mt-3">
+                <div class="card-header" style="background-color: #dc3545; color: white;">
+                    <h6 class="mb-0">Thông tin đặt vé</h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Mã đặt vé:</strong> #{{ booking.id }}</p>
+                    <p class="mb-1"><strong>Thời gian đặt:</strong> {{ booking.booking_time|date:"d/m/Y H:i" }}</p>
+                    <p class="mb-0"><strong>Trạng thái:</strong>
+                        <span class="badge bg-info">{{ booking.get_status_display }}</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background-color: #000000 !important;
+        color: #ffffff !important;
+    }
+
+    .card {
+        background-color: #1a1a1a !important;
+        border: 1px solid #333 !important;
+        color: #ffffff !important;
+    }
+
+    .card-header {
+        background-color: #dc3545 !important;
+        color: white !important;
+        border-bottom: 1px solid #333 !important;
+    }
+
+    .card-body {
+        background-color: #1a1a1a !important;
+        color: #ffffff !important;
+    }
+
+    .form-control {
+        background-color: #2d2d2d !important;
+        border: 1px solid #444 !important;
+        color: #ffffff !important;
+    }
+
+    .form-control::placeholder {
+        color: #999 !important;
+    }
+
+    .form-control:focus {
+        background-color: #2d2d2d !important;
+        border-color: #dc3545 !important;
+        color: #ffffff !important;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+    }
+
+    .table {
+        color: #ffffff !important;
+    }
+
+    .table tr {
+        background-color: #1a1a1a !important;
+    }
+
+    .text-muted {
+        color: #adb5bd !important;
+    }
+
+    /* Date highlight styling */
+    .date-highlight {
+        background: linear-gradient(135deg, #dc3545, #e35d6a);
+        color: white;
+        border-radius: 8px;
+        border: 2px solid #fff;
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+
+    /* Date button styling */
+    .date-btn {
+        border: 2px solid #444 !important;
+        border-radius: 8px !important;
+        padding: 10px 5px !important;
+        transition: all 0.3s ease !important;
+    }
+
+    .date-btn:hover {
+        border-color: #dc3545 !important;
+        transform: translateY(-2px);
+    }
+
+    .date-btn.active {
+        border-color: #dc3545 !important;
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+
+    /* Showtime slot styling */
+    .showtime-slot {
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+
+    .showtime-slot:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+    }
+
+    .showtime-slot.available {
+        background-color: #28a745 !important;
+        color: white !important;
+    }
+
+    .showtime-slot.selected {
+        background-color: #dc3545 !important;
+        color: white !important;
+        border-color: #fff !important;
+    }
+
+    /* Payment options styling */
+    .payment-option {
+        transition: all 0.3s ease;
+        cursor: pointer;
+        background-color: #2d2d2d !important;
+        border: 1px solid #444 !important;
+        color: #ffffff !important;
+    }
+
+    .payment-option:hover {
+        background-color: #3a3a3a !important;
+        border-color: #dc3545 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+    }
+
+    .payment-option input[type="radio"]:checked + label {
+        font-weight: bold;
+        color: #dc3545 !important;
+    }
+
+    .payment-option input[type="radio"]:checked {
+        background-color: #dc3545 !important;
+        border-color: #dc3545 !important;
+    }
+
+    .payment-option label {
+        color: #ffffff !important;
+    }
+
+    .form-check-input {
+        background-color: #2d2d2d !important;
+        border: 1px solid #666 !important;
+    }
+
+    .form-check-input:checked {
+        background-color: #dc3545 !important;
+        border-color: #dc3545 !important;
+    }
+
+    /* Button styling */
+    .btn-danger {
+        background-color: #dc3545 !important;
+        border-color: #dc3545 !important;
+    }
+
+    .btn-danger:hover {
+        background-color: #c82333 !important;
+        border-color: #bd2130 !important;
+    }
+
+    .btn-success {
+        background-color: #28a745 !important;
+        border-color: #28a745 !important;
+    }
+
+    .btn-success:hover {
+        background-color: #218838 !important;
+        border-color: #1e7e34 !important;
+    }
+
+    .btn-outline-secondary {
+        color: #adb5bd !important;
+        border-color: #6c757d !important;
+    }
+
+    .btn-outline-secondary:hover {
+        background-color: #6c757d !important;
+        color: #ffffff !important;
+    }
+
+    /* Alert styling */
+    .alert {
+        background-color: #2d2d2d !important;
+        border: 1px solid #444 !important;
+        color: #ffffff !important;
+    }
+
+    .alert-success {
+        background-color: #155724 !important;
+        border-color: #0f5132 !important;
+        color: #d4edda !important;
+    }
+
+    .alert-dismissible .btn-close {
+        filter: invert(1);
+    }
+
+    /* Badge styling */
+    .badge.bg-info {
+        background-color: #0dcaf0 !important;
+        color: #000000 !important;
+    }
+
+    .badge.bg-success {
+        background-color: #198754 !important;
+        color: #ffffff !important;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Xử lý click vào nút ngày
+        const dateButtons = document.querySelectorAll('.date-btn');
+
+        dateButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remove active class từ tất cả buttons
+                dateButtons.forEach(b => b.classList.remove('active'));
+
+                // Add active class cho button được click
+                this.classList.add('active');
+
+                // Thay đổi style cho button active
+                dateButtons.forEach(b => {
+                    if (b.classList.contains('active')) {
+                        b.style.backgroundColor = '#dc3545';
+                        b.style.color = 'white';
+                    } else {
+                        b.style.backgroundColor = '#2d2d2d';
+                        b.style.color = '#adb5bd';
+                    }
+                });
+
+                // Lấy ngày được chọn
+                const selectedDate = this.getAttribute('data-date');
+                console.log('Ngày được chọn:', selectedDate);
+
+                // Ở đây bạn có thể gọi API để lấy lịch chiếu theo ngày
+                // loadShowtimes(selectedDate);
+            });
+        });
+
+        // Xử lý click vào suất chiếu
+        const showtimeSlots = document.querySelectorAll('.showtime-slot');
+
+        showtimeSlots.forEach(slot => {
+            slot.addEventListener('click', function() {
+                // Remove selected class từ tất cả slots
+                showtimeSlots.forEach(s => s.classList.remove('selected'));
+
+                // Add selected class cho slot được click
+                this.classList.add('selected');
+
+                const showtimeId = this.getAttribute('data-showtime-id');
+                console.log('Suất chiếu được chọn:', showtimeId);
+
+                // Có thể chuyển hướng đến trang đặt vé cho suất chiếu này
+                // window.location.href = `/booking/${showtimeId}/`;
+            });
+        });
+
+        // Payment options handling
+        const paymentOptions = document.querySelectorAll('.payment-option');
+
+        paymentOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                const radio = this.querySelector('input[type="radio"]');
+                if (radio) {
+                    radio.checked = true;
+                    radio.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            });
+        });
+
+        // Debug info
+        console.log('Debug thông tin:');
+        console.log('Số ghế:', {{ seats|length }});
+        console.log('Giá vé:', {{ showtime.price }});
+        console.log('Tổng tiền cơ bản:', {{ base_amount }});
+        console.log('Giảm giá:', {{ discount_amount }});
+        console.log('Tổng cuối:', {{ final_amount }});
+    });
+
+    // Hàm giả lập load showtimes theo ngày (cần tích hợp với backend)
+    function loadShowtimes(date) {
+        // Gọi API để lấy lịch chiếu theo ngày
+        // fetch(`/api/showtimes/?movie_id={{ showtime.movie.id }}&date=${date}`)
+        // .then(response => response.json())
+        // .then(data => {
+        //     updateShowtimesDisplay(data.showtimes);
+        // });
+
+        console.log('Loading showtimes for date:', date);
+    }
+
+    function updateShowtimesDisplay(showtimes) {
+        const container = document.getElementById('showtimes-container');
+        // Cập nhật hiển thị các suất chiếu
+    }
+</script>
+{% endblock %}

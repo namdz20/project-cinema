@@ -1,0 +1,101 @@
+<div class="reviews-list">
+    {% for review in reviews %}
+        <div class="card review-item-card mb-4 shadow-sm border-0">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="user-avatar-placeholder me-3">
+                        <i class="bi bi-person-circle fs-3 text-secondary"></i>
+                        {# Hoặc nếu có avatar URL thực tế: #}
+                        {# <img src="{{ review.user.profile.avatar.url }}" alt="{{ review.user.username }}" class="rounded-circle" width="48" height="48"> #}
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0 text-primary">{{ review.user.username }}</h6>
+                            <div class="rating-stars fs-5">
+                                {% for i in "12345"|make_list %}
+                                    {% if forloop.counter <= review.rating %}
+                                        <i class="bi bi-star-fill text-warning"></i>
+                                    {% else %}
+                                        <i class="bi bi-star text-secondary"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <small class="text-muted">{{ review.review_date|date:"d/m/Y H:i" }}</small>
+                    </div>
+                </div>
+                <p class="card-text text-dark-emphasis mt-2">{{ review.comment }}</p>
+            </div>
+        </div>
+    {% empty %}
+        <div class="alert alert-light text-center py-4" role="alert">
+            <i class="bi bi-chat-left-text-fill fs-2 text-info mb-3"></i> {# Icon lớn hơn cho thông báo trống #}
+            <p class="h5 text-muted mb-0">Chưa có đánh giá nào cho sản phẩm này.</p>
+            <p class="text-muted small mt-2">Hãy là người đầu tiên để lại nhận xét của bạn!</p>
+        </div>
+    {% endfor %}
+</div>
+
+{% if has_more_reviews %}
+<div id="load-more-container" class="text-center mt-4">
+    <button id="load-more-reviews"
+            data-page="{{ reviews.next_page_number }}"
+            class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm animate-button">
+        <i class="bi bi-arrow-down-circle-fill me-2"></i> Tải thêm đánh giá
+        {% if remaining_reviews_count %}
+            <span class="badge bg-light text-primary ms-2">{{ remaining_reviews_count }}</span>
+        {% endif %}
+    </button>
+</div>
+{% endif %}
+
+<style>
+    /* Custom styles for a modern look */
+    .review-item-card {
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        border-radius: 0.75rem !important; /* Slightly more rounded corners */
+        background-color: #ffffff; /* Ensure white background */
+    }
+
+    .review-item-card:hover {
+        transform: translateY(-5px); /* Lift effect on hover */
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important; /* Stronger shadow on hover */
+    }
+
+    .user-avatar-placeholder {
+        width: 48px;
+        height: 48px;
+        background-color: #f8f9fa; /* Light background for placeholder */
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0; /* Prevent it from shrinking */
+        border: 1px solid #e9ecef; /* Subtle border */
+    }
+
+    .user-avatar-placeholder i {
+        color: #ced4da; /* A slightly darker grey for the icon */
+    }
+
+    .rating-stars .bi-star-fill {
+        color: #ffc107; /* Bootstrap yellow for filled stars */
+    }
+
+    .rating-stars .bi-star {
+        color: #ced4da; /* Light grey for empty stars */
+    }
+
+    .animate-button {
+        transition: all 0.3s ease;
+    }
+
+    .animate-button:hover {
+        background-color: #0d6efd; /* Darker primary on hover */
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(13, 110, 253, 0.25) !important; /* Shadow specific to button */
+    }
+    .text-dark-emphasis {
+        color: #343a40 !important; /* Darker text for comments */
+    }
+</style>

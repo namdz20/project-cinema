@@ -1,0 +1,978 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Danh sách phim - MARDIAN CENTER{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-5">
+    <div class="row">
+        <!-- Filter Sidebar - CẬP NHẬT -->
+        <div class="col-lg-3 col-md-4 mb-4">
+            <div class="filter-sidebar">
+                <div class="filter-header">
+                    <h4 class="mb-0">Bộ lọc</h4>
+                    <button class="btn-filter-toggle d-md-none" onclick="toggleFilter()">
+                        <i class="bi bi-funnel"></i>
+                    </button>
+                </div>
+
+                <div class="filter-content" id="filterContent">
+                    <form method="get" action="{% url 'ticketing:movie_list' %}">
+                        <!-- Trạng thái -->
+                        <div class="filter-group">
+                            <h6 class="filter-title">Trạng thái</h6>
+                            <div class="filter-options">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="status" value=""
+                                           id="status-all" {% if not current_status %}checked{% endif %}>
+                                    <label class="form-check-label" for="status-all">
+                                        <span class="status-indicator all"></span>
+                                        Tất cả
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="status" value="showing"
+                                           id="status-showing" {% if current_status == 'showing' %}checked{% endif %}>
+                                    <label class="form-check-label" for="status-showing">
+                                        <span class="status-indicator showing"></span>
+                                        Đang chiếu
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="status" value="coming_soon"
+                                           id="status-coming" {% if current_status == 'coming_soon' %}checked{% endif %}>
+                                    <label class="form-check-label" for="status-coming">
+                                        <span class="status-indicator coming"></span>
+                                        Sắp chiếu
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Thể loại -->
+                        <div class="filter-group">
+                            <h6 class="filter-title">Thể loại</h6>
+                            <div class="filter-options">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="genre" value=""
+                                           id="genre-all" {% if not current_genre %}checked{% endif %}>
+                                    <label class="form-check-label" for="genre-all">
+                                        Tất cả thể loại
+                                    </label>
+                                </div>
+                                {% for genre in genres %}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="genre" value="{{ genre.id }}"
+                                           id="genre-{{ genre.id }}" {% if current_genre == genre.id|stringformat:"s" %}checked{% endif %}>
+                                    <label class="form-check-label" for="genre-{{ genre.id }}">
+                                        {{ genre.name }}
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Tìm kiếm -->
+                        <div class="filter-group">
+                            <h6 class="filter-title">Tìm kiếm</h6>
+                            <div class="search-box">
+                                <i class="bi bi-search"></i>
+                                <input type="text" class="form-control search-input" name="search"
+                                       value="{{ search_query }}" placeholder="Tên phim, diễn viên...">
+                            </div>
+                        </div>
+
+                        <!-- Nút hành động -->
+                        <div class="filter-actions">
+                            <button type="submit" class="btn btn-filter-apply">
+                                <i class="bi bi-check-lg"></i>
+                                Áp dụng bộ lọc
+                            </button>
+                            <a href="{% url 'ticketing:movie_list' %}" class="btn btn-filter-reset">
+                                <i class="bi bi-arrow-clockwise"></i>
+                                Xóa bộ lọc
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Movie List - CẬP NHẬT -->
+        <div class="col-lg-9 col-md-8">
+            <!-- Header -->
+            <div class="list-header mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="page-title mb-1">Danh sách phim</h1>
+                        <p class="page-subtitle text-muted">{{ movies|length }} kết quả phù hợp</p>
+                    </div>
+                    <div class="view-options">
+                        <button class="btn-view active" data-view="grid">
+                            <i class="bi bi-grid-3x3-gap"></i>
+                        </button>
+                        <button class="btn-view" data-view="list">
+                            <i class="bi bi-list"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Movie Grid -->
+            {% if movies %}
+            <div class="movie-grid" id="movieView">
+                <div class="row">
+                    {% for movie in movies %}
+                    <div class="col-xl-3 col-lg-4 col-md-6 mb-4">
+                        <div class="card movie-card h-100">
+                            <span class="badge {% if movie.status == 'showing' %}bg-danger{% else %}bg-secondary{% endif %} badge-status">
+                                {% if movie.status == 'showing' %}Đang chiếu{% else %}Sắp chiếu{% endif %}
+                            </span>
+                            <div class="movie-poster-container">
+                                <img src="{{ movie.poster_url }}" class="card-img-top movie-poster" alt="{{ movie.title }}">
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">{{ movie.title }}</h5>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="rating">
+                                        <i class="bi bi-star-fill"></i> {{ movie.rating }}
+                                    </span>
+                                    <span class="duration">{{ movie.duration }} phút</span>
+                                </div>
+                                <p class="release-date">Khởi chiếu: {{ movie.release_date|date:"d/m/Y" }}</p>
+                            </div>
+
+                            <!-- Nội dung hiển thị khi hover - TÍCH HỢP TỪ TRANG CHỦ -->
+                            <div class="movie-hover-content">
+                                <div class="movie-info">
+                                    <h4 class="movie-title">{{ movie.title }}</h4>
+                                    <div class="movie-meta">
+                                        <span class="rating">
+                                            <i class="bi bi-star-fill"></i> {{ movie.rating }}
+                                        </span>
+                                        <span class="duration">{{ movie.duration }} phút</span>
+                                    </div>
+                                    <div class="movie-details">
+                                        <div class="movie-genre">
+                                            <i class="bi bi-tags"></i> {{ movie.genre|default:"Đang cập nhật" }}
+                                        </div>
+                                        <div class="movie-director">
+                                            <i class="bi bi-person"></i> {{ movie.director|default:"Đang cập nhật" }}
+                                        </div>
+                                        {% if movie.status == 'showing' %}
+                                        <div class="movie-cast">
+                                            <i class="bi bi-people"></i> {{ movie.cast|default:"Đang cập nhật"|truncatewords:8 }}
+                                        </div>
+                                        {% else %}
+                                        <div class="countdown-timer">
+                                            <i class="bi bi-clock"></i>
+                                            <span class="countdown-text">Khởi chiếu sau: {{ movie.release_date|timeuntil }}</span>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="movie-actions">
+                                    {% if movie.status == 'showing' %}
+                                   <div class="action-buttons">
+    <a href="{% url 'ticketing:showtime_list' %}?search={{ movie.title|urlencode }}" class="btn btn-book-now">
+        <i class="bi bi-ticket-perforated"></i> Đặt ngay
+    </a>
+    <a href="{% url 'ticketing:movie_detail' movie.id %}" class="btn btn-details">
+        <i class="bi bi-info-circle"></i> Chi tiết
+    </a>
+</div>
+                                    <div class="secondary-actions">
+                                        <button class="btn-action like-btn" title="Thích">
+                                            <i class="bi bi-heart"></i>
+                                        </button>
+                                        <button class="btn-action share-btn" title="Chia sẻ">
+                                            <i class="bi bi-share"></i>
+                                        </button>
+                                    </div>
+                                    {% else %}
+                                    <div class="movie-actions">
+                                        <button class="btn btn-notify">
+                                            <i class="bi bi-bell"></i> Nhắc tôi khi chiếu
+                                        </button>
+                                        <a href="{% url 'ticketing:movie_detail' movie.id %}" class="btn btn-details">
+                                            <i class="bi bi-info-circle"></i> Chi tiết
+                                        </a>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <!-- Empty State -->
+            <div class="empty-state text-center py-5">
+                <div class="empty-icon">
+                    <i class="bi bi-film"></i>
+                </div>
+                <h3 class="empty-title">Không tìm thấy phim nào</h3>
+                <p class="empty-text text-muted">Hãy thử điều chỉnh bộ lọc để tìm thêm kết quả</p>
+                <div class="empty-actions">
+                    <a href="{% url 'ticketing:movie_list' %}" class="btn btn-red">Xem tất cả phim</a>
+                    <button class="btn btn-outline" onclick="clearFilters()">Xóa bộ lọc</button>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Pagination -->
+            {% if movies.has_other_pages %}
+            <nav class="mt-5">
+                <ul class="pagination justify-content-center">
+                    {% if movies.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ movies.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% for i in movies.paginator.page_range %}
+                        {% if movies.number == i %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ i }}</span>
+                        </li>
+                        {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ i }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ i }}</a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if movies.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ movies.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+/* --- Toàn trang nền đen, chữ trắng --- */
+body {
+    background: #000 !important;
+    color: #fff !important;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* --- Filter Sidebar Styles --- */
+.filter-sidebar {
+    background: #1a1a1a;
+    border-radius: 12px;
+    border: 1px solid #333;
+    overflow: hidden;
+}
+
+.filter-header {
+    background: linear-gradient(135deg, #d32f2f, #a30000);
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.btn-filter-toggle {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.filter-content {
+    padding: 20px;
+}
+
+.filter-group {
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #333;
+}
+
+.filter-group:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.filter-title {
+    color: #fff;
+    font-weight: 600;
+    margin-bottom: 15px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.filter-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.form-check {
+    margin: 0;
+}
+
+.form-check-input {
+    background-color: #333;
+    border: 2px solid #555;
+    margin-top: 0.2em;
+}
+
+.form-check-input:checked {
+    background-color: #d32f2f;
+    border-color: #d32f2f;
+}
+
+.form-check-label {
+    color: #ddd;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.form-check-label:hover {
+    color: #fff;
+}
+
+.status-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.status-indicator.all {
+    background: #666;
+}
+
+.status-indicator.showing {
+    background: #28a745;
+}
+
+.status-indicator.coming {
+    background: #ffc107;
+}
+
+/* Search Box */
+.search-box {
+    position: relative;
+}
+
+.search-box .bi-search {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #666;
+    z-index: 2;
+}
+
+.search-input {
+    background: #222;
+    border: 1px solid #444;
+    color: #fff;
+    padding-left: 35px;
+    border-radius: 8px;
+    height: 42px;
+}
+
+.search-input:focus {
+    background: #222;
+    border-color: #d32f2f;
+    color: #fff;
+    box-shadow: 0 0 0 2px rgba(211, 47, 47, 0.2);
+}
+
+/* Filter Actions */
+.filter-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.btn-filter-apply {
+    background: #d32f2f;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-filter-apply:hover {
+    background: #a30000;
+    color: white;
+    transform: translateY(-1px);
+}
+
+.btn-filter-reset {
+    background: transparent;
+    border: 1px solid #666;
+    color: #999;
+    padding: 12px;
+    border-radius: 8px;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.btn-filter-reset:hover {
+    border-color: #d32f2f;
+    color: #d32f2f;
+}
+
+/* --- List Header --- */
+.list-header {
+    padding: 0 10px;
+}
+
+.page-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.page-subtitle {
+    font-size: 14px;
+}
+
+.view-options {
+    display: flex;
+    gap: 5px;
+    background: #1a1a1a;
+    padding: 5px;
+    border-radius: 8px;
+    border: 1px solid #333;
+}
+
+.btn-view {
+    background: transparent;
+    border: none;
+    color: #666;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+.btn-view.active {
+    background: #d32f2f;
+    color: white;
+}
+
+.btn-view:hover:not(.active) {
+    background: #333;
+    color: #fff;
+}
+
+/* --- Movie Grid --- */
+.movie-grid .row {
+    margin: 0 -10px;
+}
+
+.movie-grid .col-xl-3,
+.movie-grid .col-lg-4,
+.movie-grid .col-md-6 {
+    padding: 0 10px;
+}
+
+/* --- Movie Card Styles (Tích hợp từ trang chủ) --- */
+.movie-card {
+    position: relative;
+    overflow: hidden;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 12px;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    cursor: pointer;
+    height: 100%;
+}
+
+.movie-card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 20px 40px rgba(211, 47, 47, 0.35);
+    border-color: #d32f2f;
+    z-index: 10;
+}
+
+.movie-poster-container {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px 10px 0 0;
+}
+
+.movie-poster {
+    width: 100%;
+    height: 320px;
+    object-fit: cover;
+    transition: all 0.5s ease;
+}
+
+.movie-card:hover .movie-poster {
+    transform: scale(1.1);
+    filter: brightness(0.6);
+}
+
+.badge-status {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 3;
+    font-size: 0.75rem;
+    padding: 6px 10px;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+.movie-card:hover .badge-status {
+    transform: scale(1.1);
+}
+
+.movie-card .card-body {
+    padding: 20px 15px 15px;
+    position: relative;
+    z-index: 2;
+    background: #1a1a1a;
+}
+
+.movie-card .card-title {
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    transition: color 0.3s ease;
+}
+
+.movie-card:hover .card-title {
+    color: #ff5252;
+}
+
+.movie-card .rating {
+    color: #ffd700;
+    font-weight: bold;
+    margin-right: 10px;
+}
+
+.movie-card .duration {
+    color: #aaa;
+    font-size: 0.9rem;
+}
+
+.movie-card .release-date {
+    font-size: 0.85rem;
+    color: #bbb;
+    margin-top: 8px;
+}
+
+/* Nội dung hiển thị khi hover */
+.movie-hover-content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.1) 0%,
+        rgba(0, 0, 0, 0.8) 50%,
+        rgba(0, 0, 0, 0.95) 100%
+    );
+    color: white;
+    padding: 25px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.4s ease;
+    z-index: 3;
+    border-radius: 12px;
+}
+
+.movie-card:hover .movie-hover-content {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.movie-info {
+    flex: 1;
+}
+
+.movie-title {
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #fff;
+}
+
+.movie-meta {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+}
+
+.movie-details {
+    margin-top: 10px;
+}
+
+.movie-genre,
+.movie-director,
+.movie-cast,
+.countdown-timer {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+    color: #ddd;
+    line-height: 1.4;
+}
+
+.movie-genre i,
+.movie-director i,
+.movie-cast i,
+.countdown-timer i {
+    margin-right: 8px;
+    color: #d32f2f;
+    width: 16px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.movie-actions {
+    margin-top: 15px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.btn-book-now {
+    background: #d32f2f;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 6px;
+    font-weight: bold;
+    flex: 1;
+    text-align: center;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.btn-book-now:hover {
+    background: #a30000;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.btn-details {
+    background: transparent;
+    border: 1px solid #d32f2f;
+    color: #d32f2f;
+    padding: 10px 15px;
+    border-radius: 6px;
+    font-weight: bold;
+    flex: 1;
+    text-align: center;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.btn-details:hover {
+    background: #d32f2f;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.secondary-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.btn-action {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.btn-action:hover {
+    background: #d32f2f;
+    border-color: #d32f2f;
+    transform: scale(1.1);
+}
+
+.btn-notify {
+    background: transparent;
+    border: 1px solid #d32f2f;
+    color: #d32f2f;
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.btn-notify:hover {
+    background: #d32f2f;
+    color: white;
+}
+
+/* --- Empty State --- */
+.empty-state {
+    padding: 60px 20px;
+}
+
+.empty-icon {
+    font-size: 64px;
+    color: #666;
+    margin-bottom: 20px;
+}
+
+.empty-title {
+    color: #fff;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.empty-text {
+    margin-bottom: 30px;
+}
+
+.empty-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-red {
+    background: #d32f2f !important;
+    color: #fff !important;
+    font-weight: 600;
+    border-radius: 6px;
+    transition: all 0.3s;
+    border: none;
+    padding: 10px 20px;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+}
+
+.btn-red:hover {
+    background: #a30000 !important;
+    color: #fff !important;
+    transform: translateY(-2px);
+}
+
+.btn-outline {
+    background: transparent;
+    border: 1px solid #666;
+    color: #999;
+    padding: 10px 20px;
+    border-radius: 6px;
+    transition: all 0.3s;
+    text-decoration: none;
+}
+
+.btn-outline:hover {
+    border-color: #d32f2f;
+    color: #d32f2f;
+}
+
+/* --- Pagination --- */
+.pagination {
+    margin-bottom: 0;
+}
+
+.page-link {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    color: #ddd;
+    padding: 8px 16px;
+    margin: 0 2px;
+    border-radius: 6px;
+}
+
+.page-link:hover {
+    background: #d32f2f;
+    border-color: #d32f2f;
+    color: white;
+}
+
+.page-item.active .page-link {
+    background: #d32f2f;
+    border-color: #d32f2f;
+    color: white;
+}
+
+/* --- Responsive Design --- */
+@media (max-width: 768px) {
+    .filter-sidebar {
+        margin-bottom: 20px;
+    }
+
+    .filter-header {
+        padding: 15px;
+    }
+
+    .btn-filter-toggle {
+        display: flex;
+    }
+
+    .filter-content {
+        display: none;
+        padding: 15px;
+    }
+
+    .filter-content.show {
+        display: block;
+    }
+
+    .view-options {
+        display: none;
+    }
+
+    .movie-grid .col-md-6 {
+        padding: 0 8px;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+
+    .empty-actions {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .empty-actions .btn {
+        width: 200px;
+    }
+}
+
+@media (max-width: 576px) {
+    .container-fluid {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .movie-grid .row {
+        margin: 0 -5px;
+    }
+
+    .movie-grid .col-md-6 {
+        padding: 0 5px;
+    }
+
+    .movie-card:hover {
+        transform: scale(1.02);
+    }
+}
+</style>
+
+<script>
+// Toggle filter on mobile
+function toggleFilter() {
+    const filterContent = document.getElementById('filterContent');
+    filterContent.classList.toggle('show');
+}
+
+// Clear all filters
+function clearFilters() {
+    window.location.href = "{% url 'ticketing:movie_list' %}";
+}
+
+// View toggle functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const viewButtons = document.querySelectorAll('.btn-view');
+    const movieView = document.getElementById('movieView');
+
+    viewButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const viewType = this.getAttribute('data-view');
+
+            // Update active state
+            viewButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+
+            // Toggle view (placeholder for actual implementation)
+            if (viewType === 'list') {
+                movieView.classList.add('list-view');
+            } else {
+                movieView.classList.remove('list-view');
+            }
+        });
+    });
+});
+
+// Auto-submit form when radio buttons change
+document.addEventListener('DOMContentLoaded', function() {
+    const radioButtons = document.querySelectorAll('input[type="radio"]');
+    radioButtons.forEach(radio => {
+        radio.addEventListener('change', function() {
+            // Small delay to ensure the value is updated
+            setTimeout(() => {
+                this.form.submit();
+            }, 100);
+        });
+    });
+});
+</script>
+{% endblock %}

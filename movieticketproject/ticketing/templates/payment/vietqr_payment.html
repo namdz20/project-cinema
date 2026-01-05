@@ -1,0 +1,647 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Thanh toán VietQR - Booking #{{ booking.id }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+        min-height: 100vh;
+        color: #fff;
+    }
+
+    .payment-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 2rem 0;
+    }
+
+    .payment-card {
+        background: rgba(20, 20, 20, 0.95);
+        border: 1px solid #333;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(220, 53, 69, 0.15);
+        overflow: hidden;
+    }
+
+    .payment-header {
+        background: linear-gradient(90deg, #dc3545 0%, #b02a37 100%);
+        padding: 2rem;
+        text-align: center;
+        border-bottom: 3px solid #ff6b6b;
+    }
+
+    .payment-header h2 {
+        color: white;
+        font-weight: 700;
+        margin: 0;
+        font-size: 2.2rem;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .payment-header .subtitle {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 1.1rem;
+        margin-top: 0.5rem;
+    }
+
+    .qr-section {
+        padding: 3rem;
+        text-align: center;
+        background: rgba(10, 10, 10, 0.7);
+        margin: 2rem;
+        border-radius: 15px;
+        border: 2px solid #333;
+    }
+
+    .qr-wrapper {
+        position: relative;
+        display: inline-block;
+        margin: 0 auto;
+    }
+
+    .qr-wrapper::before {
+        content: '';
+        position: absolute;
+        top: -15px;
+        left: -15px;
+        right: -15px;
+        bottom: -15px;
+        background: linear-gradient(45deg, #dc3545, transparent, #dc3545);
+        border-radius: 25px;
+        z-index: -1;
+        opacity: 0.5;
+    }
+
+    .qr-code {
+        width: 320px;
+        height: 320px;
+        border-radius: 15px;
+        border: 3px solid #dc3545;
+        box-shadow: 0 10px 30px rgba(220, 53, 69, 0.3);
+        background: white;
+        padding: 15px;
+        transition: transform 0.3s ease;
+    }
+
+    .qr-code:hover {
+        transform: scale(1.02);
+    }
+
+    .info-section {
+        padding: 2rem;
+        background: rgba(30, 30, 30, 0.8);
+        margin: 0 2rem 2rem;
+        border-radius: 15px;
+        border-left: 5px solid #dc3545;
+    }
+
+    .info-item {
+        background: rgba(40, 40, 40, 0.9);
+        padding: 1.2rem;
+        margin-bottom: 1rem;
+        border-radius: 10px;
+        border: 1px solid #444;
+    }
+
+    .info-label {
+        color: #aaa;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .info-value {
+        color: white;
+        font-size: 1.2rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+    }
+
+    .info-value i {
+        color: #dc3545;
+        margin-right: 10px;
+        font-size: 1.1rem;
+    }
+
+    .action-buttons {
+        padding: 2rem;
+        text-align: center;
+        background: rgba(20, 20, 20, 0.9);
+        border-top: 1px solid #333;
+    }
+
+    .btn-confirm {
+        background: linear-gradient(90deg, #28a745 0%, #218838 100%);
+        color: white;
+        border: none;
+        padding: 1rem 3rem;
+        font-size: 1.2rem;
+        font-weight: 600;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin: 0 10px 15px;
+    }
+
+    .btn-confirm:hover {
+        background: linear-gradient(90deg, #218838 0%, #28a745 100%);
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(40, 167, 69, 0.4);
+        color: white;
+    }
+
+    .btn-vietqr {
+        background: linear-gradient(90deg, #dc3545 0%, #b02a37 100%);
+        color: white;
+        border: none;
+        padding: 0.8rem 2rem;
+        font-size: 1rem;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-right: 10px;
+    }
+
+    .btn-vietqr:hover {
+        background: linear-gradient(90deg, #b02a37 0%, #dc3545 100%);
+        transform: translateY(-2px);
+        color: white;
+    }
+
+    .btn-back {
+        background: transparent;
+        color: #aaa;
+        border: 2px solid #444;
+        padding: 0.8rem 2rem;
+        font-size: 1rem;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-back:hover {
+        color: white;
+        border-color: #666;
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .timer-section {
+        background: linear-gradient(90deg, #dc3545 0%, transparent 100%);
+        padding: 1rem;
+        border-radius: 10px;
+        margin: 1.5rem 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .timer-text {
+        font-size: 1.1rem;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .timer-count {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 0.5rem 1rem;
+        border-radius: 30px;
+        font-weight: 700;
+        font-size: 1.3rem;
+        color: white;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .warning-message {
+        background: rgba(220, 53, 69, 0.1);
+        border: 1px solid rgba(220, 53, 69, 0.3);
+        border-radius: 10px;
+        padding: 1rem;
+        margin: 1rem 2rem;
+        text-align: center;
+    }
+
+    .warning-message i {
+        color: #ff6b6b;
+        margin-right: 8px;
+    }
+
+    .security-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(220, 53, 69, 0.1);
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        border: 1px solid rgba(220, 53, 69, 0.3);
+        margin-top: 1rem;
+        font-size: 0.9rem;
+        color: #aaa;
+    }
+
+    .instruction-box {
+        background: rgba(30, 30, 30, 0.8);
+        border: 1px solid #444;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin: 2rem;
+        margin-top: 0;
+    }
+
+    .instruction-box h5 {
+        color: #ff6b6b;
+        border-bottom: 2px solid #333;
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+    }
+
+    .instruction-step {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #333;
+    }
+
+    .instruction-step:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .step-number {
+        background: #dc3545;
+        color: white;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        flex-shrink: 0;
+        font-weight: bold;
+    }
+
+    .step-content {
+        color: #ccc;
+        flex: 1;
+    }
+
+    @media (max-width: 768px) {
+        .qr-code {
+            width: 280px;
+            height: 280px;
+        }
+
+        .payment-header h2 {
+            font-size: 1.8rem;
+        }
+
+        .qr-section, .info-section, .timer-section {
+            margin: 1rem;
+            padding: 1.5rem;
+        }
+
+        .instruction-box {
+            margin: 1rem;
+        }
+
+        .btn-confirm, .btn-vietqr, .btn-back {
+            width: 100%;
+            margin: 5px 0;
+        }
+
+        .timer-section {
+            flex-direction: column;
+            gap: 15px;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="payment-container">
+    <div class="payment-card">
+        <!-- Header -->
+        <div class="payment-header">
+            <h2>THANH TOÁN VIETQR</h2>
+            <div class="subtitle">Booking #{{ booking.id }}</div>
+        </div>
+
+        <!-- Timer Section -->
+        <div class="timer-section">
+            <div class="timer-text">
+                <i class="fas fa-clock"></i> Thời gian giữ vé:
+            </div>
+            <div class="timer-count" id="countdown-timer">15:00</div>
+        </div>
+
+        <!-- QR Code Section -->
+        <div class="qr-section">
+            <h3 class="mb-4" style="color: #ff6b6b;">
+                <i class="fas fa-qrcode me-2"></i>MÃ QR THANH TOÁN
+            </h3>
+
+            <div class="qr-wrapper">
+                <img src="{{ vietqr_url }}"
+                     alt="VietQR Code"
+                     class="qr-code"
+                     onerror="this.src='{% static 'images/qr-placeholder.png' %}'">
+            </div>
+
+            <div class="mt-4">
+                <a href="{{ vietqr_url }}" target="_blank" class="btn btn-vietqr">
+                    <i class="fas fa-external-link-alt"></i> MỞ VIETQR
+                </a>
+            </div>
+        </div>
+
+        <!-- Payment Information -->
+        <div class="info-section">
+            <h4 class="mb-4" style="color: #ff6b6b; border-bottom: 2px solid #333; padding-bottom: 10px;">
+                <i class="fas fa-info-circle me-2"></i>THÔNG TIN CHUYỂN KHOẢN
+            </h4>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="info-item">
+                        <span class="info-label">Ngân hàng</span>
+                        <div class="info-value">
+                            <i class="fas fa-university"></i> BIDV
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Số tài khoản</span>
+                        <div class="info-value">
+                            <i class="fas fa-credit-card"></i> {{ bank_info.account_number }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-item">
+                        <span class="info-label">Chủ tài khoản</span>
+                        <div class="info-value">
+                            <i class="fas fa-user"></i> {{ bank_info.account_name }}
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Số tiền</span>
+                        <div class="info-value">
+                            <i class="fas fa-money-bill-wave"></i> {{ amount_formatted }} VND
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Special Note for Transaction Content -->
+            <div class="info-item" style="background: rgba(220, 53, 69, 0.1); border-color: #dc3545;">
+                <span class="info-label" style="color: #ff6b6b;">NỘI DUNG CHUYỂN KHOẢN</span>
+                <div class="info-value">
+                    <i class="fas fa-sticky-note" style="color: #ff6b6b;"></i>
+                    <span style="color: #ff6b6b; font-family: monospace; font-size: 1.3rem;">
+                        MOVIE_{{ booking.id }}
+                    </span>
+                </div>
+                <small style="color: #ff9999; display: block; margin-top: 8px;">
+                    <i class="fas fa-exclamation-triangle me-1"></i>
+                    Vui lòng nhập chính xác nội dung này để hệ thống tự động xác nhận thanh toán
+                </small>
+            </div>
+        </div>
+
+        <!-- Warning Message -->
+        <div class="warning-message">
+            <i class="fas fa-exclamation-circle"></i>
+            <strong>Lưu ý:</strong> Chỉ bấm "TÔI ĐÃ THANH TOÁN XONG" sau khi đã thực hiện chuyển khoản thành công
+        </div>
+
+        <!-- Instructions -->
+        <div class="instruction-box">
+            <h5><i class="fas fa-list-ol me-2"></i>HƯỚNG DẪN THANH TOÁN</h5>
+
+            <div class="instruction-step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <strong>Mở ứng dụng ngân hàng</strong> trên điện thoại (BIDV, Vietcombank, MB Bank, v.v.)
+                </div>
+            </div>
+
+            <div class="instruction-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <strong>Chọn tính năng "Quét mã QR"</strong> hoặc "Chuyển khoản"
+                </div>
+            </div>
+
+            <div class="instruction-step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <strong>Quét mã QR bên trên</strong> hoặc nhập thủ công thông tin chuyển khoản
+                </div>
+            </div>
+
+            <div class="instruction-step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <strong>Kiểm tra thông tin</strong> và xác nhận thanh toán
+                </div>
+            </div>
+
+            <div class="instruction-step">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <strong>Quay lại trang này</strong> và bấm nút "TÔI ĐÃ THANH TOÁN XONG" bên dưới
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <div class="mb-3">
+                <a href="{% url 'ticketing:process_vietqr_payment' booking.id %}"
+                   class="btn btn-confirm"
+                   onclick="return confirm('Bạn đã thực sự chuyển khoản thành công?')">
+                    <i class="fas fa-check-circle"></i> TÔI ĐÃ THANH TOÁN XONG
+                </a>
+            </div>
+
+            <div>
+                <a href="{% url 'ticketing:booking_confirm' booking.id %}"
+                   class="btn btn-back">
+                    <i class="fas fa-arrow-left"></i> QUAY LẠI XÁC NHẬN ĐƠN
+                </a>
+            </div>
+
+            <!-- Security Badge -->
+            <div class="security-badge">
+                <i class="fas fa-shield-alt" style="color: #4CAF50;"></i>
+                Thanh toán an toàn với VietQR
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Countdown timer
+    let minutes = 15;
+    let seconds = 0;
+    const timerElement = document.getElementById('countdown-timer');
+
+    function updateTimer() {
+        if (seconds === 0) {
+            if (minutes === 0) {
+                // Time's up
+                timerElement.innerHTML = "HẾT HẠN";
+                timerElement.style.color = "#dc3545";
+                timerElement.style.background = "rgba(220, 53, 69, 0.2)";
+
+                // Disable the confirm button
+                const confirmBtn = document.querySelector('.btn-confirm');
+                if (confirmBtn) {
+                    confirmBtn.style.opacity = "0.5";
+                    confirmBtn.style.pointerEvents = "none";
+                    confirmBtn.innerHTML = '<i class="fas fa-clock"></i> HẾT THỜI GIAN THANH TOÁN';
+                }
+
+                // Show warning
+                showNotification('Đã hết thời gian thanh toán. Vui lòng đặt vé lại.', 'warning');
+                return;
+            }
+            minutes--;
+            seconds = 59;
+        } else {
+            seconds--;
+        }
+
+        const formattedMinutes = minutes.toString().padStart(2, '0');
+        const formattedSeconds = seconds.toString().padStart(2, '0');
+        timerElement.innerHTML = `${formattedMinutes}:${formattedSeconds}`;
+
+        // Change color when less than 5 minutes
+        if (minutes < 5) {
+            timerElement.style.color = "#ff6b6b";
+        }
+
+        // Change color when less than 2 minutes
+        if (minutes < 2) {
+            timerElement.style.background = "rgba(220, 53, 69, 0.2)";
+        }
+    }
+
+    // Start the timer
+    setInterval(updateTimer, 1000);
+
+    // Confirm button confirmation
+    document.querySelectorAll('.btn-confirm').forEach(button => {
+        button.addEventListener('click', function(e) {
+            if (!confirm('Bạn đã thực sự chuyển khoản thành công? Hãy chắc chắn rằng bạn đã thực hiện thanh toán trước khi xác nhận.')) {
+                e.preventDefault();
+            }
+        });
+    });
+
+    function showNotification(message, type = 'warning') {
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.innerHTML = `
+            <div class="notification-content">
+                <i class="fas fa-${type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                ${message}
+            </div>
+        `;
+
+        // Add to body
+        document.body.appendChild(notification);
+
+        // Show notification
+        setTimeout(() => {
+            notification.classList.add('show');
+        }, 100);
+
+        // Remove after 5 seconds
+        setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => {
+                document.body.removeChild(notification);
+            }, 300);
+        }, 5000);
+    }
+
+    // Add notification styles
+    const style = document.createElement('style');
+    style.textContent = `
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(20, 20, 20, 0.95);
+            border-left: 4px solid #dc3545;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 9999;
+            min-width: 300px;
+            max-width: 400px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification-warning {
+            border-left-color: #ffc107;
+        }
+
+        .notification-success {
+            border-left-color: #28a745;
+        }
+
+        .notification-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-weight: 500;
+        }
+
+        .notification-content i {
+            font-size: 1.2rem;
+        }
+
+        .notification-warning .notification-content i {
+            color: #ffc107;
+        }
+
+        .notification-success .notification-content i {
+            color: #28a745;
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+{% endblock %}

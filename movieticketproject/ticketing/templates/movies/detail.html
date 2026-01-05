@@ -1,0 +1,2020 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+{% block title %}{{ movie.title }} - MovieTicket{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <!-- Movie Detail Section -->
+    <div class="row movie-detail-section mb-5 animate__animated animate__fadeIn">
+        <div class="col-md-4 text-center text-md-start">
+            <img src="{{ movie.poster_url }}" class="img-fluid rounded-lg shadow-lg movie-poster" alt="{{ movie.title }}">
+        </div>
+        <div class="col-md-8 movie-info-box">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <h1 class="fw-bold movie-title text-dark-custom">{{ movie.title }}</h1>
+                <span class="badge movie-status-badge {% if movie.status == 'showing' %}bg-success{% else %}bg-warning text-dark-custom{% endif %} fs-6 px-3 py-2 rounded-pill">
+                    {% if movie.status == 'showing' %}Đang chiếu{% else %}Sắp chiếu{% endif %}
+                </span>
+            </div>
+
+            <div class="d-flex align-items-center mb-3 movie-meta-info">
+                <span class="rating fs-5 me-3 fw-bold text-warning">
+                    <i class="bi bi-star-fill me-1"></i> {{ movie.rating|floatformat:1 }}/10
+                </span>
+                <span class="text-dark-custom movie-duration">{{ movie.duration }} phút</span>
+            </div>
+
+            <p class="mb-2 text-dark-custom"><strong>Đạo diễn:</strong> <span class="text-dark-custom">{{ movie.director|default:"Đang cập nhật" }}</span></p>
+            <p class="mb-2 text-dark-custom"><strong>Diễn viên:</strong> <span class="text-dark-custom">{{ movie.cast|default:"Đang cập nhật" }}</span></p>
+
+            <div class="mb-3 movie-genres">
+                <strong class="text-dark-custom">Thể loại:</strong>
+                {% for genre in movie.genres.all %}
+                <span class="badge movie-genre-badge me-1 text-dark-custom">{{ genre.name }}</span>
+                {% empty %}
+                <span class="text-dark-custom">Chưa cập nhật</span>
+                {% endfor %}
+            </div>
+
+            <p class="mb-4 text-dark-custom"><strong>Khởi chiếu:</strong> <span class="text-dark-custom">{{ movie.release_date|date:"d/m/Y" }}</span></p>
+
+            <div class="mb-4 movie-description">
+                <h5 class="fw-bold mb-3 text-dark-custom">Nội dung phim</h5>
+                <p class="text-dark-custom">{{ movie.description|default:"Chưa có nội dung." }}</p>
+            </div>
+
+            {% if movie.trailer_url %}#Kiểm tra dữ liệu từ DB xem có trailer_url trước khi hiển thị UI
+            <div class="mb-4">
+                <button type="button" class="btn btn-red-trailer animate__animated animate__headShake animate__delay-1s" data-bs-toggle="modal" data-bs-target="#trailerModal">
+                    <i class="bi bi-play-circle-fill me-2"></i> Xem Trailer
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Trailer Modal nơi phát video-->
+<div class="modal fade" id="trailerModal" tabindex="-1" aria-labelledby="trailerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title" id="trailerModalLabel">Trailer: {{ movie.title }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0 bg-black">
+                <div class="ratio ratio-16x9">
+                    <div id="videoContainer" class="w-100 h-100 d-flex justify-content-center align-items-center text-white">
+                        <div class="text-center">
+                            <div class="spinner-border text-warning mb-3" role="status"></div>
+                            <p>Đang tải trailer...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-dark d-flex justify-content-between align-items-center">
+                <small class="text-muted">Nếu trailer không phát được:</small>
+                <a href="{{ movie.trailer_url }}" target="_blank" class="btn btn-warning btn-sm">
+                    <i class="bi bi-youtube me-1"></i>Xem trên YouTube
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% if movie.trailer_url %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const trailerModal = document.getElementById('trailerModal');
+    const videoContainer = document.getElementById('videoContainer');
+
+    // Hàm lấy YouTube Video ID - CẢI TIẾN
+    function getYouTubeVideoId(url) {
+        if (!url) return null;
+
+        try {
+            // Xử lý nhiều định dạng URL YouTube
+            const patterns = [
+                /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/v\/|youtube\.com\/shorts\/)([\w-]{11})/,
+                /youtube\.com\/watch\?.*v=([\w-]{11})/,
+                /youtu\.be\/([\w-]{11})/
+            ];
+
+            for (const pattern of patterns) {
+                const match = url.match(pattern);
+                if (match && match[1]) {
+                    return match[1];
+                }
+            }
+            return null;
+        } catch (e) {
+            console.error('Error extracting YouTube ID:', e);
+            return null;
+        }
+    }
+
+    // Tạo iframe với các tham số tối ưu để tránh lỗi 153
+    function createYouTubeIframe(videoId) {
+        const iframe = document.createElement('iframe');
+
+        // Sử dụng các tham số để tránh lỗi embedding
+        iframe.src = `https://www.youtube.com/embed/${videoId}?` + new URLSearchParams({
+            rel: 0,                    // Tắt video liên quan
+            modestbranding: 1,         // Giảm branding
+            showinfo: 0,               // Ẩn thông tin video
+            enablejsapi: 1,            // Bật JS API
+            origin: window.location.origin, // Thêm origin
+            widget_referrer: window.location.href, // Thêm referrer
+            autoplay: 1,               // Tự động phát
+            playsinline: 1,            // Phát inline trên mobile
+            iv_load_policy: 3,         // Ẩn annotations
+            disablekb: 1,              // Tắt bàn phím
+            controls: 1,               // Hiện controls
+            fs: 1,                     // Cho phép fullscreen
+            hl: 'vi'                   // Ngôn ngữ tiếng Việt
+        }).toString();
+
+        iframe.title = "{{ movie.title }} Trailer";
+        iframe.frameBorder = "0";
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.allowFullscreen = true;
+        iframe.style.width = "100%";
+        iframe.style.height = "100%";
+        iframe.loading = "lazy";
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+
+        return iframe;
+    }
+
+    // Thử phương pháp thay thế với youtube-nocookie.com
+    function createAlternativeIframe(videoId) {
+        const iframe = document.createElement('iframe');
+
+        // Sử dụng youtube-nocookie.com để tránh cookie restrictions
+        iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?` + new URLSearchParams({
+            rel: 0,
+            modestbranding: 1,
+            autoplay: 1,
+            playsinline: 1
+        }).toString();
+
+        iframe.title = "{{ movie.title }} Trailer";
+        iframe.frameBorder = "0";
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+        iframe.allowFullscreen = true;
+        iframe.style.width = "100%";
+        iframe.style.height = "100%";
+
+        return iframe;
+    }
+
+    // Hiển thị thông báo lỗi chi tiết
+    function showErrorMessage(videoId, originalUrl, errorType = 'generic') {
+        let errorMessage = '';
+
+        switch(errorType) {
+            case 'invalid_url':
+                errorMessage = 'URL trailer không hợp lệ hoặc không thể trích xuất Video ID.';
+                break;
+            case 'embed_restricted':
+                errorMessage = 'Trailer này bị hạn chế nhúng. Có thể video yêu cầu đăng nhập hoặc bị giới hạn theo tuổi tác.';
+                break;
+            case 'not_found':
+                errorMessage = 'Không tìm thấy trailer. Video có thể đã bị xóa hoặc chuyển sang chế độ riêng tư.';
+                break;
+            default:
+                errorMessage = 'Không thể tải trailer. Có thể do hạn chế khu vực, bản quyền hoặc cấu hình video.';
+        }
+
+        videoContainer.innerHTML = `
+            <div class="d-flex flex-column justify-content-center align-items-center h-100 text-white p-4">
+                <i class="bi bi-exclamation-triangle-fill display-4 text-warning mb-3"></i>
+                <h4 class="text-center mb-3">Lỗi trình phát video</h4>
+                <p class="text-center mb-3 small">${errorMessage}</p>
+                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                    <a href="${originalUrl}" target="_blank" class="btn btn-warning">
+                        <i class="bi bi-youtube me-2"></i>Mở trên YouTube
+                    </a>
+                    ${videoId ? `<button class="btn btn-outline-light" onclick="retryWithAlternative('${videoId}')">
+                        <i class="bi bi-arrow-clockwise me-2"></i>Thử phương pháp khác
+                    </button>` : ''}
+                </div>
+            </div>
+        `;
+    }
+
+    // Hàm thử lại với phương pháp khác
+    window.retryWithAlternative = function(videoId) {
+        if (!videoId) return;
+
+        videoContainer.innerHTML = `
+            <div class="d-flex flex-column justify-content-center align-items-center h-100 text-white">
+                <div class="spinner-border text-warning mb-3" role="status">
+                    <span class="visually-hidden">Đang thử lại...</span>
+                </div>
+                <p>Đang thử phương pháp khác...</p>
+            </div>
+        `;
+
+        setTimeout(() => {
+            const iframe = createAlternativeIframe(videoId);
+            videoContainer.innerHTML = '';
+            videoContainer.appendChild(iframe);
+
+            // Thêm event listener để bắt lỗi
+            iframe.addEventListener('load', function() {
+                console.log('Alternative iframe loaded successfully');
+            });
+
+            iframe.addEventListener('error', function() {
+                showErrorMessage(videoId, "{{ movie.trailer_url }}", 'embed_restricted');
+            });
+        }, 500);
+    };
+
+    if (trailerModal) {
+        // Khi modal mở
+        trailerModal.addEventListener('show.bs.modal', function() {
+            const originalUrl = "{{ movie.trailer_url }}";
+            const videoId = getYouTubeVideoId(originalUrl);
+
+            console.log('Trailer URL:', originalUrl);
+            console.log('Extracted Video ID:', videoId);
+
+            if (!videoId) {
+                showErrorMessage(null, originalUrl, 'invalid_url');
+                return;
+            }
+
+            // Hiển thị loading
+            videoContainer.innerHTML = `
+                <div class="d-flex flex-column justify-content-center align-items-center h-100 text-white">
+                    <div class="spinner-border text-warning mb-3" role="status">
+                        <span class="visually-hidden">Đang tải...</span>
+                    </div>
+                    <p>Đang tải trailer...</p>
+                </div>
+            `;
+
+            // Tạo iframe sau 500ms
+            setTimeout(() => {
+                const iframe = createYouTubeIframe(videoId);
+                videoContainer.innerHTML = '';
+                videoContainer.appendChild(iframe);
+
+                // Thêm event listener để bắt lỗi
+                iframe.addEventListener('load', function() {
+                    console.log('YouTube iframe loaded successfully');
+                });
+
+                iframe.addEventListener('error', function() {
+                    console.error('YouTube iframe loading failed');
+                    showErrorMessage(videoId, originalUrl, 'embed_restricted');
+                });
+
+                // Kiểm tra sau 3 giây nếu iframe không load được
+                setTimeout(() => {
+                    try {
+                        // Kiểm tra xem iframe có content không
+                        const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                        if (iframeDoc && iframeDoc.body) {
+                            const bodyContent = iframeDoc.body.innerHTML;
+                            if (bodyContent.includes('error') || bodyContent.includes('unavailable')) {
+                                showErrorMessage(videoId, originalUrl, 'not_found');
+                            }
+                        }
+                    } catch (e) {
+                        // Cross-origin error - không thể kiểm tra nội dung
+                        console.log('Cannot check iframe content due to CORS, but iframe loaded');
+                    }
+                }, 3000);
+            }, 500);
+        });
+
+        // Khi modal đóng - dọn dẹp hoàn toàn
+        trailerModal.addEventListener('hidden.bs.modal', function() {
+            videoContainer.innerHTML = `
+                <div class="text-center">
+                    <div class="spinner-border text-warning mb-3" role="status"></div>
+                    <p>Đang tải trailer...</p>
+                </div>
+            `;
+        });
+    }
+
+    // Pre-check video availability
+    function preCheckVideoAvailability() {
+        const originalUrl = "{{ movie.trailer_url }}";
+        const videoId = getYouTubeVideoId(originalUrl);
+
+        if (videoId) {
+            // Tạo một ảnh thumbnail để pre-check
+            const thumb = new Image();
+            thumb.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+            thumb.onload = function() {
+                console.log('YouTube thumbnail loaded - video likely exists');
+            };
+            thumb.onerror = function() {
+                console.warn('YouTube thumbnail failed to load - video may not exist');
+            };
+        }
+    }
+
+    // Chạy pre-check khi trang load
+    preCheckVideoAvailability();
+});
+</script>
+{% endif %}
+
+
+<!-- Showtimes Section -->
+<div class="row showtimes-section animate__animated animate__fadeInUp">
+    <div class="col-12">
+        <h2 class="fw-bold mb-4 section-title">Lịch chiếu</h2>
+
+        <!-- Tab ngày - LUÔN HIỂN THỊ 3 NGÀY -->
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-light p-0">
+                <ul class="nav nav-tabs nav-fill" id="dateTabs" role="tablist">
+                    <!-- Tab hôm nay -->
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active py-3"
+                                id="tab-today"
+                                data-bs-toggle="tab"
+                                data-bs-target="#content-today"
+                                type="button"
+                                role="tab"
+                                aria-controls="content-today"
+                                aria-selected="true">
+                            <div class="d-flex flex-column">
+                                <small class="text-muted mb-1">HÔM NAY</small>
+                                <strong class="fs-6">{{ today|date:"d/m" }}</strong>
+                            </div>
+                        </button>
+                    </li>
+
+                    <!-- Tab ngày mai -->
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link py-3 "
+                                id="tab-tomorrow"
+                                data-bs-toggle="tab"
+                                data-bs-target="#content-tomorrow"
+                                type="button"
+                                role="tab"
+                                aria-controls="content-tomorrow"
+                                aria-selected="false">
+                            <div class="d-flex flex-column">
+                                <small class="text-muted mb-1">NGÀY MAI</small>
+                                <strong class="fs-6">{{ tomorrow|date:"d/m" }}</strong>
+                            </div>
+                        </button>
+                    </li>
+
+                    <!-- Tab ngày kia -->
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link py-3"
+                                id="tab-dayafter"
+                                data-bs-toggle="tab"
+                                data-bs-target="#content-dayafter"
+                                type="button"
+                                role="tab"
+                                aria-controls="content-dayafter"
+                                aria-selected="false">
+                            <div class="d-flex flex-column">
+                                <small class="text-muted mb-1">NGÀY KIA</small>
+                                <strong class="fs-6">{{ day_after_tomorrow|date:"d/m" }}</strong>
+                            </div>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Nội dung tab -->
+            <div class="card-body p-0">
+                <div class="tab-content" id="dateTabsContent">
+
+                    <!-- Tab hôm nay -->
+                    <div class="tab-pane fade show active p-4"
+                         id="content-today"
+                         role="tabpanel"
+                         aria-labelledby="tab-today">
+                        {% with today_showtimes=showtimes_by_date|get_item:today_str %}
+                            {% if today_showtimes %}
+                                <!-- Group showtimes by cinema -->
+                                {% regroup today_showtimes by theater.cinema as cinema_showtimes %}
+
+                                {% for cinema_group in cinema_showtimes %}
+                                <div class="cinema-showtimes mb-4">
+                                    <h5 class="fw-bold text-dark mb-3">
+                                        <i class="bi bi-geo-alt-fill me-2 text-red"></i>
+                                        {{ cinema_group.grouper.name }}
+
+                                    </h5>
+
+                                    <!-- Hiển thị các suất chiếu dạng nút giờ -->
+                                    <div class="showtime-times">
+                                        <div class="d-flex flex-wrap gap-2">
+                                            {% for showtime in cinema_group.list %}
+                                            <a href="{% url 'ticketing:booking' showtime.id %}"
+                                               class="btn btn-time-slot {% if showtime.available_seats > 0 %}btn-available{% else %}btn-soldout{% endif %}">
+                                                <span class="time">{{ showtime.start_time|time:"H:i" }}</span>
+                                                {% if showtime.available_seats > 0 %}
+                                                <small class="price">{{ showtime.price|floatformat:0 }}₫</small>
+                                                {% else %}
+                                                <small class="sold-out">Hết vé</small>
+                                                {% endif %}
+                                            </a>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {% if not forloop.last %}
+                                <hr class="my-4">
+                                {% endif %}
+                                {% endfor %}
+                            {% else %}
+                                <div class="text-center py-5">
+                                    <i class="bi bi-calendar-x display-4 text-muted mb-3"></i>
+                                    <h5 class="text-muted">Không có suất chiếu cho hôm nay</h5>
+                                    <p class="text-muted">Vui lòng chọn ngày khác</p>
+                                </div>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+
+                    <!-- Tab ngày mai -->
+                    <div class="tab-pane fade p-4"
+                         id="content-tomorrow"
+                         role="tabpanel"
+                         aria-labelledby="tab-tomorrow">
+                        {% with tomorrow_showtimes=showtimes_by_date|get_item:tomorrow_str %}
+                            {% if tomorrow_showtimes %}
+                                <!-- Group showtimes by cinema -->
+                                {% regroup tomorrow_showtimes by theater.cinema as cinema_showtimes %}
+
+                                {% for cinema_group in cinema_showtimes %}
+                                <div class="cinema-showtimes mb-4">
+                                    <h5 class="fw-bold text-dark mb-3">
+                                        <i class="bi bi-geo-alt-fill me-2 text-red"></i>
+                                        {{ cinema_group.grouper.name }}
+
+                                    </h5>
+
+                                    <!-- Hiển thị các suất chiếu dạng nút giờ -->
+                                    <div class="showtime-times">
+                                        <div class="d-flex flex-wrap gap-2">
+                                            {% for showtime in cinema_group.list %}
+                                            <a href="{% url 'ticketing:booking' showtime.id %}"
+                                               class="btn btn-time-slot {% if showtime.available_seats > 0 %}btn-available{% else %}btn-soldout{% endif %}">
+                                                <span class="time">{{ showtime.start_time|time:"H:i" }}</span>
+                                                {% if showtime.available_seats > 0 %}
+                                                <small class="price">{{ showtime.price|floatformat:0 }}₫</small>
+                                                {% else %}
+                                                <small class="sold-out">Hết vé</small>
+                                                {% endif %}
+                                            </a>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {% if not forloop.last %}
+                                <hr class="my-4">
+                                {% endif %}
+                                {% endfor %}
+                            {% else %}
+                                <div class="text-center py-5">
+                                    <i class="bi bi-calendar-x display-4 text-muted mb-3"></i>
+                                    <h5 class="text-muted">Không có suất chiếu cho ngày mai</h5>
+                                    <p class="text-muted">Vui lòng chọn ngày khác</p>
+                                </div>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+
+                    <!-- Tab ngày kia -->
+                    <div class="tab-pane fade p-4"
+                         id="content-dayafter"
+                         role="tabpanel"
+                         aria-labelledby="tab-dayafter">
+                        {% with dayafter_showtimes=showtimes_by_date|get_item:day_after_tomorrow_str %}
+                            {% if dayafter_showtimes %}
+                                <!-- Group showtimes by cinema -->
+                                {% regroup dayafter_showtimes by theater.cinema as cinema_showtimes %}
+
+                                {% for cinema_group in cinema_showtimes %}
+                                <div class="cinema-showtimes mb-4">
+                                    <h5 class="fw-bold text-dark mb-3">
+                                        <i class="bi bi-geo-alt-fill me-2 text-red"></i>
+                                        {{ cinema_group.grouper.name }}
+
+                                    </h5>
+
+                                    <!-- Hiển thị các suất chiếu dạng nút giờ -->
+                                    <div class="showtime-times">
+                                        <div class="d-flex flex-wrap gap-2">
+                                            {% for showtime in cinema_group.list %}
+                                            <a href="{% url 'ticketing:booking' showtime.id %}"
+                                               class="btn btn-time-slot {% if showtime.available_seats > 0 %}btn-available{% else %}btn-soldout{% endif %}">
+                                                <span class="time">{{ showtime.start_time|time:"H:i" }}</span>
+                                                {% if showtime.available_seats > 0 %}
+                                                <small class="price">{{ showtime.price|floatformat:0 }}₫</small>
+                                                {% else %}
+                                                <small class="sold-out">Hết vé</small>
+                                                {% endif %}
+                                            </a>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {% if not forloop.last %}
+                                <hr class="my-4">
+                                {% endif %}
+                                {% endfor %}
+                            {% else %}
+                                <div class="text-center py-5">
+                                    <i class="bi bi-calendar-x display-4 text-muted mb-3"></i>
+                                    <h5 class="text-muted">Không có suất chiếu cho {{ day_after_tomorrow|date:"d/m" }}</h5>
+                                    <p class="text-muted">Vui lòng chọn ngày khác</p>
+                                </div>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Reviews Section -->
+
+<div class="row reviews-section mt-5 animate__animated animate__fadeInUp">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold section-title mb-0">Đánh giá và Bình luận</h2>
+            <div class="d-flex align-items-center">
+                <div class="rating-summary me-4">
+                    <div class="d-flex align-items-center">
+                        <div class="overall-rating me-2">
+                            <span class="h3 fw-bold text-dark">{{ movie.rating|floatformat:1 }}</span>
+                            <span class="text-muted">/10</span>
+                        </div>
+                        <div class="star-display-large ms-2">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= movie.rating|floatformat:0|add:"0" %}
+                                    <i class="bi bi-star-fill text-warning"></i>
+                                {% else %}
+                                    <i class="bi bi-star-fill text-light"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <small class="text-muted">{{ reviews.count }} đánh giá</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form review - IMPROVED -->
+        {% if user.is_authenticated %}
+        <div class="card review-form-card mb-4 shadow-sm border-0">
+            <div class="card-header bg-gradient-red text-white fw-bold py-3 d-flex align-items-center">
+                <i class="bi bi-chat-dots-fill me-2"></i>
+                <span>Gửi đánh giá của bạn</span>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" id="reviewForm">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label d-block fw-bold text-dark mb-3">Chấm điểm:</label>
+                        <div class="star-rating-input">
+                            {% for i in "54321" %}
+                            <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" required>
+                            <label for="star{{ i }}" title="{{ i }} sao">
+                                <i class="bi bi-star-fill"></i>
+                            </label>
+                            {% endfor %}
+                            <div class="rating-text ms-3 d-inline-block align-middle">
+                                <span id="ratingText">Chọn số sao</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="id_comment" class="form-label fw-bold text-dark mb-2">Nhận xét của bạn</label>
+                        <textarea name="comment" id="id_comment" class="form-control " rows="4"
+                                  placeholder="Chia sẻ cảm nhận của bạn về bộ phim này..."
+                                  maxlength="500" required data-bs-theme="dark"></textarea>
+                        <div class="d-flex justify-content-between mt-2">
+                            <small class="text-muted">Tối đa 500 ký tự</small>
+                            <small class="text-muted"><span id="charCount">0</span>/500</small>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-red-primary px-4 py-2 fw-bold">
+                            <i class="bi bi-send-fill me-2"></i> Gửi đánh giá
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div class="card border-warning mb-4 animate__animated animate__pulse">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-chat-square-text display-4 text-warning mb-3"></i>
+                <h5 class="card-title text-dark mb-2">Bạn muốn đánh giá phim này?</h5>
+                <p class="card-text text-muted mb-3">Đăng nhập để chia sẻ cảm nhận của bạn về bộ phim.</p>
+                <a href="{% url 'ticketing:login' %}" class="btn btn-warning fw-bold me-2">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Đăng nhập
+                </a>
+                <a href="{% url 'ticketing:register' %}" class="btn btn-outline-dark">
+                    <i class="bi bi-person-plus me-2"></i>Đăng ký
+                </a>
+            </div>
+        </div>
+        {% endif %}
+        </div>
+    </div>
+
+<!-- Review Filters and Sorting -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold text-dark mb-0">
+        {% if reviews %}
+            {{ total_reviews_count }} đánh giá
+        {% else %}
+            Chưa có đánh giá
+        {% endif %}
+    </h5>
+
+    {% if reviews %}
+    <div class="dropdown">
+        <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button"
+                id="sortReviewsDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-sort-down me-1"></i>
+            {% if sort == 'newest' %}Mới nhất
+            {% elif sort == 'oldest' %}Cũ nhất
+            {% elif sort == 'highest' %}Điểm cao nhất
+            {% elif sort == 'lowest' %}Điểm thấp nhất
+            {% else %}Sắp xếp{% endif %}
+        </button>
+        <ul class="dropdown-menu" aria-labelledby="sortReviewsDropdown">
+            <li>
+                <a class="dropdown-item sort-review-item {% if sort == 'newest' %}active fw-bold{% endif %}"
+                   href="#" data-sort="newest">
+                    Mới nhất
+                </a>
+            </li>
+            <li>
+                <a class="dropdown-item sort-review-item {% if sort == 'oldest' %}active fw-bold{% endif %}"
+                   href="#" data-sort="oldest">
+                    Cũ nhất
+                </a>
+            </li>
+            <li>
+                <a class="dropdown-item sort-review-item {% if sort == 'highest' %}active fw-bold{% endif %}"
+                   href="#" data-sort="highest">
+                    Điểm cao nhất
+                </a>
+            </li>
+            <li>
+                <a class="dropdown-item sort-review-item {% if sort == 'lowest' %}active fw-bold{% endif %}"
+                   href="#" data-sort="lowest">
+                    Điểm thấp nhất
+                </a>
+            </li>
+        </ul>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Review Statistics với filter -->
+{% if reviews %}
+<div class="card mb-4 border-0 bg-light">
+    <div class="card-body py-3">
+        <!-- Nút reset filter -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="mb-0 text-dark fw-bold">Lọc đánh giá theo số sao:</h6>
+            {% if rating_filter != 'all' %}
+            <button class="btn btn-sm btn-outline-light" id="resetFilterBtn">
+                <i class="bi bi-x-circle me-1"></i>Xóa lọc
+            </button>
+            {% endif %}
+        </div>
+
+        <div class="row text-center">
+            <div class="col-md-3 border-end">
+                <button class="btn btn-link text-decoration-none p-0 rating-filter-btn {% if rating_filter == '5' %}active{% endif %}"
+                        data-rating="5">
+                    <div class="h5 fw-bold mb-1 {% if rating_filter == '5' %}text-white{% else %}text-primary{% endif %}">
+                        {% if rating_stats.5 %}{{ rating_stats.5 }}{% else %}0{% endif %}
+                    </div>
+                    <small class="{% if rating_filter == '5' %}text-white{% else %}text-muted{% endif %}">5 sao</small>
+                </button>
+            </div>
+            <div class="col-md-3 border-end">
+                <button class="btn btn-link text-decoration-none p-0 rating-filter-btn {% if rating_filter == '4' %}active{% endif %}"
+                        data-rating="4">
+                    <div class="h5 fw-bold mb-1 {% if rating_filter == '4' %}text-white{% else %}text-info{% endif %}">
+                        {% if rating_stats.4 %}{{ rating_stats.4 }}{% else %}0{% endif %}
+                    </div>
+                    <small class="{% if rating_filter == '4' %}text-white{% else %}text-muted{% endif %}">4 sao</small>
+                </button>
+            </div>
+            <div class="col-md-3 border-end">
+                <button class="btn btn-link text-decoration-none p-0 rating-filter-btn {% if rating_filter == '3' %}active{% endif %}"
+                        data-rating="3">
+                    <div class="h5 fw-bold mb-1 {% if rating_filter == '3' %}text-white{% else %}text-warning{% endif %}">
+                        {% if rating_stats.3 %}{{ rating_stats.3 }}{% else %}0{% endif %}
+                    </div>
+                    <small class="{% if rating_filter == '3' %}text-white{% else %}text-muted{% endif %}">3 sao</small>
+                </button>
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-link text-decoration-none p-0 rating-filter-btn {% if rating_filter == 'under3' %}active{% endif %}"
+                        data-rating="under3">
+                    <div class="h5 fw-bold mb-1 {% if rating_filter == 'under3' %}text-white{% else %}text-secondary{% endif %}">
+                        {% if rating_stats.2 or rating_stats.1 %}
+                            {{ rating_stats.2|default:0|add:rating_stats.1|default:0 }}
+                        {% else %}
+                            0
+                        {% endif %}
+                    </div>
+                    <small class="{% if rating_filter == 'under3' %}text-white{% else %}text-muted{% endif %}">Dưới 3 sao</small>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div id="reviews-container">
+    {% include 'movies/_reviews_partial.html' with movie=movie reviews=reviews has_more_reviews=has_more_reviews remaining_reviews_count=remaining_reviews_count %}
+</div>
+
+
+    <!-- Recommended Movies Section -->
+{% if recommended_movies %}
+<div class="row recommended-movies-section mt-5 animate__animated animate__fadeInUp">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold section-title mb-0">Phim có thể bạn sẽ thích</h2>
+            <div class="recommendation-controls">
+                <button class="btn btn-sm btn-outline-secondary me-2" id="prevRec">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-secondary" id="nextRec">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Recommendation Progress -->
+        <div class="recommendation-progress mb-3">
+            <div class="progress" style="height: 4px;">
+                <div class="progress-bar bg-red" id="recProgressBar" style="width: 25%"></div>
+            </div>
+        </div>
+
+        <div class="position-relative">
+            <div class="recommendation-container">
+                <div class="row flex-nowrap overflow-hidden" id="recommendationRow">
+                    {% for rec in recommended_movies %}
+                    <div class="col-6 col-sm-4 col-md-3 col-lg-2 rec-movie-col">
+                        <div class="card h-100 movie-recommendation-card shadow-sm rec-movie-card">
+                            <!-- Movie Poster with Status Badge -->
+                            <div class="position-relative">
+                                <img src="{{ rec.poster_url }}"
+                                     class="card-img-top movie-rec-poster"
+                                     alt="{{ rec.title }}"
+                                     loading="lazy">
+                                <div class="movie-rec-badges">
+                                    <span class="badge {% if rec.status == 'showing' %}bg-success
+    {% elif rec.status == 'coming_soon' %}bg-warning text-dark
+    {% else %}bg-secondary{% endif %}
+    position-absolute top-0 start-0 m-2">
+    {% if rec.status == 'showing' %}Đang chiếu
+    {% elif rec.status == 'coming_soon' %}Sắp chiếu
+    {% else %}Ngừng chiếu{% endif %}
+</span>
+                                    {% if rec.is_new %}
+                                    <span class="badge bg-danger position-absolute top-0 end-0 m-2">Mới</span>
+                                    {% endif %}
+                                </div>
+                                <!-- Quick View Overlay -->
+                                <div class="rec-movie-overlay">
+                                    <div class="overlay-content">
+                                        <button class="btn btn-red-primary btn-sm quick-view-btn"
+                                                data-movie-id="{{ rec.id }}"
+                                                data-bs-toggle="tooltip"
+                                                data-bs-title="Xem nhanh">
+                                            <i class="bi bi-eye-fill"></i>
+                                        </button>
+                                        <a href="{% url 'ticketing:movie_detail' rec.id %}"
+                                           class="btn btn-light btn-sm mt-2"
+                                           data-bs-toggle="tooltip"
+                                           data-bs-title="Chi tiết">
+                                            <i class="bi bi-arrow-right"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Movie Info -->
+                            <div class="card-body d-flex flex-column p-3">
+                                <h6 class="card-title fw-bold text-white-800 mb-1 rec-movie-title" title="{{ rec.title }}">
+                                    {{ rec.title|truncatechars:25 }}
+                                </h6>
+
+                                <span class="badge {% if rec.status == 'showing' %}bg-success
+    {% elif rec.status == 'coming_soon' %}bg-warning text-dark
+    {% else %}bg-secondary{% endif %}
+    position-absolute top-0 start-0 m-2">
+    {% if rec.status == 'showing' %}Đang chiếu
+    {% elif rec.status == 'coming_soon' %}Sắp chiếu
+    {% else %}Ngừng chiếu{% endif %}
+</span>
+
+                                <!-- Rating and Genres -->
+                                <div class="mt-auto">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div class="star-rating-small">
+                                            <i class="bi bi-star-fill text-warning"></i>
+                                            <span class="fw-bold text-dark">{{ rec.rating|floatformat:1 }}</span>
+                                        </div>
+                                        {% if rec.genres.all %}
+                                        <div class="rec-genres">
+                                            {% for genre in rec.genres.all|slice:":2" %}
+                                            <span class="badge bg-light text-dark border small">{{ genre.name }}</span>
+                                            {% endfor %}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="card-footer bg-transparent border-top-0 p-3 pt-0">
+                                <div class="d-grid gap-2">
+                                    <a href="{% url 'ticketing:movie_detail' rec.id %}"
+                                       class="btn btn-red-outline btn-sm">
+                                        Chi tiết
+                                    </a>
+                                    {% if rec.status == 'showing' %}
+                                    <button class="btn btn-red-primary btn-sm quick-booking-btn text-white"
+                                            data-movie-id="{{ rec.id }}"
+                                            data-movie-title="{{ rec.title }}">
+                                        Đặt vé ngay
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick View Modal -->
+        <div class="modal fade" id="quickViewModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="quickViewTitle">Xem nhanh</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body" id="quickViewContent">
+                        <!-- Content loaded by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Improved Recommendation Styles */
+.recommendation-container {
+    position: relative;
+    overflow: hidden;
+}
+
+#recommendationRow {
+    transition: transform 0.3s ease;
+    scroll-behavior: smooth;
+}
+
+.rec-movie-col {
+    padding: 0 8px;
+    flex: 0 0 auto;
+    width: 50%; /* 2 items on mobile */
+}
+
+@media (min-width: 576px) {
+    .rec-movie-col {
+        width: 33.333%; /* 3 items on sm */
+    }
+}
+
+@media (min-width: 768px) {
+    .rec-movie-col {
+        width: 25%; /* 4 items on md */
+    }
+}
+
+@media (min-width: 992px) {
+    .rec-movie-col {
+        width: 20%; /* 5 items on lg */
+    }
+}
+
+@media (min-width: 1200px) {
+    .rec-movie-col {
+        width: 16.666%; /* 6 items on xl */
+    }
+}
+
+.movie-recommendation-card {
+    border-radius: 12px;
+    border: 1px solid #e8e8e8;
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.movie-recommendation-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(239, 83, 80, 0.15);
+    border-color: #ef5350;
+}
+
+.movie-rec-poster {
+    height: 200px;
+    object-fit: cover;
+    border-top-left-radius: 11px;
+    border-top-right-radius: 11px;
+    transition: transform 0.3s ease;
+}
+
+.movie-recommendation-card:hover .movie-rec-poster {
+    transform: scale(1.05);
+}
+
+/* Overlay Effect */
+.rec-movie-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    opacity: 0;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.movie-recommendation-card:hover .rec-movie-overlay {
+    opacity: 1;
+}
+
+.overlay-content {
+    transform: translateY(20px);
+    transition: transform 0.3s ease;
+}
+
+.movie-recommendation-card:hover .overlay-content {
+    transform: translateY(0);
+}
+
+.quick-view-btn {
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Badges */
+.movie-rec-badges .badge {
+    font-size: 0.6rem;
+    padding: 4px 6px;
+}
+
+/* Text truncation */
+.rec-movie-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.9rem;
+    line-height: 1.3;
+}
+
+/* Star rating */
+.star-rating-small {
+    font-size: 0.8rem;
+}
+
+/* Genres */
+.rec-genres .badge {
+    font-size: 0.6rem;
+    padding: 2px 4px;
+    margin-left: 2px;
+}
+
+/* Progress bar */
+.recommendation-progress {
+    max-width: 200px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Controls */
+.recommendation-controls .btn {
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Quick booking button */
+.quick-booking-btn {
+    font-size: 0.75rem;
+    padding: 6px 8px;
+}
+    /* Load More Button Styles */
+#load-more-reviews {
+    border-radius: 25px;
+    padding: 10px 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border: 2px solid #007bff;
+}
+
+#load-more-reviews:hover {
+    background-color: #007bff;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+}
+
+#load-more-reviews:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+#remaining-count {
+    font-size: 0.8rem;
+    padding: 4px 8px;
+}
+
+/* Animation for new reviews */
+.review-item-card {
+    transition: all 0.5s ease;
+}
+</style>
+
+<script>
+
+    const recommendationRow = document.getElementById('recommendationRow');
+    const prevBtn = document.getElementById('prevRec');
+    const nextBtn = document.getElementById('nextRec');
+    const progressBar = document.getElementById('recProgressBar');
+
+    if (!recommendationRow) return;
+
+    const recCards = document.querySelectorAll('.rec-movie-card');
+    const totalCards = recCards.length;
+    let currentPosition = 0;
+    let cardsPerView = getCardsPerView();
+
+    function getCardsPerView() {
+        const width = window.innerWidth;
+        if (width < 576) return 2;
+        if (width < 768) return 3;
+        if (width < 992) return 4;
+        if (width < 1200) return 5;
+        return 6;
+    }
+
+    function updateProgress() {
+        const progress = ((currentPosition / (totalCards - cardsPerView)) * 100) || 0;
+        progressBar.style.width = `${Math.min(progress, 100)}%`;
+    }
+
+    function scrollToPosition() {
+        const cardWidth = recCards[0].offsetWidth + 16; // including gap
+        recommendationRow.style.transform = `translateX(-${currentPosition * cardWidth}px)`;
+        updateProgress();
+        updateButtonStates();
+    }
+
+    function updateButtonStates() {
+        prevBtn.disabled = currentPosition === 0;
+        nextBtn.disabled = currentPosition >= totalCards - cardsPerView;
+    }
+
+    function nextSlide() {
+        if (currentPosition < totalCards - cardsPerView) {
+            currentPosition++;
+            scrollToPosition();
+        }
+    }
+
+    function prevSlide() {
+        if (currentPosition > 0) {
+            currentPosition--;
+            scrollToPosition();
+        }
+    }
+
+    // Event listeners
+    prevBtn.addEventListener('click', prevSlide);
+    nextBtn.addEventListener('click', nextSlide);
+
+    // Handle window resize
+    window.addEventListener('resize', function() {
+        cardsPerView = getCardsPerView();
+        currentPosition = Math.min(currentPosition, Math.max(0, totalCards - cardsPerView));
+        scrollToPosition();
+    });
+
+    // Initialize
+    updateProgress();
+    updateButtonStates();
+
+    // Quick view functionality
+    const quickViewBtns = document.querySelectorAll('.quick-view-btn');
+    const quickViewModal = new bootstrap.Modal(document.getElementById('quickViewModal'));
+    const quickViewContent = document.getElementById('quickViewContent');
+    const quickViewTitle = document.getElementById('quickViewTitle');
+
+    quickViewBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const movieId = this.dataset.movieId;
+            loadQuickView(movieId);
+        });
+    });
+
+    function loadQuickView(movieId) {
+        // Show loading
+        quickViewContent.innerHTML = `
+            <div class="text-center py-4">
+                <div class="spinner-border text-red" role="status">
+                    <span class="visually-hidden">Đang tải...</span>
+                </div>
+                <p class="mt-2">Đang tải thông tin...</p>
+            </div>
+        `;
+
+        // Simulate API call - replace with actual API endpoint
+        setTimeout(() => {
+            // This would be your actual API call
+            // fetch(`/api/movies/${movieId}/quick-view/`)
+            quickViewContent.innerHTML = `
+                <div class="row">
+                    <div class="col-md-4">
+                        <img src="${recCards[movieId-1]?.querySelector('img')?.src || ''}"
+                             class="img-fluid rounded" alt="Movie poster">
+                    </div>
+                    <div class="col-md-8">
+                        <h6>Thông tin nhanh</h6>
+                        <p>Đây là nội dung xem nhanh cho phim. Bạn có thể thêm thông tin chi tiết, trailer nhúng, hoặc các tính năng khác ở đây.</p>
+                        <div class="d-grid gap-2">
+                            <a href="/movie/${movieId}/" class="btn btn-red-primary">Xem chi tiết</a>
+                            <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }, 500);
+
+        quickViewModal.show();
+    }
+
+    // Quick booking functionality
+    const quickBookingBtns = document.querySelectorAll('.quick-booking-btn');
+    quickBookingBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const movieId = this.dataset.movieId;
+            const movieTitle = this.dataset.movieTitle;
+
+            // Redirect to booking page or show quick booking modal
+            window.location.href = `/booking/?movie=${movieId}`;
+            // Alternatively, you could show a quick booking modal here
+        });
+    });
+
+    // Initialize tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+</script>
+{% endif %}
+
+<style>
+  /* Load More Button Styles */
+#load-more-reviews {
+    border-radius: 25px;
+    padding: 10px 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border: 2px solid #007bff;
+}
+
+#load-more-reviews:hover:not(:disabled) {
+    background-color: #007bff;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+}
+
+#load-more-reviews:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Animation for new reviews */
+.review-item-card {
+    transition: all 0.5s ease;
+}
+.showtimes-section .nav-tabs .nav-link {
+    border: none;
+    color: #6c757d;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.showtimes-section .nav-tabs .nav-link:hover {
+    border: none;
+    color: #ef5350;
+    background-color: rgba(239, 83, 80, 0.05);
+}
+
+.showtimes-section .nav-tabs .nav-link.active {
+    border: none;
+    border-bottom: 3px solid #ef5350;
+    color: #ef5350;
+    background-color: transparent;
+    font-weight: 600;
+}
+
+.nav-link small {
+    color: #aaa; /* màu nhẹ cho dòng nhỏ */
+}
+
+.nav-link.active small {
+    color: #fff; /* khi active thì sáng rõ */
+}
+
+    .text-dark-custom {
+    color: #000000 !important;
+}
+    body {
+        background-color: #f5f7fa; /* Nền rất nhẹ, hơi xanh xám */
+        font-family: 'Poppins', sans-serif; /* Một font hiện đại, rõ ràng */
+        color: #333; /* Màu chữ mặc định */
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        color: #333; /* Màu chữ tiêu đề */
+    }
+
+    .section-title {
+        color: #ef5350; /* Màu đỏ ấm áp cho tiêu đề các section */
+        border-bottom: 2px solid #f0f0f0;
+        padding-bottom: 10px;
+        margin-bottom: 30px !important;
+    }
+
+    /* Movie Detail Section */
+    .movie-detail-section {
+
+        background-color: #ffffff;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        align-items: center;
+    }
+    .movie-poster {
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .movie-info-box {
+        padding-left: 30px;
+    }
+    .movie-title {
+        color: #ef5350; /* Đỏ ấm */
+        font-size: 2.5rem;
+        line-height: 1.2;
+    }
+    .movie-status-badge {
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+    .movie-meta-info i {
+        color: #ffc107; /* Vàng sao */
+    }
+    .text-muted-dark {
+        color: #6a6a6a !important; /* Xám đậm hơn cho thông tin chi tiết */
+        font-weight: 500;
+    }
+    .movie-genre-badge {
+        background-color: #f0f0f0;
+        color: #555;
+        padding: 0.4em 0.8em;
+        border-radius: 5px;
+        font-weight: 500;
+        border: 1px solid #e0e0e0;
+    }
+    .movie-description h5 {
+        color: #ef5350;
+    }
+    .text-gray-700 {
+        color: #5a5a5a !important;
+        line-height: 1.7;
+    }
+
+    /* Trailer Button */
+    .btn-red-trailer {
+        background-color: #ef5350;
+        border-color: #ef5350;
+        color: white;
+        padding: 12px 25px;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(239, 83, 80, 0.3);
+        cursor: pointer;
+    }
+    .btn-red-trailer:hover {
+        background-color: #d32f2f;
+        border-color: #d32f2f;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(239, 83, 80, 0.4);
+    }
+    .animate__headShake {
+        animation-iteration-count: infinite;
+        animation-delay: 2s;
+        animation-duration: 2s;
+    }
+
+    /* Trailer Modal Styles */
+    .modal-content {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .modal-header {
+        border-bottom: 2px solid #333;
+    }
+    .modal-body {
+        background: #000;
+    }
+    .ratio-16x9 {
+        --bs-aspect-ratio: 56.25%; /* 16:9 aspect ratio */
+    }
+
+    /* Showtimes Tab Styles */
+.nav-tabs .nav-link {
+    border: none;
+    color: #6c757d;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.nav-tabs .nav-link:hover {
+    border: none;
+    color: #ef5350;
+    background-color: rgba(239, 83, 80, 0.05);
+}
+
+.nav-tabs .nav-link.active {
+    border: none;
+    border-bottom: 3px solid #ef5350;
+    color: #ef5350;
+    background-color: transparent;
+    font-weight: 600;
+}
+
+.nav-tabs .nav-link.active .text-muted {
+    color: #ef5350 !important;
+}
+
+/* Time Slot Button Styles */
+.btn-time-slot {
+    width: 100px;
+    height: 70px;
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    padding: 8px;
+}
+
+.btn-available {
+    background-color: white;
+    color: #333;
+}
+
+.btn-available:hover {
+    border-color: #ef5350;
+    background-color: rgba(239, 83, 80, 0.05);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(239, 83, 80, 0.2);
+}
+
+.btn-soldout {
+    background-color: #f8f9fa;
+    color: #6c757d;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.btn-soldout:hover {
+    border-color: #6c757d;
+    transform: none;
+    box-shadow: none;
+}
+
+.time {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.price {
+    font-size: 0.75rem;
+    color: #28a745;
+    font-weight: 500;
+}
+
+.sold-out {
+    font-size: 0.75rem;
+    color: #dc3545;
+    font-weight: 500;
+}
+
+.cinema-showtimes h5 {
+    color: #333;
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .btn-time-slot {
+        width: 90px;
+        height: 65px;
+    }
+
+    .time {
+        font-size: 1rem;
+    }
+
+    .price, .sold-out {
+        font-size: 0.7rem;
+    }
+}
+
+    /* Reviews Section */
+    .reviews-section {
+        margin-top: 60px;
+    }
+    .review-form-card, .review-item-card {
+        border-radius: 12px;
+        border: 1px solid #e0e0e0;
+    }
+    .review-form-card .card-header {
+        background-color: #fff3f2 !important;
+        color: #ef5350 !important;
+        border-bottom: 1px solid #e0e0e0;
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+    }
+    .text-gray-700 {
+        color: #5a5a5a !important;
+    }
+    .text-gray-800 {
+        color: #333333 !important;
+    }
+
+    /* Star Rating Form */
+    .star-rating-form {
+        direction: rtl;
+        display: inline-flex;
+        font-size: 2.2rem; /* Sao to hơn */
+        vertical-align: middle;
+    }
+    .star-rating-form input[type="radio"] {
+        display: none;
+    }
+    .star-rating-form label {
+        color: #e0e0e0; /* Sao chưa chọn màu xám nhạt */
+        cursor: pointer;
+        transition: color 0.2s;
+        padding: 0 2px;
+    }
+    .star-rating-form label i { /* Dùng icon Bootstrap */
+        font-size: 2.2rem;
+    }
+    .star-rating-form input[type="radio"]:checked ~ label i,
+    .star-rating-form label:hover i,
+    .star-rating-form label:hover ~ label i {
+        color: #ffc107; /* Vàng khi chọn/hover */
+    }
+
+    /* Star Display Read-only */
+    .star-display-read-only {
+        font-size: 1.4rem; /* Kích thước sao review */
+        vertical-align: middle;
+    }
+    .star-display-read-only i {
+        color: #e0e0e0; /* Sao chưa đầy */
+    }
+    .star-display-read-only i.filled {
+        color: #ffc107; /* Sao đầy */
+    }
+
+    /* Recommended Movies Section */
+    .recommended-movies-section {
+        margin-top: 60px;
+    }
+    .movie-recommendation-card {
+        border-radius: 12px;
+        border: 1px solid #e0e0e0;
+        transition: all 0.2s ease;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+    }
+    .movie-recommendation-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        border-color: #ef5350;
+    }
+    .movie-rec-poster {
+        border-top-left-radius: 11px;
+        border-top-right-radius: 11px;
+    }
+    .movie-recommendation-card .card-title {
+        color: #333;
+    }
+    .btn-red-outline {
+        color: #ef5350;
+        border-color: #ef5350;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    .btn-red-outline:hover {
+        background-color: #ef5350;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    /* Animate.css adjustments */
+    .animate__fadeIn {
+        animation-duration: 0.8s;
+    }
+    .animate__fadeInUp {
+        animation-duration: 0.8s;
+        animation-delay: 0.2s;
+    }
+/* Showtimes Tab Styles */
+.nav-tabs .nav-link {
+    border: none;
+    color: #6c757d;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.nav-tabs .nav-link:hover {
+    border: none;
+    color: #ef5350;
+    background-color: rgba(239, 83, 80, 0.05);
+}
+
+.nav-tabs .nav-link.active {
+    border: none;
+    border-bottom: 3px solid #ef5350;
+    color: #ef5350;
+    background-color: transparent;
+    font-weight: 600;
+}
+
+.nav-tabs .nav-link.active .text-muted {
+    color: #ef5350 !important;
+}
+
+/* Showtime Card Improvements */
+.showtime-card {
+    border-radius: 12px;
+    border: 1px solid #e8e8e8;
+    transition: all 0.3s ease;
+}
+
+.showtime-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    border-color: #ef5350;
+}
+
+.time-slot {
+    border-radius: 8px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border: 2px solid #e9ecef;
+    transition: all 0.2s ease;
+}
+
+.time-slot:hover {
+    border-color: #ef5350;
+    background-color: rgba(239, 83, 80, 0.05);
+}
+
+.cinema-showtimes h5 {
+    color: #333;
+    font-size: 1.1rem;
+}
+
+/* Badge styles */
+.badge {
+    font-size: 0.7rem;
+    padding: 4px 8px;
+}
+/* Nút giờ chiếu - style chung */
+.btn-time-slot {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 85px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    text-align: center;
+}
+
+/* Nút có vé */
+.btn-available {
+    background-color: #2a2a2a; /* xám đậm, hợp nền đen */
+    color: #f8f9fa;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.btn-available:hover {
+    background-color: #000; /* hover sang đen hẳn */
+    border-color: #d32f2f; /* viền đỏ nhẹ */
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+/* Nút hết vé */
+.btn-soldout {
+    background-color: #3a3a3a; /* xám hơn chút để phân biệt */
+    color: #999;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Hiển thị giá và chữ rõ hơn */
+.btn-time-slot .time {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.btn-time-slot .price {
+    font-size: 0.8rem;
+    color: #bbb;
+}
+
+.btn-soldout .sold-out {
+    font-size: 0.8rem;
+    color: #888;
+}
+/* Reviews Section Styles */
+.reviews-section {
+    margin-top: 60px;
+}
+
+.bg-gradient-red {
+    background: linear-gradient(135deg, #ef5350, #d32f2f) !important;
+}
+
+/* Star Rating Input - IMPROVED */
+.star-rating-input {
+    direction: rtl;
+    display: inline-flex;
+    align-items: center;
+    font-size: 2.5rem;
+    vertical-align: middle;
+    background: rgba(239, 83, 80, 0.05);
+    padding: 10px 15px;
+    border-radius: 10px;
+}
+.star-rating-input input[type="radio"] {
+    display: none;
+}
+.star-rating-input label {
+    color: #e0e0e0;
+    cursor: pointer;
+    transition: all 0.2s;
+    padding: 0 5px;
+}
+.star-rating-input label:hover,
+.star-rating-input label:hover ~ label,
+.star-rating-input input[type="radio"]:checked ~ label {
+    color: #ffc107;
+    transform: scale(1.1);
+}
+.star-rating-input label i {
+    font-size: 2.5rem;
+}
+.rating-text {
+    font-weight: 600;
+    color: #666;
+    min-width: 120px;
+}
+
+/* Star Display Read-only */
+.star-display-read-only {
+    font-size: 1.2rem;
+    vertical-align: middle;
+}
+.star-display-large {
+    font-size: 1.5rem;
+}
+
+/* Review Cards */
+.review-form-card, .review-item-card {
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.review-item-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1) !important;
+}
+
+/* User Avatar */
+.user-avatar {
+    width: 50px;
+    height: 50px;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+/* Review Content */
+.review-content {
+    line-height: 1.6;
+    white-space: pre-line;
+}
+
+/* Like and Reply Buttons */
+.like-btn, .reply-btn {
+    font-size: 0.85rem;
+    padding: 5px 10px;
+    border-radius: 20px;
+}
+
+/* Pagination */
+.pagination .page-link {
+    color: #ef5350;
+    border: 1px solid #dee2e6;
+}
+.pagination .page-link:hover {
+    color: #d32f2f;
+    background-color: #f8f9fa;
+    border-color: #dee2e6;
+}
+.pagination .page-item.active .page-link {
+    background-color: #ef5350;
+    border-color: #ef5350;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .star-rating-input {
+        font-size: 2rem;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .star-rating-input label i {
+        font-size: 2rem;
+    }
+    .rating-text {
+        margin-top: 10px;
+        margin-left: 0 !important;
+    }
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+    }
+}
+/* Rating filter active state */
+.rating-filter-btn.active {
+    background-color: #ef5350;
+    border-radius: 8px;
+    padding: 10px 5px !important;
+}
+
+/* Loading animation */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.reviews-list {
+    animation: fadeIn 0.3s ease-in;
+}
+
+/* Pagination styles */
+.pagination-link {
+    cursor: pointer;
+}
+/* Rating filter active state - IMPROVED */
+.rating-filter-btn {
+    transition: all 0.3s ease;
+    border-radius: 8px;
+    padding: 10px 5px !important;
+}
+
+.rating-filter-btn.active {
+    background: linear-gradient(135deg, #ef5350, #d32f2f) !important;
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(239, 83, 80, 0.3);
+}
+
+.rating-filter-btn:hover:not(.active) {
+    background-color: rgba(239, 83, 80, 0.1);
+    transform: translateY(-2px);
+}
+
+/* Ensure text is visible in active state */
+.rating-filter-btn.active div,
+.rating-filter-btn.active small {
+    color: white !important;
+    font-weight: 600;
+}
+
+/* Sort dropdown active item */
+.sort-review-item.active {
+    background-color: #ef5350;
+    color: white;
+}
+
+/* Smooth transitions for all interactive elements */
+.pagination-link,
+.sort-review-item,
+.rating-filter-btn {
+    transition: all 0.2s ease-in-out;
+}
+
+/* Loading animation improvements */
+@keyframes smoothFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.reviews-list {
+    animation: smoothFadeIn 0.4s ease-out;
+}
+/* Pagination styles */
+.pagination-link {
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.pagination-link:hover {
+    background-color: #f8f9fa;
+}
+/* Reviews Compact Styles */
+.review-item {
+    border-radius: 10px;
+    transition: all 0.2s ease;
+    border: 1px solid #e9ecef;
+}
+
+.review-item:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transform: translateY(-1px);
+}
+
+.user-avatar {
+    font-weight: 600;
+}
+
+.star-rating {
+    line-height: 1;
+}
+
+/* Compact buttons */
+.btn-like, .btn-reply {
+    border-radius: 15px;
+    transition: all 0.2s ease;
+}
+
+.btn-like:hover, .btn-reply:hover {
+    transform: translateY(-1px);
+}
+
+/* Load more button improvements */
+#load-more-reviews {
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+#load-more-reviews:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.2);
+}
+
+#load-more-reviews:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Better spacing */
+.reviews-list {
+    margin-bottom: 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 576px) {
+    .review-item .card-body {
+        padding: 1rem;
+    }
+
+    .user-avatar {
+        width: 36px !important;
+        height: 36px !important;
+        font-size: 0.8rem !important;
+    }
+}
+    /* Poppins font import */
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+</style>
+
+<script>
+document.addEventListener("click", function(e) {
+    const button = e.target.closest("#load-more-reviews");
+    if (!button) return;
+
+    e.preventDefault();
+    const nextPage = button.dataset.page;
+    const url = new URL(window.location.href);
+    url.searchParams.set("page", nextPage);
+
+    fetch(url.toString(), {
+        headers: { "X-Requested-With": "XMLHttpRequest" }
+    })
+    .then(res => res.text())
+    .then(html => {
+        const tempDiv = document.createElement("div");
+        tempDiv.innerHTML = html;
+
+        const newReviews = tempDiv.querySelector(".reviews-list");
+        const newButtonContainer = tempDiv.querySelector("#load-more-container");
+
+        const currentList = document.querySelector(".reviews-list");
+        const loadMoreContainer = document.querySelector("#load-more-container");
+
+        // Append review mới
+        if (newReviews) {
+            currentList.innerHTML += newReviews.innerHTML;
+        }
+
+        // Cập nhật nút "Tải thêm"
+        if (newButtonContainer) {
+            loadMoreContainer.innerHTML = newButtonContainer.innerHTML;
+        } else {
+            loadMoreContainer.remove();
+        }
+    })
+    .catch(err => console.error("❌ Lỗi tải thêm:", err));
+});
+</script>
+{% endblock %}

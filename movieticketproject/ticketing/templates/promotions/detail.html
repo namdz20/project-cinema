@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ promotion.title }} - MovieTicket{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'ticketing:home' %}">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'ticketing:promotion_list' %}">Khuyến mãi</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ promotion.title|truncatewords:4 }}</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="promotion-header mb-4 text-center">
+                <span class="badge bg-danger fs-5 mb-3">
+                    {% if promotion.discount_type == 'percentage' %}
+                        GIẢM {{ promotion.discount_value }}%
+                    {% else %}
+                        GIẢM {{ promotion.discount_value|floatformat:0 }}₫
+                    {% endif %}
+                </span>
+                <h1 class="promotion-title fw-bold text-white mb-3">{{ promotion.title }}</h1>
+                <span class="badge bg-secondary fs-6">
+                    <i class="bi bi-tag me-2"></i>Mã: {{ promotion.code }}
+                </span>
+            </div>
+
+            <!-- Image -->
+            {% if promotion.image_url %}
+            <div class="promotion-image mb-5 text-center">
+                <img src="{{ promotion.image_url }}" class="img-fluid rounded-3 shadow" alt="{{ promotion.title }}"
+                     style="max-height: 400px; width: auto;">
+            </div>
+            {% endif %}
+
+            <!-- Details -->
+            <div class="promotion-details-card card mb-5">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="card-title mb-0"><i class="bi bi-info-circle me-2"></i>Chi tiết khuyến mãi</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="detail-item mb-3">
+                                <h6 class="text-danger"><i class="bi bi-calendar-event me-2"></i>Thời gian áp dụng</h6>
+                                <p>Từ {{ promotion.start_date|date:"d/m/Y" }} đến {{ promotion.end_date|date:"d/m/Y" }}</p>
+                            </div>
+                            <div class="detail-item mb-3">
+                                <h6 class="text-danger"><i class="bi bi-currency-dollar me-2"></i>Điều kiện áp dụng</h6>
+                                <p>Đơn từ {{ promotion.min_order_value|floatformat:0 }}₫</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            {% if promotion.max_discount_amount %}
+                            <div class="detail-item mb-3">
+                                <h6 class="text-danger"><i class="bi bi-tag me-2"></i>Giới hạn</h6>
+                                <p>Tối đa {{ promotion.max_discount_amount|floatformat:0 }}₫</p>
+                            </div>
+                            {% endif %}
+                            <div class="detail-item mb-3">
+                                <h6 class="text-danger"><i class="bi bi-people me-2"></i>Số lần sử dụng</h6>
+                                <p>
+                                    {% if promotion.usage_limit %}
+                                        Đã dùng {{ promotion.used_count }}/{{ promotion.usage_limit }} lần
+                                    {% else %}
+                                        Không giới hạn
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="promotion-description mb-5">
+                <h4 class="border-bottom pb-2 mb-4 text-white">Mô tả chi tiết</h4>
+                <div class="description-content">{{ promotion.description|linebreaks }}</div>
+            </div>
+
+            <!-- Copy code -->
+            <div class="copy-code-section text-center mb-5">
+                <h4 class="mb-3 text-white">Sử dụng mã khuyến mãi</h4>
+                <div class="d-flex justify-content-center align-items-center gap-3 mb-2">
+                    <input type="text" class="form-control form-control-lg w-auto text-center fw-bold"
+                           value="{{ promotion.code }}" id="promoCode" readonly>
+                    <button class="btn btn-danger btn-lg text-white" id="copyButton"
+                            onclick="copyPromoCode(); handlePromoClick(event);">
+                        <i class="bi bi-clipboard me-2"></i>Sao chép mã
+                    </button>
+                </div>
+                <small class="text-muted">Nhấn để sao chép tự động</small>
+            </div>
+
+            <!-- Related -->
+            {% if related_promotions %}
+            <div class="related-promotions mb-5">
+                <h4 class="border-bottom pb-2 mb-4 text-white">Khuyến mãi liên quan</h4>
+                <div class="row">
+                    {% for related_promo in related_promotions %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100 bg-dark text-white">
+                            {% if related_promo.image_url %}
+                            <img src="{{ related_promo.image_url }}" class="card-img-top" style="height: 120px; object-fit: cover;">
+                            {% endif %}
+                            <div class="card-body">
+                                <h6 class="card-title">{{ related_promo.title }}</h6>
+                                <p class="card-text small text-muted">{{ related_promo.description|truncatewords:10 }}</p>
+                            </div>
+                            <div class="card-footer bg-transparent border-0">
+                                <a href="{% url 'ticketing:promotion_detail' related_promo.id %}"
+                                   class="btn btn-outline-danger btn-sm w-100">Xem chi tiết</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Navigation -->
+            <div class="navigation-buttons">
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'ticketing:promotion_list' %}" class="btn btn-outline-danger">
+                        <i class="bi bi-arrow-left me-2"></i>Quay lại
+                    </a>
+                    <a href="{% url 'ticketing:home' %}" class="btn btn-danger text-white">
+                        <i class="bi bi-house me-2"></i>Về trang chủ
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.promotion-title { font-size: 2.2rem; }
+.promotion-details-card {
+    background: #1a1a1a;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+.promotion-details-card .detail-item p { color: #ccc; }
+.description-content { line-height: 1.8; font-size: 1.05rem; color: #ddd; }
+.copy-code-section {
+    background: #111;
+    border: 2px dashed #d32f2f;
+    padding: 2rem;
+    border-radius: 0.5rem;
+}
+</style>
+
+<!-- JavaScript -->
+<script>
+async function copyPromoCode() {
+    const promoCode = "{{ promotion.code }}"; // Lấy mã từ Django template
+    const button = document.getElementById('copyButton');
+
+    try {
+        // Sử dụng Clipboard API hiện đại
+        await navigator.clipboard.writeText(promoCode);
+
+        // Hiển thị thông báo thành công
+        if (button) {
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="bi bi-check"></i> Đã sao chép!';
+
+            button.classList.add('btn-green');
+
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.classList.remove('btn-success');
+                button.classList.add('btn-primary');
+            }, 2000);
+        }
+
+        // Hiển thị thông báo toast (tùy chọn)
+        showToast('Đã sao chép mã thành công!');
+
+    } catch (err) {
+        console.error('Lỗi sao chép:', err);
+
+        // Fallback: sử dụng phương thức cũ
+        fallbackCopyText(promoCode, button);
+    }
+}
+
+// Fallback cho trình duyệt cũ hoặc HTTPS
+function fallbackCopyText(text, button) {
+    const textArea = document.createElement('textarea');
+    textArea.value = text;
+    textArea.style.position = 'fixed';
+    textArea.style.top = '0';
+    textArea.style.left = '0';
+    textArea.style.opacity = '0';
+
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+
+    try {
+        const successful = document.execCommand('copy');
+        if (successful) {
+            if (button) {
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="bi bi-check"></i> Đã sao chép!';
+                button.classList.remove('btn-primary');
+                button.classList.add('btn-success');
+
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.classList.remove('btn-success');
+                    button.classList.add('btn-primary');
+                }, 2000);
+            }
+            showToast('Đã sao chép mã thành công!');
+        } else {
+            showToast('Không thể sao chép tự động. Vui lòng sao chép thủ công.', 'error');
+        }
+    } catch (err) {
+        showToast('Trình duyệt không hỗ trợ sao chép tự động. Vui lòng sao chép thủ công.', 'error');
+    }
+
+    document.body.removeChild(textArea);
+}
+
+// Hiển thị thông báo toast (tùy chọn)
+function showToast(message, type = 'success') {
+    // Tạo toast element nếu chưa có
+    let toastContainer = document.getElementById('toastContainer');
+    if (!toastContainer) {
+        toastContainer = document.createElement('div');
+        toastContainer.id = 'toastContainer';
+        toastContainer.style.position = 'fixed';
+        toastContainer.style.top = '20px';
+        toastContainer.style.right = '20px';
+        toastContainer.style.zIndex = '10000';
+        document.body.appendChild(toastContainer);
+    }
+
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show`;
+    toast.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+
+    toastContainer.appendChild(toast);
+
+    // Tự động ẩn sau 3 giây
+    setTimeout(() => {
+        toast.remove();
+    }, 3000);
+}
+
+// Ngăn sự kiện click lan ra thẻ cha
+function handlePromoClick(event) {
+    event.stopPropagation();
+}
+</script>
+
+{% endblock %}

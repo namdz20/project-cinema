@@ -1,0 +1,830 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8 col-xl-6">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="h4 mb-1">
+                        <i class="bi bi-plus-circle text-primary me-2"></i>
+                        Thêm phòng chiếu mới
+                    </h2>
+                    <p class="text-muted mb-0">
+                        <i class="bi bi-building me-1"></i>
+                        {{ cinema.name }}
+                    </p>
+                </div>
+                <a href="{% url 'ticketing:dashboard_cinema_detail' cinema.id %}"
+                   class="btn btn-outline-secondary d-flex align-items-center">
+                    <i class="bi bi-arrow-left me-2"></i> Quay lại rạp
+                </a>
+            </div>
+
+            <!-- Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-4" role="alert">
+                        <i class="bi bi-{% if message.tags == 'success' %}check-circle-fill{% else %}exclamation-triangle-fill{% endif %} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Main Form Card -->
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-danger text-white py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-projector me-2"></i>
+                        Thông tin phòng chiếu mới
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" id="theaterForm">
+                        {% csrf_token %}
+
+                        <div class="row g-4">
+                            <!-- Tên phòng chiếu -->
+                            <div class="col-md-6">
+                                <label for="{{ form.name.id_for_label }}" class="form-label fw-semibold">
+                                    <i class="bi bi-input-cursor-text me-1 text-primary"></i>
+                                    Tên phòng chiếu <span class="text-danger">*</span>
+                                </label>
+                                {{ form.name }}
+                                {% if form.name.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {% for error in form.name.errors %}
+                                            <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text text-secondary">Ví dụ: Phòng 1, Rạp VIP, IMAX, 3D...</div>
+                            </div>
+
+                            <!-- Tổng số ghế -->
+                            <div class="col-md-6">
+                                <label for="{{ form.total_seats.id_for_label }}" class="form-label fw-semibold">
+                                    <i class="bi bi-people-fill me-1 text-primary"></i>
+                                    Tổng số ghế <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    {{ form.total_seats }}
+
+                                </div>
+                                {% if form.total_seats.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {% for error in form.total_seats.errors %}
+                                            <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Layout ghế -->
+                            <div class="col-12">
+                                <label for="{{ form.seat_layout.id_for_label }}" class="form-label fw-semibold">
+                                    <i class="bi bi-grid-3x3-gap me-1 text-primary"></i>
+                                    Bố trí ghế (JSON)
+                                </label>
+                                {{ form.seat_layout }}
+                                {% if form.seat_layout.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {% for error in form.seat_layout.errors %}
+                                            <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Định dạng JSON để lưu thông tin bố trí ghế. Để trống nếu chưa có.
+                                    <a href="javascript:void(0)" onclick="showJsonExample()" class="ms-1">
+                                        <i class="bi bi-info-circle"></i> Xem ví dụ
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Preview Section -->
+                            <div class="col-12">
+                                <div class="card border-info">
+                                    <div class="card-header bg-info bg-opacity-10 py-2">
+                                        <h6 class="mb-0">
+                                            <i class="bi bi-eye me-2 text-info"></i>
+                                            Xem trước thông tin
+                                        </h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row text-center">
+                                            <div class="col-md-4">
+                                                <div class="border rounded p-3 bg-light">
+                                                    <i class="bi bi-building display-6 text-primary mb-2"></i>
+                                                    <h6 class="mb-1">Rạp</h6>
+                                                    <p class="mb-0 fw-bold">{{ cinema.name }}</p>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="border rounded p-3 bg-light">
+                                                    <i class="bi bi-door-open display-6 text-success mb-2"></i>
+                                                    <h6 class="mb-1">Phòng chiếu</h6>
+                                                    <p class="mb-0 fw-bold" id="previewName">Tên phòng</p>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="border rounded p-3 bg-light">
+                                                    <i class="bi bi-people display-6 text-warning mb-2"></i>
+                                                    <h6 class="mb-1">Sức chứa</h6>
+                                                    <p class="mb-0 fw-bold" id="previewSeats">0 ghế</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <small class="text-muted">
+                                            <i class="bi bi-plus-circle me-1"></i>
+                                            Đang tạo phòng chiếu mới
+                                        </small>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <a href="{% url 'ticketing:dashboard_cinema_detail' cinema.id %}"
+                                           class="btn btn-outline-secondary px-4">
+                                            <i class="bi bi-x-circle me-2"></i> Hủy bỏ
+                                        </a>
+                                        <button type="submit" class="btn btn-primary px-4">
+                                            <i class="bi bi-check-circle me-2"></i> Tạo phòng chiếu
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Quick Actions Card -->
+            <div class="card shadow-sm border-0 mt-4">
+                <div class="card-header bg-light py-3">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-lightning-fill me-2 text-warning"></i>
+                        Sau khi tạo phòng
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <div class="d-grid gap-2">
+                                <small class="text-muted mb-2">Sau khi tạo phòng thành công, bạn có thể:</small>
+                                <div class="d-flex gap-2">
+                                    <span class="badge bg-primary">Thêm suất chiếu</span>
+                                    <span class="badge bg-success">Quản lý ghế ngồi</span>
+                                    <span class="badge bg-info">Xem lịch chiếu</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Information Card -->
+            <div class="card shadow-sm border-0 mt-4">
+                <div class="card-header bg-light py-3">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-info-circle me-2 text-info"></i>
+                        Hướng dẫn & Lưu ý
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-success mb-3">
+                                <i class="bi bi-check-circle me-2"></i>Khuyến nghị
+                            </h6>
+                            <ul class="small text-muted">
+                                <li>Đặt tên phòng rõ ràng, dễ nhận biết</li>
+                                <li>Chọn số ghế phù hợp với kích thước phòng</li>
+                                <li>Thiết lập layout ghế ngay từ đầu để tiện quản lý</li>
+                                <li>Ghi chú đặc điểm phòng (VIP, 3D, IMAX...)</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-warning mb-3">
+                                <i class="bi bi-exclamation-triangle me-2"></i>Lưu ý
+                            </h6>
+                            <ul class="small text-muted">
+                                <li>Không thể thay đổi rạp sau khi tạo</li>
+                                <li>Số ghế nên phản ánh đúng sức chứa thực tế</li>
+                                <li>Kiểm tra kỹ thông tin trước khi tạo</li>
+                                <li>Layout ghế cần đúng định dạng JSON</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JSON Example Modal -->
+<div class="modal fade" id="jsonExampleModal" tabindex="-1" aria-labelledby="jsonExampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="jsonExampleModalLabel">
+                    <i class="bi bi-code-slash me-2"></i>Định dạng JSON cho bố trí ghế
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-primary mb-3">
+                            <i class="bi bi-info-circle me-2"></i>Ví dụ cấu trúc JSON
+                        </h6>
+                        <pre class="bg-dark text-light p-3 rounded small"><code>{
+  "rows": [
+    {
+      "row_label": "A",
+      "seats": [
+        {"number": 1, "type": "standard"},
+        {"number": 2, "type": "standard"},
+        {"number": 3, "type": "standard"}
+      ]
+    },
+    {
+      "row_label": "B",
+      "seats": [
+        {"number": 1, "type": "standard"},
+        {"number": 2, "type": "standard"},
+        {"number": 3, "type": "standard"}
+      ]
+    }
+  ]
+}</code></pre>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-success mb-3">
+                            <i class="bi bi-lightning me-2"></i>Mẫu nhanh
+                        </h6>
+                        <div class="d-grid gap-2">
+                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="useStandardLayout()">
+                                <i class="bi bi-grid-3x3 me-2"></i>Phòng thường (10x18)
+                            </button>
+                            <button type="button" class="btn btn-outline-success btn-sm" onclick="useVipLayout()">
+                                <i class="bi bi-stars me-2"></i>Phòng VIP (8x18)
+                            </button>
+                            <button type="button" class="btn btn-outline-warning btn-sm" onclick="useMixedLayout()">
+                                <i class="bi bi-layers me-2"></i>Phòng hỗn hợp
+                            </button>
+                        </div>
+
+                        <div class="mt-3">
+                            <h6 class="text-info mb-2">
+                                <i class="bi bi-gear me-2"></i>Tùy chỉnh
+                            </h6>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <label class="form-label small">Số hàng</label>
+                                    <input type="number" id="customRows" class="form-control form-control-sm" value="8" min="1" max="20">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small">Ghế/hàng</label>
+                                    <input type="number" id="customSeatsPerRow" class="form-control form-control-sm" value="18" min="1" max="25">
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm w-100 mt-2" onclick="generateCustomLayout()">
+                                <i class="bi bi-magic me-1"></i>Tạo layout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info mt-3">
+                    <i class="bi bi-lightbulb me-2"></i>
+                    <strong>Lưu ý quan trọng:</strong>
+                    <ul class="mb-0 mt-2 small">
+                        <li>Dữ liệu JSON này sẽ được sử dụng để tự động tạo các bản ghi ghế trong database</li>
+                        <li>Mỗi ghế sẽ được lưu với: <code>theater_id</code>, <code>seat_row</code>, <code>seat_number</code>, <code>seat_type</code></li>
+                        <li>Double-click vào ô JSON để tự động format code</li>
+                    </ul>
+                </div>
+
+                <!-- Preview Layout -->
+                <div class="mt-4">
+                    <h6 class="text-secondary mb-3">
+                        <i class="bi bi-eye me-2"></i>Xem trước bố trí ghế
+                    </h6>
+                    <div id="layoutPreview" class="border rounded p-3 bg-light" style="max-height: 200px; overflow-y: auto;">
+                        <div class="text-center text-muted">
+                            <i class="bi bi-grid-3x3-gap display-6"></i>
+                            <p class="mt-2 mb-0">Chọn mẫu hoặc tạo layout để xem trước</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary btn-sm w-100 mt-2" onclick="generateCustomLayoutAndPreview()">
+    <i class="bi bi-magic me-1"></i>Tạo layout
+</button>
+                <button type="button" class="btn btn-primary" onclick="useSelectedLayout()">Sử dụng layout này</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.form-control, .form-select {
+    border-radius: 0.375rem;
+    border: 1px solid #dee2e6;
+    padding: 0.75rem 1rem;
+    transition: all 0.15s ease-in-out;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+.card {
+    border-radius: 0.5rem;
+}
+
+.card-header {
+    border-radius: 0.5rem 0.5rem 0 0 !important;
+}
+
+.btn {
+    border-radius: 0.375rem;
+    padding: 0.75rem 1.5rem;
+    font-weight: 500;
+    transition: all 0.15s ease-in-out;
+}
+
+.alert {
+    border-radius: 0.5rem;
+    border: none;
+}
+
+#{{ form.seat_layout.id_for_label }} {
+    font-family: 'Courier New', monospace;
+    font-size: 0.875rem;
+    min-height: 120px;
+    resize: vertical;
+}
+
+pre code {
+    font-family: 'Courier New', monospace;
+    font-size: 0.875rem;
+}
+
+.badge {
+    font-size: 0.75rem;
+    padding: 0.5rem 0.75rem;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Global variable to store current layout
+let currentLayout = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    const nameInput = document.getElementById('{{ form.name.id_for_label }}');
+    const seatsInput = document.getElementById('{{ form.total_seats.id_for_label }}');
+    const layoutInput = document.getElementById('{{ form.seat_layout.id_for_label }}');
+    const previewName = document.getElementById('previewName');
+    const previewSeats = document.getElementById('previewSeats');
+    const form = document.getElementById('theaterForm');
+
+    // Real-time preview updates
+    if (nameInput && previewName) {
+        nameInput.addEventListener('input', function() {
+            previewName.textContent = this.value || 'Tên phòng';
+        });
+    }
+
+    if (seatsInput && previewSeats) {
+        seatsInput.addEventListener('input', function() {
+            const seats = this.value || 0;
+            previewSeats.textContent = seats + ' ghế';
+        });
+    }
+
+    // JSON validation for seat layout
+    if (layoutInput) {
+        layoutInput.addEventListener('blur', function() {
+            validateJsonInput(this);
+        });
+    }
+
+    // Form validation
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            if (!validateForm()) {
+                e.preventDefault();
+            }
+        });
+    }
+
+    // Auto-format JSON on double-click
+    if (layoutInput) {
+        layoutInput.addEventListener('dblclick', function() {
+            formatJsonInput(this);
+        });
+    }
+
+    // Character counter for name
+    if (nameInput) {
+        const counter = document.createElement('div');
+        counter.className = 'form-text text-end';
+        nameInput.parentNode.appendChild(counter);
+
+        function updateCounter() {
+            const length = nameInput.value.length;
+            counter.textContent = `${length}/50 ký tự`;
+            counter.className = `form-text text-end ${length > 50 ? 'text-danger' : 'text-muted'}`;
+        }
+
+        nameInput.addEventListener('input', updateCounter);
+        updateCounter();
+    }
+
+    // Set default values for preview
+    if (nameInput && nameInput.value) {
+        previewName.textContent = nameInput.value;
+    }
+    if (seatsInput && seatsInput.value) {
+        previewSeats.textContent = seatsInput.value + ' ghế';
+    }
+
+    // Initialize modal events
+    initializeModalEvents();
+});
+
+function initializeModalEvents() {
+    // Set default values for custom layout inputs
+    document.getElementById('customRows').value = 8;
+    document.getElementById('customSeatsPerRow').value = 18;
+}
+
+// JSON validation function
+function validateJsonInput(input) {
+    const value = input.value.trim();
+    if (value) {
+        try {
+            JSON.parse(value);
+            input.classList.remove('is-invalid');
+            input.classList.add('is-valid');
+            return true;
+        } catch (e) {
+            input.classList.remove('is-valid');
+            input.classList.add('is-invalid');
+            console.error('Invalid JSON:', e);
+            return false;
+        }
+    } else {
+        input.classList.remove('is-valid', 'is-invalid');
+        return true;
+    }
+}
+
+// JSON formatting function
+function formatJsonInput(input) {
+    const value = input.value.trim();
+    if (value) {
+        try {
+            const parsed = JSON.parse(value);
+            input.value = JSON.stringify(parsed, null, 2);
+            validateJsonInput(input);
+        } catch (e) {
+            // Ignore formatting if invalid JSON
+        }
+    }
+}
+
+// Show JSON example modal
+function showJsonExample() {
+    const modal = new bootstrap.Modal(document.getElementById('jsonExampleModal'));
+    modal.show();
+}
+
+// Layout generation functions
+function generateStandardLayout() {
+    const rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+    const layout = {
+        rows: []
+    };
+
+    rows.forEach(row => {
+        const rowData = {
+            row_label: row,
+            seats: []
+        };
+
+        for (let i = 1; i <= 18; i++) {
+            rowData.seats.push({
+                number: i,
+                type: "standard"
+            });
+        }
+
+        layout.rows.push(rowData);
+    });
+
+    return layout;
+}
+
+function generateVipLayout() {
+    const rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+    const layout = {
+        rows: []
+    };
+
+    rows.forEach(row => {
+        const rowData = {
+            row_label: row,
+            seats: []
+        };
+
+        for (let i = 1; i <= 18; i++) {
+            rowData.seats.push({
+                number: i,
+                type: "vip"
+            });
+        }
+
+        layout.rows.push(rowData);
+    });
+
+    return layout;
+}
+
+function generateMixedLayout() {
+    const layout = {
+        rows: []
+    };
+
+    // Rows A-G: standard seats (7 rows)
+    const standardRows = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+    standardRows.forEach(row => {
+        const rowData = {
+            row_label: row,
+            seats: []
+        };
+
+        for (let i = 1; i <= 18; i++) {
+            rowData.seats.push({
+                number: i,
+                type: "standard"
+            });
+        }
+
+        layout.rows.push(rowData);
+    });
+
+    // Rows H-I: vip seats (2 rows)
+    const vipRows = ['H', 'I'];
+    vipRows.forEach(row => {
+        const rowData = {
+            row_label: row,
+            seats: []
+        };
+
+        for (let i = 1; i <= 18; i++) {
+            rowData.seats.push({
+                number: i,
+                type: "vip"
+            });
+        }
+
+        layout.rows.push(rowData);
+    });
+
+    return layout;
+}
+
+function generateCustomLayout() {
+    const rowsCount = parseInt(document.getElementById('customRows').value) || 8;
+    const seatsPerRow = parseInt(document.getElementById('customSeatsPerRow').value) || 18;
+
+    const layout = {
+        rows: []
+    };
+
+    const rowLabels = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T'];
+
+    for (let i = 0; i < rowsCount; i++) {
+        const rowData = {
+            row_label: rowLabels[i],
+            seats: []
+        };
+
+        for (let j = 1; j <= seatsPerRow; j++) {
+            rowData.seats.push({
+                number: j,
+                type: "standard"
+            });
+        }
+
+        layout.rows.push(rowData);
+    }
+
+    return layout;
+}
+
+// Layout usage functions
+function useStandardLayout() {
+    currentLayout = generateStandardLayout();
+    updateLayoutPreview(currentLayout);
+}
+
+function useVipLayout() {
+    currentLayout = generateVipLayout();
+    updateLayoutPreview(currentLayout);
+}
+
+function useMixedLayout() {
+    currentLayout = generateMixedLayout();
+    updateLayoutPreview(currentLayout);
+}
+
+function generateCustomLayoutAndPreview() {
+    currentLayout = generateCustomLayout();
+    updateLayoutPreview(currentLayout);
+}
+
+function useSelectedLayout() {
+    if (currentLayout) {
+        const layoutInput = document.getElementById('{{ form.seat_layout.id_for_label }}');
+        if (layoutInput) {
+            // currentLayout đã là JavaScript object, cần chuyển thành JSON string
+            layoutInput.value = JSON.stringify(currentLayout, null, 2);
+            validateJsonInput(layoutInput);
+
+            // Update total seats count automatically
+            const totalSeats = calculateTotalSeats(currentLayout);
+            const seatsInput = document.getElementById('{{ form.total_seats.id_for_label }}');
+            if (seatsInput) {
+                seatsInput.value = totalSeats;
+                // Trigger preview update
+                const event = new Event('input');
+                seatsInput.dispatchEvent(event);
+            }
+        }
+
+        const modal = bootstrap.Modal.getInstance(document.getElementById('jsonExampleModal'));
+        modal.hide();
+    } else {
+        alert('Vui lòng chọn một layout trước!');
+    }
+}
+
+function updateLayoutPreview(layout) {
+    const preview = document.getElementById('layoutPreview');
+    if (!layout.rows || layout.rows.length === 0) {
+        preview.innerHTML = `
+            <div class="text-center text-muted">
+                <i class="bi bi-grid-3x3-gap display-6"></i>
+                <p class="mt-2 mb-0">Layout trống</p>
+            </div>
+        `;
+        return;
+    }
+
+    let previewHTML = '<div class="row g-1 justify-content-center">';
+
+    layout.rows.forEach(row => {
+        previewHTML += `<div class="col-auto">`;
+        previewHTML += `<div class="text-center mb-1"><small class="fw-bold">${row.row_label}</small></div>`;
+        previewHTML += `<div class="d-flex gap-1">`;
+
+        row.seats.forEach(seat => {
+            const seatClass = seat.type === 'vip' ? 'bg-warning text-dark' : 'bg-primary text-white';
+            previewHTML += `<span class="badge ${seatClass} p-1" style="width: 20px; height: 20px; font-size: 0.6rem;" title="${row.row_label}${seat.number} - ${seat.type}">${seat.number}</span>`;
+        });
+
+        previewHTML += `</div></div>`;
+    });
+
+    previewHTML += '</div>';
+
+    // Add summary
+    const totalSeats = calculateTotalSeats(layout);
+    const vipSeats = calculateVipSeats(layout);
+    const standardSeats = totalSeats - vipSeats;
+
+    previewHTML += `
+        <div class="mt-3 p-2 bg-white rounded border">
+            <div class="row text-center small">
+                <div class="col-4">
+                    <strong>Tổng ghế</strong><br>
+                    <span class="text-primary fw-bold">${totalSeats}</span>
+                </div>
+                <div class="col-4">
+                    <strong>Thường</strong><br>
+                    <span class="text-primary">${standardSeats}</span>
+                </div>
+                <div class="col-4">
+                    <strong>VIP</strong><br>
+                    <span class="text-warning">${vipSeats}</span>
+                </div>
+            </div>
+            <div class="text-center mt-2">
+                <small class="text-muted">${layout.rows.length} hàng × ${layout.rows[0]?.seats.length || 0} ghế/hàng</small>
+            </div>
+        </div>
+    `;
+
+    preview.innerHTML = previewHTML;
+}
+
+function calculateTotalSeats(layout) {
+    return layout.rows.reduce((total, row) => total + row.seats.length, 0);
+}
+
+function calculateVipSeats(layout) {
+    return layout.rows.reduce((total, row) => {
+        return total + row.seats.filter(seat => seat.type === 'vip').length;
+    }, 0);
+}
+
+// Main form validation
+function validateForm() {
+    let isValid = true;
+    const nameInput = document.getElementById('{{ form.name.id_for_label }}');
+    const seatsInput = document.getElementById('{{ form.total_seats.id_for_label }}');
+    const layoutInput = document.getElementById('{{ form.seat_layout.id_for_label }}');
+
+    const nameValue = nameInput.value.trim();
+    const seatsValue = parseInt(seatsInput.value);
+
+    // Name validation
+    if (!nameValue) {
+        nameInput.classList.add('is-invalid');
+        isValid = false;
+    } else {
+        nameInput.classList.remove('is-invalid');
+    }
+
+    // Seats validation
+    if (!seatsValue || seatsValue <= 0 || seatsValue > 1000) {
+        seatsInput.classList.add('is-invalid');
+        isValid = false;
+    } else {
+        seatsInput.classList.remove('is-invalid');
+    }
+
+    // JSON validation
+    if (layoutInput.value.trim()) {
+        if (!validateJsonInput(layoutInput)) {
+            isValid = false;
+        }
+    }
+
+    if (!isValid) {
+        // Show error message
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert alert-danger alert-dismissible fade show';
+        alertDiv.innerHTML = `
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>Vui lòng kiểm tra lại thông tin!</strong> Có lỗi trong form.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+
+        const form = document.getElementById('theaterForm');
+        const existingAlert = form.querySelector('.alert');
+        if (existingAlert) {
+            existingAlert.remove();
+        }
+        form.prepend(alertDiv);
+
+        // Scroll to first error
+        const firstError = form.querySelector('.is-invalid');
+        if (firstError) {
+            firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            firstError.focus();
+        }
+    }
+
+    return isValid;
+}
+
+// Update the old useJsonExample function to use mixed layout
+function useJsonExample() {
+    useMixedLayout();
+    const modal = bootstrap.Modal.getInstance(document.getElementById('jsonExampleModal'));
+    modal.hide();
+}
+</script>
+{% endblock %}

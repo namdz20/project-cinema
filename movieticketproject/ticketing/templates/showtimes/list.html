@@ -1,0 +1,937 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid cinema-page">
+    <!-- Header -->
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h1 class="page-title">LỊCH CHIẾU PHIM</h1>
+        </div>
+    </div>
+    <div class="row mb-4 justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <form method="get" class="search-form">
+                <div class="input-group">
+                    <input type="text"
+                           name="search"
+                           class="form-control search-input"
+                           placeholder="Tìm kiếm theo tên phim hoặc thể loại..."
+                           value="{{ search_query }}">
+                    <input type="hidden" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+                    <button type="submit" class="btn btn-search">
+                        <i class="fas fa-search"></i> Tìm kiếm
+                    </button>
+                    {% if search_query %}
+                    <a href="?date={{ selected_date|date:'Y-m-d' }}" class="btn btn-clear">
+                        <i class="fas fa-times"></i> Xóa
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Date selector -->
+    <div class="row mb-4 justify-content-center">
+        <div class="col-12 d-flex justify-content-center">
+            <div class="date-selector">
+                {% for d in days %}
+                <a href="?date={{ d|date:'Y-m-d' }}"
+                   class="date-item {% if d == selected_date %}active{% endif %}">
+                    <span class="date-day">
+                        {% if d == date.today %}HÔM NAY
+                        {% elif d == date.today|add_days:1 %}MAI
+                        {% else %}{{ d|date:"D"|upper }}
+                        {% endif %}
+                    </span>
+                    <span class="date-number">{{ d|date:"d/m" }}</span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Selected date and search info -->
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <h3 class="selected-date-display">
+                Lịch chiếu ngày: {{ selected_date|date:"d/m/Y" }}
+                {% if selected_date == date.today %}(Hôm nay)
+                {% elif selected_date == date.today|add_days:1 %}(Ngày mai)
+                {% endif %}
+                {% if search_query %} - Tìm kiếm: "{{ search_query }}"{% endif %}
+            </h3>
+            {% if search_query %}
+            <div class="alert alert-info search-notification mt-2">
+                <i class="bi bi-info-circle"></i>
+                Đang hiển thị lịch chiếu cho phim: <strong>"{{ search_query }}"</strong>
+                <a href="?date={{ selected_date|date:'Y-m-d' }}" class="btn btn-sm btn-outline-info ms-2">
+                    Hiển thị tất cả phim
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row movie-listing">
+        <!-- Main content - 2 movies per row -->
+        {% for movie in movies %}
+        <div class="col-12 col-md-6 mb-4">
+            <div class="movie-card d-flex">
+                <!-- Movie poster -->
+                <div class="movie-poster-wrapper">
+                    {% if movie.poster_url %}
+                        <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" class="movie-poster-img">
+                    {% else %}
+                        <img src="{% static 'images/no-poster.png' %}" alt="No poster" class="movie-poster-img">
+                    {% endif %}
+                </div>
+
+                <div class="movie-info-section">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="movie-meta-left">
+                            <span class="movie-action-genre">{{ movie.genre }}</span>
+                            <span class="movie-duration">{{ movie.duration }} phút</span>
+                        </div>
+                        <span class="movie-format">2D</span>
+                    </div>
+
+                    <h3 class="movie-title">{{ movie.title|upper }}</h3>
+
+                    <div class="movie-details-list">
+                        <p><strong>Xuất xứ:</strong> {{ movie.country }}</p>
+                        <p><strong>Khởi chiếu:</strong> {{ movie.release_date }}</p>
+                        <p class="movie-rating-info">{{ movie.rating }} - {{ movie.rating_description }}</p>
+                    </div>
+
+                    <div class="showtime-section">
+                        <h5 class="showtime-label">Lịch chiếu</h5>
+                        <div class="showtime-buttons">
+                            {% if movie.showtimes %}
+                                {% for showtime in movie.showtimes %}
+                                    <a href="{% url 'ticketing:booking' showtime.id %}" class="showtime-btn">
+                                        {{ showtime.time }}
+                                    </a>
+                                {% endfor %}
+                            {% else %}
+                                <span class="text-muted no-showtime-msg">Không có suất chiếu</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center">
+            <div class="no-movies-message">
+                <h4>Không có phim đó chiếu vào ngày {{ selected_date|date:"d/m/Y" }}</h4>
+                <p>Vui lòng chọn ngày khác để xem lịch chiếu.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+<style>
+    /* Search Notification Styles */
+    .search-notification {
+        background-color: #1e3a5f;
+        border: 1px solid #2d4d7a;
+        color: #e3f2fd;
+        border-radius: 8px;
+        padding: 10px 15px;
+        font-size: 14px;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .search-notification .btn-outline-info {
+        border-color: #4fc3f7;
+        color: #4fc3f7;
+        font-size: 12px;
+        padding: 3px 10px;
+    }
+
+    .search-notification .btn-outline-info:hover {
+        background-color: #4fc3f7;
+        color: #1a1a1a;
+    }
+
+    .search-form {
+        margin-bottom: 20px;
+    }
+
+    .input-group {
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .search-input {
+        background-color: #2b2b2b;
+        border: 1px solid #3a3a3a;
+        border-right: none;
+        color: #e0e0e0;
+        padding: 12px 20px;
+        font-size: 16px;
+    }
+
+    .search-input:focus {
+        background-color: #2b2b2b;
+        border-color: #d32f2f;
+        color: #e0e0e0;
+        box-shadow: none;
+    }
+
+    .search-input::placeholder {
+        color: #888;
+    }
+
+    .btn-search {
+        background-color: #d32f2f;
+        border: 1px solid #d32f2f;
+        color: white;
+        padding: 12px 25px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-search:hover {
+        background-color: #b71c1c;
+        border-color: #b71c1c;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(211, 47, 47, 0.4);
+    }
+
+    .btn-clear {
+        background-color: #6c757d;
+        border: 1px solid #6c757d;
+        color: white;
+        padding: 12px 20px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-clear:hover {
+        background-color: #5a6268;
+        border-color: #5a6268;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+    }
+
+    /* Selected date display */
+    .selected-date-display {
+        color: #d32f2f;
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        line-height: 1.4;
+        transition: all 0.3s ease;
+    }
+
+    .selected-date-display:hover {
+        transform: scale(1.02);
+        text-shadow: 0 0 10px rgba(211, 47, 47, 0.3);
+    }
+
+    /* General styles */
+    body {
+        font-family: 'Roboto', sans-serif;
+        background-color: #1a1a1a;
+        color: #e0e0e0;
+    }
+
+    .container-fluid.cinema-page {
+        padding: 30px 15px;
+    }
+
+    /* Page Header */
+    .page-title {
+        color: #fff;
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 25px;
+        transition: all 0.3s ease;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .page-title:hover {
+        color: #ff6b6b;
+        transform: translateY(-3px);
+        text-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+    }
+
+    /* Date Selector */
+    .date-selector {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 40px;
+        background-color: #2b2b2b;
+        border-radius: 15px;
+        padding: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        transition: all 0.3s ease;
+    }
+
+    .date-selector:hover {
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        transform: translateY(-2px);
+    }
+
+    .date-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 10px 15px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        min-width: 65px;
+        text-decoration: none;
+        color: #e0e0e0;
+        border: 2px solid transparent;
+        background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .date-item:hover:not(.active) {
+        background-color: #3a3a3a;
+        color: #fff;
+        transform: translateY(-4px) scale(1.04);
+        border-color: #d32f2f;
+        box-shadow: 0 5px 15px rgba(211, 47, 47, 0.3);
+    }
+
+    .date-item.active {
+        background: linear-gradient(135deg, #d32f2f, #b71c1c);
+        color: #fff;
+        transform: translateY(-3px);
+        box-shadow: 0 5px 20px rgba(211, 47, 47, 0.5);
+        border-color: transparent;
+    }
+
+    .date-day {
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 3px;
+        transition: all 0.3s ease;
+    }
+
+    .date-number {
+        font-size: 12px;
+        font-weight: 400;
+        transition: all 0.3s ease;
+    }
+
+    .date-item:hover .date-day,
+    .date-item:hover .date-number {
+        transform: scale(1.1);
+    }
+
+    /* No movies message */
+    .no-movies-message {
+        background-color: #2b2b2b;
+        padding: 40px;
+        border-radius: 15px;
+        margin-top: 20px;
+        transition: all 0.3s ease;
+        border: 1px solid #3a3a3a;
+    }
+
+    .no-movies-message:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+        border-color: #d32f2f;
+    }
+
+    .no-movies-message h4 {
+        color: #d32f2f;
+        margin-bottom: 15px;
+        transition: all 0.3s ease;
+    }
+
+    .no-movies-message:hover h4 {
+        color: #ff6b6b;
+        transform: translateX(5px);
+    }
+
+    .no-movies-message p {
+        color: #bbb;
+        font-size: 16px;
+        transition: all 0.3s ease;
+    }
+
+    .no-movies-message:hover p {
+        color: #ddd;
+        transform: translateX(3px);
+    }
+
+    /* Movie Card */
+    .movie-card {
+        background: linear-gradient(145deg, #2b2b2b, #222222);
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: 1px solid #3a3a3a;
+        height: 100%;
+        position: relative;
+    }
+
+    .movie-card:hover {
+        transform: translateY(-8px) scale(1.01);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+        border-color: #d32f2f;
+        z-index: 10;
+    }
+
+    .movie-poster-wrapper {
+        flex-shrink: 0;
+        width: 180px;
+        height: auto;
+        border-top-left-radius: 15px;
+        border-bottom-left-radius: 15px;
+        overflow: hidden;
+        transition: all 0.4s ease;
+        position: relative;
+    }
+
+    .movie-card:hover .movie-poster-wrapper {
+        transform: scale(1.05);
+    }
+
+    .movie-poster-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.6s ease;
+    }
+
+    .movie-card:hover .movie-poster-img {
+        transform: scale(1.15);
+    }
+
+    .movie-info-section {
+        flex-grow: 1;
+        padding: 20px 25px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        z-index: 2;
+        background: linear-gradient(to right, rgba(43, 43, 43, 0.9), rgba(43, 43, 43, 0.95));
+    }
+
+    .movie-meta-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .movie-action-genre {
+        background: linear-gradient(135deg, #d32f2f, #b71c1c);
+        color: #fff;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(211, 47, 47, 0.3);
+    }
+
+    .movie-card:hover .movie-action-genre {
+        background: linear-gradient(135deg, #ff6b6b, #d32f2f);
+        transform: translateY(-2px) scale(1.05);
+        box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+    }
+
+    .movie-duration {
+        color: #ccc;
+        font-size: 13px;
+        transition: all 0.3s ease;
+        padding: 4px 8px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 8px;
+    }
+
+    .movie-card:hover .movie-duration {
+        color: #fff;
+        transform: translateY(-2px) scale(1.03);
+        background: rgba(211, 47, 47, 0.1);
+    }
+
+    .movie-format {
+        background: linear-gradient(135deg, #4a4a4a, #3a3a3a);
+        color: #fff;
+        padding: 4px 12px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .movie-card:hover .movie-format {
+        background: linear-gradient(135deg, #d32f2f, #b71c1c);
+        transform: translateY(-2px) scale(1.05);
+        box-shadow: 0 5px 15px rgba(211, 47, 47, 0.4);
+    }
+
+    .movie-title {
+        color: #fff;
+        font-size: 19px;
+        font-weight: 700;
+        margin-bottom: 15px;
+        line-height: 1.3;
+        transition: all 0.3s ease;
+        text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+    }
+
+    .movie-card:hover .movie-title {
+        color: #ff6b6b;
+        transform: translateX(5px);
+        text-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+    }
+
+    .movie-details-list p {
+        margin-bottom: 5px;
+        font-size: 13px;
+        color: #bbb;
+        transition: all 0.3s ease;
+        padding-left: 5px;
+    }
+
+    .movie-card:hover .movie-details-list p {
+        color: #ddd;
+        transform: translateX(3px);
+    }
+
+    .movie-details-list strong {
+        color: #fff;
+        font-weight: 600;
+        transition: color 0.3s ease;
+    }
+
+    .movie-card:hover .movie-details-list strong {
+        color: #ff6b6b;
+    }
+
+    .movie-rating-info {
+        background: linear-gradient(135deg, #3a3a3a, #2b2b2b);
+        color: #ffc107;
+        padding: 8px 15px;
+        border-radius: 10px;
+        font-size: 12px;
+        margin-top: 10px;
+        line-height: 1.4;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 193, 7, 0.1);
+    }
+
+    .movie-card:hover .movie-rating-info {
+        background: linear-gradient(135deg, #4a4a4a, #3a3a3a);
+        transform: translateY(-3px) scale(1.03);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        border-color: rgba(255, 193, 7, 0.3);
+    }
+
+    /* Showtime Section - ĐÃ SỬA: HIỂN THỊ 4 NÚT MỖI HÀNG GỌN HƠN */
+    .showtime-section {
+        border-top: 1px solid #3a3a3a;
+        padding-top: 15px;
+        margin-top: 15px;
+        transition: border-color 0.3s ease;
+    }
+
+    .movie-card:hover .showtime-section {
+        border-color: #d32f2f;
+    }
+
+    .showtime-label {
+        color: #fff;
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .movie-card:hover .showtime-label {
+        color: #ff6b6b;
+        transform: translateX(3px);
+    }
+
+    /* QUAN TRỌNG: Hiển thị 4 nút mỗi hàng với kích thước nhỏ gọn */
+    .showtime-buttons {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr); /* 4 cột */
+        gap: 4px; /* Khoảng cách rất nhỏ */
+        width: 100%;
+        max-width: 220px; /* Rất gọn */
+        margin: 0 auto;
+    }
+
+    /* QUAN TRỌNG: Nút suất chiếu nhỏ gọn */
+    .showtime-btn {
+        background: linear-gradient(135deg, #4a4a4a, #3a3a3a);
+        color: #fff;
+        padding: 3px 4px !important; /* Rất nhỏ */
+        border-radius: 3px; /* Bo góc nhỏ */
+        font-size: 10px !important; /* Font rất nhỏ */
+        font-weight: 500;
+        transition: all 0.2s ease;
+        border: 1px solid #555;
+        text-align: center;
+        min-width: 30px !important; /* Rất hẹp */
+        max-width: 38px !important; /* Rất hẹp */
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+        text-decoration: none;
+        cursor: pointer;
+        box-sizing: border-box;
+        height: 22px; /* Rất thấp */
+        line-height: 16px; /* Canh giữa */
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .showtime-btn:hover {
+        background: linear-gradient(135deg, #d32f2f, #b71c1c);
+        border-color: #d32f2f;
+        color: #fff;
+        transform: translateY(-2px) scale(1.05);
+        box-shadow: 0 3px 8px rgba(211, 47, 47, 0.4);
+        z-index: 5;
+        font-weight: 600;
+    }
+
+    .no-showtime-msg {
+        font-style: italic;
+        color: #888;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        padding: 10px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 8px;
+        text-align: center;
+        grid-column: 1 / -1; /* Chiếm toàn bộ chiều ngang */
+    }
+
+    .movie-card:hover .no-showtime-msg {
+        color: #aaa;
+        transform: translateY(-3px);
+        background: rgba(211, 47, 47, 0.1);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1200px) {
+        .movie-poster-wrapper {
+            width: 160px;
+        }
+
+        .movie-info-section {
+            padding: 18px 22px;
+        }
+
+        .showtime-buttons {
+            max-width: 200px;
+        }
+    }
+
+    @media (max-width: 992px) {
+        .movie-card {
+            flex-direction: column;
+        }
+
+        .movie-poster-wrapper {
+            width: 100%;
+            height: 220px;
+            border-bottom-left-radius: 0;
+            border-top-right-radius: 15px;
+        }
+
+        .showtime-buttons {
+            grid-template-columns: repeat(4, 1fr);
+            max-width: 180px;
+            gap: 3px;
+        }
+
+        .showtime-btn {
+            padding: 2px 3px !important;
+            font-size: 9px !important;
+            min-width: 28px !important;
+            max-width: 35px !important;
+            height: 20px;
+            line-height: 14px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-title {
+            font-size: 28px;
+        }
+
+        .selected-date-display {
+            font-size: 18px;
+        }
+
+        .date-selector {
+            flex-wrap: wrap;
+            padding: 8px;
+            gap: 8px;
+        }
+
+        .date-item {
+            padding: 8px 12px;
+            min-width: 60px;
+        }
+
+        .movie-info-section {
+            padding: 15px;
+        }
+
+        .movie-title {
+            font-size: 17px;
+        }
+
+        .showtime-buttons {
+            grid-template-columns: repeat(3, 1fr);
+            max-width: 150px;
+        }
+
+        .showtime-btn {
+            padding: 2px 3px !important;
+            font-size: 9px !important;
+            min-width: 26px !important;
+            max-width: 32px !important;
+            height: 20px;
+            line-height: 14px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .movie-poster-wrapper {
+            height: 200px;
+        }
+
+        .date-selector {
+            gap: 6px;
+        }
+
+        .date-item {
+            min-width: 55px;
+            padding: 6px 10px;
+        }
+
+        .showtime-buttons {
+            grid-template-columns: repeat(2, 1fr);
+            max-width: 100px;
+            gap: 3px;
+        }
+
+        .showtime-btn {
+            padding: 2px 3px !important;
+            font-size: 9px !important;
+            min-width: 25px !important;
+            max-width: 30px !important;
+            height: 18px;
+            line-height: 12px;
+        }
+
+        /* Search form responsive */
+        .input-group {
+            flex-direction: column;
+        }
+
+        .search-input {
+            border-right: 1px solid #3a3a3a;
+            border-bottom: none;
+        }
+
+        .btn-search, .btn-clear {
+            width: 100%;
+            border-radius: 0;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .showtime-buttons {
+            grid-template-columns: repeat(2, 1fr);
+            max-width: 90px;
+        }
+
+        .showtime-btn {
+            min-width: 22px !important;
+            max-width: 28px !important;
+            font-size: 8px !important;
+            padding: 1px 2px !important;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .search-input {
+            font-size: 14px;
+            padding: 10px 15px;
+        }
+
+        .btn-search, .btn-clear {
+            padding: 10px 15px;
+            font-size: 14px;
+        }
+    }
+
+    /* Animation cho các phần tử khi load */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes float {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-5px);
+        }
+    }
+
+    .movie-card {
+        animation: fadeInUp 0.6s ease-out;
+        animation-fill-mode: both;
+    }
+
+    .movie-card:hover {
+        animation: float 3s ease-in-out infinite;
+    }
+
+    /* Thêm delay cho các card phim */
+    .movie-card:nth-child(1) { animation-delay: 0.1s; }
+    .movie-card:nth-child(2) { animation-delay: 0.2s; }
+    .movie-card:nth-child(3) { animation-delay: 0.3s; }
+    .movie-card:nth-child(4) { animation-delay: 0.4s; }
+
+    /* Thêm transition mượt mà hơn */
+    * {
+        transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Highlight today's date by default
+        const todayItem = document.querySelector('.date-item:first-child');
+        if (todayItem) {
+            todayItem.classList.add('active');
+        }
+
+        // Add loading indicator when clicking on date items
+        const dateItems = document.querySelectorAll('.date-item');
+        dateItems.forEach(item => {
+            item.addEventListener('click', function(e) {
+                // Add loading state
+                dateItems.forEach(d => d.style.opacity = '0.7');
+                this.style.opacity = '1';
+
+                // Show loading message
+                const movieListing = document.querySelector('.movie-listing');
+                movieListing.innerHTML = '<div class="col-12 text-center"><div class="no-movies-message"><p>Đang tải lịch chiếu...</p></div></div>';
+            });
+        });
+
+        // Enhanced showtime button interactions - TĂNG HIỆU ỨNG CHO NÚT SUẤT CHIẾU
+        const showtimeBtns = document.querySelectorAll('.showtime-btn');
+        showtimeBtns.forEach(btn => {
+            btn.addEventListener('mouseenter', function(e) {
+                this.style.transform = 'translateY(-3px) scale(1.08)';
+                this.style.boxShadow = '0 4px 10px rgba(211, 47, 47, 0.5)';
+                this.style.zIndex = '15';
+                this.style.fontWeight = '600'; /* Làm đậm chữ khi hover */
+            });
+
+            btn.addEventListener('mouseleave', function(e) {
+                this.style.transform = 'translateY(0) scale(1)';
+                this.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.3)';
+                this.style.zIndex = '1';
+                this.style.fontWeight = '500';
+            });
+        });
+
+        // Search form enhancement
+        const searchForm = document.querySelector('.search-form');
+        const searchInput = document.querySelector('.search-input');
+
+        if (searchForm) {
+            searchForm.addEventListener('submit', function(e) {
+                const searchValue = searchInput.value.trim();
+                if (searchValue === '') {
+                    // If search is empty, remove search parameter
+                    const urlParams = new URLSearchParams(window.location.search);
+                    urlParams.delete('search');
+                    window.location.search = urlParams.toString();
+                    e.preventDefault();
+                }
+            });
+        }
+
+        // Clear search when clicking clear button
+        const clearBtn = document.querySelector('.btn-clear');
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const urlParams = new URLSearchParams(window.location.search);
+                urlParams.delete('search');
+                window.location.search = urlParams.toString();
+            });
+        }
+
+        // Preserve search when clicking date items
+        dateItems.forEach(item => {
+            item.addEventListener('click', function(e) {
+                const searchValue = searchInput.value.trim();
+                if (searchValue) {
+                    const href = this.getAttribute('href');
+                    this.setAttribute('href', href + '&search=' + encodeURIComponent(searchValue));
+                }
+            });
+        });
+
+        // Enhanced hover effect for movie cards
+        const movieCards = document.querySelectorAll('.movie-card');
+        movieCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.zIndex = '10'; /* Giảm z-index */
+                // Add subtle pulsing effect
+                this.style.animation = 'float 3s ease-in-out infinite'; /* Làm chậm hiệu ứng */
+            });
+
+            card.addEventListener('mouseleave', function() {
+                this.style.zIndex = '1';
+                this.style.animation = 'none';
+                // Return to original animation after a delay
+                setTimeout(() => {
+                    this.style.animation = '';
+                }, 100);
+            });
+        });
+
+        // Add click sound effect for showtime buttons
+        showtimeBtns.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                // Optional: Add click confirmation
+                if (!confirm('Bạn có muốn đặt vé cho suất chiếu này?')) {
+                    e.preventDefault();
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}
